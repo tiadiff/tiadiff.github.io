@@ -20,7 +20,7 @@ from urllib.parse import urldefrag, urljoin
 from build import BASE, LANGUAGES, REPO, ROOT, destination
 from content import format_check, guide_extras, sparkx
 from content.apps import APPS
-from content.home import FILTERS, GITHUB, TOOLS
+from content.home import FILTERS, GITHUB, STANDALONE_PAGES, TOOLS
 
 SITE = ROOT / "_site"
 ELSEWHERE = ("/dread-light/",)  # Published by other repositories, on the same address
@@ -93,7 +93,7 @@ class Page(HTMLParser):
 
 def exists(address):
     """Whether an address of this site leads to a file."""
-    if address.startswith(ELSEWHERE):
+    if address.startswith(ELSEWHERE) or address in STANDALONE_PAGES.values():
         return True
     target = SITE / address.lstrip("/")
     return target.is_file() or (address.endswith("/") and (target / "index.html").is_file())
@@ -161,6 +161,15 @@ def check_search_routes(pages):
         alternates[location] = {node.get("hreflang"): node.get("href") for node in links}
         if len(links) != len(alternates[location]):
             yield f"duplicate language in the sitemap for {location}"
+
+    expected = {BASE + path for path in pages} | {BASE + path for path in STANDALONE_PAGES.values()}
+    for location in sorted(expected ^ set(alternates)):
+        yield f"not the same in the sitemap: {location}"
+    for repo, path in STANDALONE_PAGES.items():
+        if path != f"/{repo}/" or path in pages or path.startswith(ELSEWHERE):
+            yield f"{repo}: expected a distinct, case-sensitive project path"
+        if path not in pages["/"].links or alternates.get(BASE + path):
+            yield f"{repo}: expected a direct catalog link and no alternate languages"
 
     reached, pending = {"/"}, ["/"]
     while pending:
@@ -230,6 +239,17 @@ def check_catalog(pages):
     tools = {tool.repo: tool for tool in TOOLS}
     if cards != list(tools) or len(TOOLS) != len(tools):
         yield "the catalog must have one card for each project"
+    lists = [item for block in home.data for item in json.loads(block)["@graph"] if item["@type"] == "ItemList"]
+    expected = [(n, tool.name, urljoin(BASE + "/", destination(tool))) for n, tool in enumerate(TOOLS, 1)]
+    if len(lists) != 1 or lists[0].get("numberOfItems") != len(TOOLS):
+        yield "expected one structured list with the visible catalog count"
+    else:
+        items = [(entry.get("position"), entry.get("name"), entry.get("url")) for entry in lists[0].get("itemListElement", [])]
+        if items != expected:
+            yield "structured project names, positions or links differ from the catalog"
+    for repo, path in STANDALONE_PAGES.items():
+        if repo not in tools or tools[repo].path != path:
+            yield f"{repo}: missing standalone project or incorrect destination"
     if len({app["slug"] for app in APPS.values()}) != len(APPS):
         yield "setup guide slugs must be unique"
     groups = {key for key, label in FILTERS} - {"all"}
@@ -385,9 +405,6 @@ def main():
 
     for name, values in (("title", [page.title for page in pages.values()]), ("description", [page.meta.get("description") for page in pages.values()])):
         problems += [f"the {name} is used more than once: {value}" for value, times in Counter(values).items() if times > 1]
-    listed = set(re.findall(r"<loc>([^<]+)</loc>", (SITE / "sitemap.xml").read_text(encoding="utf-8")))
-    problems += [f"not the same in the sitemap: {address}" for address in listed ^ {BASE + address for address in pages}]
-
     robots = (SITE / "robots.txt").read_text(encoding="utf-8")
     problems += [f"missing sitemap in robots.txt: {url}" for url in missing_sitemaps(robots)]
 
@@ -399,7 +416,7 @@ def main():
         problems += list(check_downloads(pages))
         problems += list(check_model_files())
     if "--links" in sys.argv:
-        outside = sorted({
+        outside = sorted({BASE + path for path in STANDALONE_PAGES.values()} | {
             link.partition("#")[0] for page in pages.values() for link in page.links
             if link.startswith("http") and "/releases/download/" not in link and not link.startswith(sparkx.RAW)
         })

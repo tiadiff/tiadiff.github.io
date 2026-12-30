@@ -2,7 +2,7 @@
 
 [![Site](https://github.com/tiadiff/tiadiff.github.io/actions/workflows/pages.yml/badge.svg)](https://github.com/tiadiff/tiadiff.github.io/actions/workflows/pages.yml)
 
-The source of **[tiadiff.github.io](https://tiadiff.github.io/)**, the site of my free programs.
+The source of **[tiadiff's software catalog](https://tiadiff.github.io/)**. Find free apps for Windows and macOS, browser extensions and 3D printing tools, with project links, setup guides and downloads.
 
 | Page | What it is for |
 | --- | --- |
@@ -12,9 +12,11 @@ The source of **[tiadiff.github.io](https://tiadiff.github.io/)**, the site of m
 | [MacTorrent](https://tiadiff.github.io/mactorrent/) | Apple Silicon or Intel, Transmission requirements and a sample transfer |
 | [Framgen](https://tiadiff.github.io/framgen/) | A real-time frame blending overlay for Mac windows |
 | [Desktop Streamer](https://tiadiff.github.io/desktop-streamer/) | View a Windows screen with sound on a phone on a trusted local network |
+| [WindowSFix](https://tiadiff.github.io/WindowSFix/) | Keep new windows on one monitor when displays use different DPI scaling. Choose the Windows x64 or ARM64 build |
 | [CronoPrint](https://tiadiff.github.io/cronoprint/) | Track Creality print costs and try the console without a printer |
 | [NeurAmpli](https://tiadiff.github.io/neurampli/) | Connect a guitar and record a take with a Windows amp simulator |
 | [VB-GBA](https://tiadiff.github.io/vb-gba/) | Run homebrew and understand the emulator test results |
+| [Dread Light](https://tiadiff.github.io/dread-light/) | Compare CPU and Direct3D 11 rendering in a retro FPS and explore the C# engine manual |
 | [Easy Video Trimmer](https://tiadiff.github.io/easy-video-trimmer/) | Calculate a clip length and find the Italian start and end controls |
 | [Fast System Equalizer](https://tiadiff.github.io/fast-system-equalizer/) | Preview all ten presets without changing the computer’s audio |
 | [GBZ](https://tiadiff.github.io/gbz/) | Check Xbox button mappings and the limitations of the current release |
@@ -48,6 +50,8 @@ The [guide previews](content/guide_extras.py) use the GBZ v1.0.0 controls, the E
 ## Search and navigation checks
 
 The catalog homepage defines the `WebSite` for this subdomain. LibreCodec translations describe the same application; its how-to pages describe articles about it. The navigation path on those pages comes from the same data as the breadcrumbs. GitHub stars are not software reviews.
+
+WindowSFix is served by its own repository. The root sitemap lists its canonical URL without guessing a modification date. Keep the case of `/WindowSFix/`; do not copy its files here. Dread Light publishes its own sitemap, referenced in the root robots file.
 
 `python check.py` also checks that all generated pages can be reached by following HTML links from the homepage, that each has one canonical URL, and that the language families in the sitemap and the HTML agree. These local checks do not establish Google indexing or search positions. Use the [Search Console Performance report](https://support.google.com/webmasters/answer/7576553) and [URL Inspection](https://support.google.com/webmasters/answer/9012289) for Google's own data.
 

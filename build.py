@@ -838,6 +838,9 @@ def make_files(output):
     for path, changed, alternates in PAGES:
         links = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{BASE}/{other}"/>' for code, other in alternates)
         entries.append(f"<url><loc>{BASE}/{path}</loc><lastmod>{changed}</lastmod>{links}</url>")
+    # This repository does not know when another project's page last changed.
+    for path in catalog.STANDALONE_PAGES.values():
+        entries.append(f"<url><loc>{BASE}{html.escape(path)}</loc></url>")
     (output / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
         + "\n".join(entries) + "\n</urlset>\n", encoding="utf-8", newline="\n")

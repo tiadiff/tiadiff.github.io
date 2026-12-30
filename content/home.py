@@ -10,6 +10,9 @@ TITLE = "Free apps for Windows, Mac and 3D printing | tiadiff"
 DESCRIPTION = "Browse free tools by tiadiff for Windows, macOS and Creality 3D printers. Find the right build, installation steps and source code for each project."
 H1 = "Free tools for everyday tasks"
 GITHUB = "https://github.com/tiadiff/"
+# Single-page projects hosted by their own repositories on this domain.
+# Use their exact GitHub Pages paths. Dread Light has its own sitemap.
+STANDALONE_PAGES = {"WindowSFix": "/WindowSFix/"}
 FILTERS = [
     ("all", "All"), ("windows", "Windows"), ("mac", "Mac"),
     ("browser", "Web & browser"), ("printing", "3D printing"), ("games", "Games"),
@@ -52,6 +55,10 @@ TOOLS = [
     Tool("FreePDF", "FreePDF", "Windows", "windows", "document",
          "Fill in PDF forms and add text to scans offline, even without editable fields.",
          "documents offline editor form filler"),
+    Tool("WindowSFix", "WindowSFix", "Windows · x64 & ARM64", "windows", "widget",
+         "Keep new windows on one monitor when two displays use different DPI scaling.",
+         "dual monitor multi-monitor mixed dpi screen portable system tray window placement",
+         STANDALONE_PAGES["WindowSFix"], "Setup & downloads"),
     Tool("Dread Light", "dread-light", "Windows · Games", "games windows", "game",
          "Play a retro first-person shooter or explore its C# engine and level editors.",
          "fps raycaster direct3d engine", "/dread-light/", "Game & manual"),
