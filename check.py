@@ -140,6 +140,13 @@ def open_address(address):
         return problem
 
 
+def missing_sitemaps(robots):
+    """Both sites share this host, so crawlers need both maps in the root robots.txt."""
+    required = {f"{BASE}/sitemap.xml", f"{BASE}/dread-light/sitemap.xml"}
+    listed = set(re.findall(r"^Sitemap:[ \t]*(\S+)", robots, re.IGNORECASE | re.MULTILINE))
+    return sorted(required - listed)
+
+
 def main():
     pages = {page.address: page for page in (Page(path) for path in sorted(SITE.rglob("index.html")))}
     problems = [f"{address}: {problem}" for address, page in pages.items() for problem in check(page, pages)]
@@ -148,6 +155,9 @@ def main():
         problems += [f"the {name} is used more than once: {value}" for value, times in Counter(values).items() if times > 1]
     listed = set(re.findall(r"<loc>([^<]+)</loc>", (SITE / "sitemap.xml").read_text(encoding="utf-8")))
     problems += [f"not the same in the sitemap: {address}" for address in listed ^ {BASE + address for address in pages}]
+
+    robots = (SITE / "robots.txt").read_text(encoding="utf-8")
+    problems += [f"missing sitemap in robots.txt: {url}" for url in missing_sitemaps(robots)]
 
     outside = sorted({link.partition("#")[0] for page in pages.values() for link in page.links if link.startswith("http")})
     if "--links" in sys.argv:
