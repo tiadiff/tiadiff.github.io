@@ -33,6 +33,7 @@ GROUPS = [
         ("Tray widget", "creality-sparkx-widgety", "The state of the print next to the Windows clock"),
         ("Creality Print optimizer", "Creality-SparkX-Optimizer", "Fixes for slow startup, freezes and crashes"),
         ("CAD and STL models", "SPARKX-i7-CFS-Nano-CAD-Files", "The printer, for FreeCAD and Blender"),
+        ("Awesome SparkX i7", "awesome-sparkx-i7", "Tools, guides and models by everyone"),
     ]),
     ("Mac", [
         ("MacTorrent", "MacTorrent", "A native BitTorrent client in SwiftUI"),
