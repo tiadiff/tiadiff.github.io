@@ -41,7 +41,7 @@ def body(codec, photo, film):
 <p class="lead">{escape(t['lead'])}</p>
 <div class="drop-area" id="drop-area" hidden>
 <label class="button browse">{icon(FOLDER)}{escape(t['select'])}
-<input type="file" id="local-file" aria-label="{escape(t['select'])}" aria-describedby="file-privacy" autocomplete="off"></label>
+<input type="file" id="local-file" aria-label="{escape(t['select'])}" aria-describedby="file-privacy"></label>
 <span>{escape(t['drop'])}</span></div>
 <p class="note" id="fallback">{escape(t['noscript'])}</p>
 <p id="file-privacy">{icon(LOCK)}<span>{escape(t['private'])}</span></p>
