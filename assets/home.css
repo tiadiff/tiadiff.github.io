@@ -1,0 +1,26 @@
+/* The list of the programs. */
+:root { color-scheme: light dark; --page: #fff; --wash: #eef2f4; --ink: #13212a; --soft: #4f616c; --line: #d2dbe0; --link: #17488f; }
+@media (prefers-color-scheme: dark) { :root { --page: #10181d; --wash: #18242b; --ink: #e6edf0; --soft: #a4b4bd; --line: #2b3b44; --link: #8ab8ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+.wrap { width: min(62rem, 100% - 2.4rem); margin-inline: auto; }
+header { padding-block: clamp(2.4rem, 7vw, 5rem) 2rem; }
+.who { font-weight: 700; margin: 0 0 .9rem; }
+h1 { font-size: clamp(2rem, 1.3rem + 3vw, 3.4rem); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 1rem; text-wrap: balance; max-width: 20ch; }
+h2 { font-size: 1.35rem; margin: 0 0 .6rem; letter-spacing: -.01em; }
+p { margin: 0 0 1rem; }
+.lead { font-size: 1.18rem; color: var(--soft); max-width: 40rem; }
+a { color: var(--link); text-underline-offset: .16em; text-decoration-thickness: .07em; }
+a:hover { text-decoration-thickness: .14em; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+.featured { display: grid; gap: 1rem; padding: 0; margin: 0 0 3rem; list-style: none; }
+.featured li { background: var(--wash); border-radius: 16px; padding: 1.3rem 1.4rem; }
+.featured a { font-size: 1.25rem; font-weight: 700; }
+.featured p { margin: .4rem 0 0; color: var(--soft); }
+.groups { display: grid; gap: 2.4rem 3.4rem; padding-bottom: 3rem; }
+.groups ul { list-style: none; margin: 0; padding: 0; }
+.groups li { padding: .6rem 0; border-top: 1px solid var(--line); }
+.groups li a { font-weight: 600; }
+.groups li span { display: block; color: var(--soft); line-height: 1.45; }
+footer { border-top: 1px solid var(--line); padding-block: 1.6rem 2.6rem; color: var(--soft); font-size: .97rem; }
+@media (min-width: 46rem) { .featured { grid-template-columns: repeat(3, 1fr); } .groups { grid-template-columns: 1fr 1fr; } }

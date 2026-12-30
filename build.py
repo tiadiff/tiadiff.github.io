@@ -1,0 +1,637 @@
+"""Makes the site. Python 3.11 or later is enough: no other package is needed.
+
+    python build.py                  writes the pages in _site
+    python build.py --output FOLDER  writes them there
+    python build.py --offline        does not ask GitHub for the latest version of LibreCodec
+
+The texts are in content, one file for each language. Styles, scripts and pictures are in assets.
+"""
+
+import argparse
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+import urllib.request
+from datetime import date
+from importlib import import_module
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+BASE = "https://tiadiff.github.io"
+REPO = "https://github.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS"
+LATEST = "https://api.github.com/repos/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/releases/latest"
+COMMAND = "irm https://raw.githubusercontent.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/main/install.ps1 | iex"
+LANGUAGES = ["en", "it", "de", "es", "fr", "pt"]
+GUIDES = ["hevc", "heic", "sound"]
+CHECKED = date(2026, 12, 30)  # When the guides of LibreCodec were last compared with their sources
+AUTHOR = {"@type": "Person", "name": "tiadiff", "url": "https://github.com/tiadiff"}
+
+MONTHS = {
+    "en": "January February March April May June July August September October November December",
+    "it": "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre",
+    "de": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember",
+    "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",
+    "fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
+    "pt": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro",
+}
+
+PAGES = []  # What goes in the sitemap
+
+
+def long_date(day, language):
+    """A date as it is written in a language."""
+    month = MONTHS[language].split()[day.month - 1]
+    pattern = {"de": "{0}. {1} {2}", "es": "{0} de {1} de {2}", "pt": "{0} de {1} de {2}"}.get(language, "{0} {1} {2}")
+    return pattern.format(day.day, month, day.year)
+
+
+def fill(text, **values):
+    """Puts the values in the places written as {name}. Other braces stay as they are."""
+    for name, value in values.items():
+        text = text.replace("{" + name + "}", str(value))
+    return text
+
+
+def french_spaces(page):
+    """In French a space that does not break goes before some signs. Tags, scripts and links are left alone."""
+    parts = re.split(r"(<script.*?</script>|<[^>]+>)", page, flags=re.S)
+    for index, part in enumerate(parts):
+        if index % 2 == 0:
+            parts[index] = re.sub(r" ([?!:;%»])", "\u00a0\\1", part).replace("« ", "«\u00a0")
+    return "".join(parts)
+
+
+def plain(text):
+    """A text without tags, for the data that search engines read."""
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", text))).strip()
+
+
+def changed_on(*files):
+    """The day of the last commit that has touched one of the files."""
+    done = subprocess.run(["git", "log", "-1", "--format=%cs", "--", *files], cwd=ROOT, capture_output=True, text=True)
+    return done.stdout.strip() or date.today().isoformat()
+
+
+def find_release(offline):
+    """The latest version of LibreCodec. The one in release.json is used when GitHub does not answer."""
+    known = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))
+    if offline:
+        return known
+    request = urllib.request.Request(LATEST, headers={"Accept": "application/vnd.github+json", "User-Agent": "tiadiff.github.io"})
+    if os.environ.get("GITHUB_TOKEN"):
+        request.add_header("Authorization", f"Bearer {os.environ['GITHUB_TOKEN']}")
+    try:
+        with urllib.request.urlopen(request, timeout=20) as answer:
+            release = json.load(answer)
+        archive = next(item for item in release["assets"] if re.fullmatch(r"HEVC-HEIC-and-More-LibreCodec-[\d.]+\.zip", item["name"]))
+        return {
+            "version": release["tag_name"].removeprefix("v"),
+            "date": release["published_at"][:10],
+            "url": archive["browser_download_url"],
+            "size": archive["size"],
+        }
+    except Exception as problem:
+        print(f"GitHub does not answer ({problem}): using version {known['version']}")
+        return known
+
+
+def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f"):
+    """Everything between <head> and </head>."""
+    address = f"{BASE}/{path}"
+    lines = [
+        "<!doctype html>",
+        f'<html lang="{language}">',
+        "<head>",
+        '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        f"<title>{html.escape(title)}</title>",
+        f'<meta name="description" content="{html.escape(description)}">',
+        f'<link rel="canonical" href="{address}">',
+    ]
+    lines += [f'<link rel="alternate" hreflang="{code}" href="{BASE}/{other}">' for code, other in alternates]
+    lines += [
+        f'<meta name="theme-color" content="{theme}">',
+        '<meta name="referrer" content="strict-origin-when-cross-origin">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:locale" content="{og}">',
+        '<meta property="og:site_name" content="tiadiff">',
+        f'<meta property="og:title" content="{html.escape(title)}">',
+        f'<meta property="og:description" content="{html.escape(description)}">',
+        f'<meta property="og:url" content="{address}">',
+        f'<meta property="og:image" content="{BASE}/assets/og/{picture}">',
+        '<meta property="og:image:width" content="1280">',
+        '<meta property="og:image:height" content="640">',
+        f'<meta property="og:image:alt" content="{html.escape(picture_text)}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ]
+    lines += [f'<link rel="icon" href="/assets/{icon}">' for icon in styles[1:]]
+    lines += [f'<link rel="stylesheet" href="/assets/{styles[0]}">']
+    lines += [f'<script defer src="/assets/{script}"></script>' for script in scripts]
+    if data:
+        text = json.dumps({"@context": "https://schema.org", "@graph": data}, ensure_ascii=False)
+        lines.append('<script type="application/ld+json">' + text.replace("</", "<\\/") + "</script>")
+    lines.append("</head>")
+    return "\n".join(lines)
+
+
+def write(output, path, page, changed, alternates=()):
+    """Saves a page, and remembers it for the sitemap."""
+    target = output / path / "index.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(page.strip() + "\n", encoding="utf-8", newline="\n")
+    PAGES.append((path, changed, alternates))
+
+
+def question_data(questions):
+    return {
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": plain(question), "acceptedAnswer": {"@type": "Answer", "text": plain(answer)}}
+            for question, answer in questions
+        ],
+    }
+
+
+def path_data(*steps):
+    """Where a page is, for the search engines that show it above the title."""
+    return {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": number, "name": name, "item": f"{BASE}/{path}"}
+            for number, (name, path) in enumerate(steps, 1)
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# LibreCodec
+
+BLANK = (
+    '<svg class="blank" viewBox="0 0 160 120" aria-hidden="true"><path d="M50 14h40l22 22v70H50z" fill="var(--sheet)"/>'
+    '<path d="M90 14l22 22H90z" fill="var(--sheet-ink)"/><path d="M64 58h34M64 72h34M64 86h22" stroke="var(--sheet-ink)" '
+    'stroke-width="5" stroke-linecap="round"/></svg>'
+)
+PLAY = '<circle cx="80" cy="60" r="21" fill="#fff" fill-opacity=".92"/><path d="M74 49v22l18-11z" fill="#17323f"/>'
+PICTURES = [
+    # Mountains behind a lake: a photo
+    '<rect width="160" height="120" fill="#f7b267"/><circle cx="112" cy="40" r="15" fill="#fff1d0"/>'
+    '<path d="M0 82l38-42 27 28 24-22 71 60v14H0z" fill="#5b5f97"/><path d="M0 92l52-26 44 26z" fill="#3d405b"/>'
+    '<path d="M0 90h160v30H0z" fill="#e07a5f"/><path d="M18 102h60M92 109h46" stroke="#f7b267" stroke-width="3" stroke-linecap="round"/>',
+    # A coast from above: a drone
+    '<rect width="160" height="120" fill="#1c7c8c"/><path d="M160 0H84c-6 22 20 34 12 58s-34 34-22 62h86z" fill="#e9c98b"/>'
+    '<path d="M160 0h-46c-8 24 18 38 10 62s-26 32-14 58h50z" fill="#4f8a4c"/>'
+    '<path d="M78 0c-6 24 20 36 12 60s-34 32-22 60" fill="none" stroke="#dff5f3" stroke-width="5"/>' + PLAY,
+    # A street at night: a film
+    '<rect width="160" height="120" fill="#171c3a"/><circle cx="122" cy="28" r="12" fill="#f3e9c6"/>'
+    '<path d="M0 120V66h26V44h26v40h20V34h30v50h22V58h36v62z" fill="#2c3466"/>'
+    '<path d="M34 54h6M34 66h6M80 46h6M80 58h6M80 70h6M134 70h6M134 82h6" stroke="#f6c453" stroke-width="5"/>' + PLAY,
+    # Somebody who talks: an interview
+    '<rect width="160" height="120" fill="#c8553d"/><rect x="104" y="14" width="42" height="56" fill="#f28f3b"/>'
+    '<g transform="translate(-19)"><circle cx="58" cy="50" r="19" fill="#ffd5c2"/><path d="M22 120c0-27 15-42 36-42s36 15 36 42z" fill="#2d3047"/>'
+    '<path d="M39 46c0-14 8-21 19-21s20 8 19 20c-9-1-13-5-16-10-4 7-11 11-22 11z" fill="#3b2a26"/></g>' + PLAY,
+    # A poster
+    '<rect width="160" height="120" fill="#f2e8cf"/><circle cx="80" cy="60" r="40" fill="#386641"/>'
+    '<path d="M80 20a40 40 0 0 1 0 80 20 20 0 0 1 0-40 20 20 0 0 0 0-40z" fill="#bc4749"/><circle cx="80" cy="40" r="7" fill="#f2e8cf"/>'
+    '<circle cx="80" cy="80" r="7" fill="#f2e8cf"/>',
+    # A match with subtitles: a recording from TV
+    '<rect width="160" height="120" fill="#3f8f4f"/><path d="M0 0h32v120H0zM64 0h32v120H64zM128 0h32v120h-32z" fill="#38824a"/>'
+    '<path d="M80 0v120M8 8h144v104H8z" fill="none" stroke="#e9f5e6" stroke-width="2.5"/><circle cx="80" cy="60" r="17" fill="none" '
+    'stroke="#e9f5e6" stroke-width="2.5"/><rect x="30" y="88" width="100" height="19" rx="3" fill="#0b1115"/>'
+    '<path d="M40 97.500h46M94 97.500h26" stroke="#ffe45c" stroke-width="4.500"/>',
+]
+
+
+class Codec:
+    """The pages of LibreCodec in one language."""
+
+    def __init__(self, module, release):
+        self.module = module
+        self.release = release
+        self.code = module.LANGUAGE["code"]
+        self.common = module.COMMON
+        self.values = {
+            "repo": REPO,
+            "home": "/" + self.path("home"),
+            "version": release["version"],
+            "size": round(release["size"] / 1048576),
+            "date": long_date(CHECKED, self.code),
+        }
+        self.values["install"] = self.get_button("get") + module.INSTALL.strip()
+
+    def path(self, key):
+        folder = "librecodec/" if self.code == "en" else f"librecodec/{self.code}/"
+        slug = self.module.LANGUAGE["slugs"][key]
+        return folder + (f"{slug}/" if slug else "")
+
+    def text(self, value):
+        return fill(value, **self.values)
+
+    def page(self, key):
+        return self.module.HOME if key == "home" else getattr(self.module, key.upper())
+
+    def get_button(self, style="actions"):
+        icon = (
+            '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+            'stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>'
+        )
+        common = self.common
+        version = html.escape(common["version"])
+        note = fill(common["download_note"], size=round(self.release["size"] / 1048576))
+        return (
+            f'<div class="{style}"><a class="button" data-download href="{self.release["url"]}">{icon} {common["download"]}</a>'
+            f'<p class="under-button"><span data-version="{version}">{fill(common["version"], version=self.release["version"])}</span>. {note}</p></div>'
+        )
+
+    def top(self, key, siblings):
+        common = self.common
+        guides = "".join(
+            f'<a href="/{self.path(name)}"{" aria-current=page" if name == key else ""}>{self.page(name)["nav"]}</a>' for name in GUIDES
+        )
+        others = "".join(
+            f'<li><a href="/{other.path(key)}" lang="{other.module.LANGUAGE["html"]}" hreflang="{other.module.LANGUAGE["html"]}">{other.module.LANGUAGE["name"]}</a></li>'
+            for other in siblings
+        )
+        offers = {
+            other.code: {"href": "/" + other.path(key), "text": other.module.LANGUAGE["hint"]} for other in siblings if other is not self
+        }
+        return f"""
+<a class="skip" href="#main">{common["skip"]}</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/{self.path("home")}"><img src="/assets/librecodec.svg" width="34" height="34" alt=""> LibreCodec</a>
+<nav aria-label="{common["guides"]}">{guides}<a href="{REPO}">{common["source"]}</a></nav>
+<details class="languages"><summary aria-label="{common["languages"]}: {self.module.LANGUAGE["name"]}">{self.module.LANGUAGE["name"]}</summary><ul>{others}</ul></details>
+</div></header>
+<div class="hint" id="hint" hidden data-offers="{html.escape(json.dumps(offers, ensure_ascii=False))}"><p class="wrap"><a href="/"></a></p></div>"""
+
+    def bottom(self, key, siblings):
+        common = self.common
+        others = "".join(
+            f'<li><a href="/{other.path(key)}" lang="{other.module.LANGUAGE["html"]}">{other.module.LANGUAGE["name"]}</a></li>' for other in siblings
+        )
+        return f"""
+<footer class="bottom"><div class="wrap">
+<ul><li><a href="{REPO}">{common["source"]}</a></li><li><a href="{REPO}/issues">{common["footer_problem"]}</a></li><li><a href="/">{common["footer_projects"]}</a></li></ul>
+<p>{common["footer_licence"]} {common["footer_patents"]}</p>
+<p>{common["footer_trademark"]}</p>
+<ul>{others}</ul>
+</div></footer>
+</body>
+</html>"""
+
+    def software_data(self):
+        return {
+            "@type": "SoftwareApplication",
+            "@id": f"{BASE}/librecodec/#program",
+            "name": "LibreCodec",
+            "alternateName": "HEVC, HEIC, & More LibreCodec",
+            "url": f"{BASE}/{self.path('home')}",
+            "description": self.module.HOME["description"],
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Windows 11, Windows 10 version 1809 or later, 64-bit",
+            "softwareVersion": self.release["version"],
+            "datePublished": self.release["date"],
+            "downloadUrl": self.release["url"],
+            "fileSize": f"{round(self.release['size'] / 1048576)} MB",
+            "license": "https://opensource.org/license/mit",
+            "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "author": AUTHOR,
+            "sameAs": REPO,
+            "image": f"{BASE}/assets/og/librecodec-{self.code}.png",
+        }
+
+    def alternates(self, key, siblings):
+        found = [("pt" if other.code == "pt" else other.module.LANGUAGE["html"], other.path(key)) for other in siblings]
+        return found + [("x-default", siblings[0].path(key))]
+
+    def questions(self, items):
+        return "".join(f"<div><h3>{question}</h3><p>{self.text(answer)}</p></div>" for question, answer in items)
+
+    def make_home(self, siblings):
+        home, common = self.module.HOME, self.common
+        files = "".join(
+            f'<li class="file"><span class="thumb">{BLANK}<svg class="full" viewBox="0 0 160 120" aria-hidden="true">{picture}</svg></span>'
+            f'<span class="name">{name}</span><span class="kind">{kind}</span>'
+            f'<span class="states"><span class="before">{before}</span><span class="after">{after}</span></span></li>'
+            for picture, (name, kind, before, after) in zip(PICTURES, home["demo"], strict=True)
+        )
+        formats = "".join(f"<div><dt>{name}</dt><dd>{what}</dd></div>" for name, what in home["formats"])
+        limits = "".join(f"<li>{item}</li>" for item in home["limits"])
+        numbers = {"en": ("985", "3,875"), "de": ("985", "3.875"), "it": ("985", "3.875"), "es": ("985", "3875"), "fr": ("985", "3\u202f875"), "pt": ("985", "3.875")}
+        alone, together = numbers[self.code]
+        data = [
+            self.software_data(),
+            {"@type": "WebSite", "name": "LibreCodec", "url": f"{BASE}/{self.path('home')}", "inLanguage": self.module.LANGUAGE["html"]},
+            question_data([(question, self.text(answer)) for question, answer in home["faq"]]),
+        ]
+        alternates = self.alternates("home", siblings)
+        page = head(
+            language=self.module.LANGUAGE["html"], og=self.module.LANGUAGE["og"], title=home["title"], description=home["description"],
+            path=self.path("home"), picture=f"librecodec-{self.code}.png", picture_text=home["h1"], styles=["librecodec.css", "librecodec.svg"],
+            scripts=["librecodec.js"], data=data, alternates=alternates)
+        page += f"""
+<body>{self.top("home", siblings)}
+<main id="main">
+<section class="hero"><div class="wrap">
+<div><h1>{home["h1"]}</h1><p class="lead">{home["lead"]}</p>{self.get_button()}</div>
+<div class="demo" role="group" aria-label="{html.escape(home["demo_label"])}">
+<div class="demo-switch"><input type="radio" name="demo" id="demo-alone"><label for="demo-alone">{home["demo_alone"]}</label><input type="radio" name="demo" id="demo-with" checked><label for="demo-with">{home["demo_with"]}</label></div>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&CSS.supports('selector(:has(a))')){{document.getElementById('demo-alone').checked=true;document.documentElement.dataset.demo='plays'}}</script>
+<ul class="files">{files}</ul>
+<p class="demo-note">{home["demo_note"]}</p>
+</div>
+</div></section>
+<section class="section tinted" id="install"><div class="wrap">
+<div class="install">
+<div><h2>{home["install_title"]}</h2>{self.module.INSTALL.strip()}</div>
+<div><h2>{home["install_other_title"]}</h2><p>{home["install_other"]}</p>
+<div class="command"><code id="command">{html.escape(COMMAND)}</code><button type="button" data-copy="command" data-done="{common["copied"]}" hidden>{common["copy"]}</button></div>
+<p>{home["install_remove"]}</p></div>
+</div>
+</div></section>
+<section class="section" id="formats"><div class="wrap">
+<h2>{home["formats_title"]}</h2>
+<dl class="formats">{formats}</dl>
+</div></section>
+<section class="section tinted"><div class="wrap">
+<h2>{home["proof_title"]}</h2>
+<p class="small">{home["proof_text"]}</p>
+<div class="bars">
+<div><div class="bar-label"><span>{home["proof_alone"]}</span><b>{alone}</b></div><div class="bar"><span style="width:25.2%"></span></div></div>
+<div><div class="bar-label"><span>{home["proof_with"]}</span><b>{together}</b></div><div class="bar with"><span style="width:99.1%"></span></div></div>
+</div>
+<p class="small">{self.text(home["proof_note"])}</p>
+</div></section>
+<section class="section"><div class="wrap two">
+<div><h2>{home["limits_title"]}</h2><ul class="plain">{limits}</ul></div>
+<div><h2>{home["updates_title"]}</h2><p>{home["updates"]}</p></div>
+</div></section>
+<section class="section tinted"><div class="wrap two">
+<div><h2>{common["questions"]}</h2><div class="questions">{self.questions(home["faq"])}</div></div>
+<div><h2>{common["guides"]}</h2><ul class="more">{"".join(f'<li><a href="/{self.path(key)}">{self.page(key)["h1"]}</a></li>' for key in GUIDES)}</ul></div>
+</div></section>
+</main>{self.bottom("home", siblings)}"""
+        return page, alternates
+
+    def make_guide(self, key, siblings):
+        guide, common = self.page(key), self.common
+        data = [
+            {
+                "@type": "TechArticle",
+                "headline": guide["title"],
+                "description": guide["description"],
+                "url": f"{BASE}/{self.path(key)}",
+                "inLanguage": self.module.LANGUAGE["html"],
+                "dateModified": CHECKED.isoformat(),
+                "author": AUTHOR,
+                "image": f"{BASE}/assets/og/librecodec-{self.code}.png",
+                "about": {"@id": f"{BASE}/librecodec/#program"},
+            },
+            self.software_data(),
+            path_data(("LibreCodec", self.path("home")), (guide["nav"], self.path(key))),
+            question_data([(question, self.text(answer)) for question, answer in guide["faq"]]),
+        ]
+        alternates = self.alternates(key, siblings)
+        others = "".join(f'<li><a href="/{self.path(name)}">{self.page(name)["h1"]}</a></li>' for name in GUIDES if name != key)
+        sources = "".join(f'<li><a href="{address}">{name}</a></li>' for name, address in guide["sources"])
+        page = head(
+            language=self.module.LANGUAGE["html"], og=self.module.LANGUAGE["og"], title=guide["title"], description=guide["description"],
+            path=self.path(key), picture=f"librecodec-{self.code}.png", picture_text=self.module.HOME["h1"], styles=["librecodec.css", "librecodec.svg"],
+            scripts=["librecodec.js"], data=data, alternates=alternates)
+        page += f"""
+<body>{self.top(key, siblings)}
+<main id="main" class="wrap"><article class="article">
+<h1>{guide["h1"]}</h1>
+<div class="answer"><p class="label">{common["short_answer"]}</p><p>{guide["answer"]}</p></div>
+{self.text(guide["body"]).strip()}
+<h2>{common["questions"]}</h2>
+<div class="questions">{self.questions(guide["faq"])}</div>
+<h2>{common["more_guides"]}</h2>
+<ul class="more">{others}</ul>
+<div class="sources"><p>{common["sources"]}. {self.text(common["checked"])}.</p><ul>{sources}</ul></div>
+</article></main>{self.bottom(key, siblings)}"""
+        return page, alternates
+
+
+def make_librecodec(output, release):
+    family = [Codec(import_module(f"content.librecodec_{code}"), release) for code in LANGUAGES]
+    for codec in family:
+        changed = changed_on(f"content/librecodec_{codec.code}.py")
+        for key in ["home", *GUIDES]:
+            page, alternates = codec.make_home(family) if key == "home" else codec.make_guide(key, family)
+            write(output, codec.path(key), french_spaces(page) if codec.code == "fr" else page, changed, alternates)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The calculators for riders
+
+
+def euro(value):
+    """An amount as it is written in Italian, without cents."""
+    return f"{round(value):,}".replace(",", ".") + "\u00a0€"
+
+
+def make_examples(rider):
+    rows = []
+    for gross in (800, 1200, 1600, 2000, 2500, 3000):
+        income = gross * rider.PROFIT
+        inps = income * rider.INPS_FULL
+        start, full = ((income - inps) * rate for rate in (rider.TAX_START, rider.TAX_FULL))
+        rows.append(
+            f"<tr><th>{euro(gross)}</th><td>{euro(inps)}</td><td>{euro(start)}</td><td><strong>{euro(gross - inps - start)}</strong></td>"
+            f"<td>{euro(full)}</td><td><strong>{euro(gross - inps - full)}</strong></td></tr>")
+    return (
+        '<div class="table"><table class="numbers"><thead><tr><th>Incasso</th><th>INPS</th><th>Imposta 5%</th><th>Restano</th>'
+        "<th>Imposta 15%</th><th>Restano</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table></div>")
+
+
+def make_form(rider, kind):
+    labels = rider.LABELS
+
+    def number(name, label, unit, value, hint=""):
+        described = f' aria-describedby="{name}-hint"' if hint else ""
+        note = f'<p class="hint" id="{name}-hint">{hint}</p>' if hint else ""
+        return (
+            f'<div class="field"><label for="{name}">{label}</label><div class="box"><input id="{name}" name="{name}" type="text" inputmode="decimal" '
+            f'autocomplete="off" value="{value}"{described}><span>{unit}</span></div>{note}</div>')
+
+    def choice(name, value, label, checked=False):
+        return f'<label class="choice"><input type="radio" name="{name}" value="{value}"{" checked" if checked else ""}> <span>{label}</span></label>'
+
+    rates = {"profit": rider.PROFIT, "withholding": rider.WITHHOLDING}
+    parts = [
+        f"<form class=\"fields\" id=\"calculator\" data-kind=\"{kind}\" data-per-hour=\"{labels['per_hour']}\" data-rates='{json.dumps(rates)}'>",
+        number("gross", labels["gross"], "€", "1.400,00" if kind == "vat" else "600,00"),
+        '<div class="pair">',
+        number("distance", labels["distance"], "km", "1.100" if kind == "vat" else "450"),
+        number("economy", labels["economy"], "km/l", "35"),
+        number("price", labels["price"], "€/l", "1,75"),
+        "</div>",
+        f'<label class="choice"><input type="checkbox" name="electric"> <span>{labels["electric"]}</span></label>',
+    ]
+    if kind == "vat":
+        parts += [
+            f"<fieldset><legend>{labels['tax']}</legend>", choice("tax", rider.TAX_START, labels["tax_start"], True), choice("tax", rider.TAX_FULL, labels["tax_full"]), "</fieldset>",
+            f"<fieldset><legend>{labels['inps']}</legend>", choice("inps", rider.INPS_FULL, labels["inps_full"], True), choice("inps", rider.INPS_REDUCED, labels["inps_reduced"]),
+            choice("inps", "fixed", labels["inps_fixed"]),
+            '<div id="inps-amount" hidden>', number("inpsFixed", labels["inps_amount"], "€", ""), "</div></fieldset>",
+        ]
+    parts += [number("hours", labels["hours"], "h", "", labels["hours_hint"]), f'<button class="reset" type="reset">{labels["reset"]}</button>', "</form>"]
+    return "\n".join(parts)
+
+
+def make_outcome(rider, kind):
+    labels = rider.LABELS
+    second = ("set_aside", "aside") if kind == "vat" else ("transfer", "transfer")
+    rows = [("", "row_gross", "gross"), ("fuel", "row_fuel", "fuel")]
+    rows += [("inps", "row_inps", "inps"), ("tax", "row_tax", "tax")] if kind == "vat" else [("tax", "row_withholding", "tax")]
+    rows += [("net total", "row_net", "net-row")]
+    strip = "".join(f'<i class="{name}"></i>' for name in (["net", "fuel", "inps", "tax"] if kind == "vat" else ["net", "fuel", "tax"]))
+    return f"""
+<div class="outcome">
+<div class="result" aria-live="polite">
+<p class="label">{labels["result"]}</p><p class="big" data-out="net">–</p><p class="hour" data-out="hour"></p>
+<p class="aside"><span>{labels[second[0]]}</span><b data-out="{second[1]}">–</b></p>
+</div>
+<div class="split"><div class="strip" aria-hidden="true">{strip}</div>
+<ul class="rows">{"".join(f'<li class="{style}"><span>{labels[label]}</span><b data-out="{name}">–</b></li>' for style, label, name in rows)}</ul>
+<p class="estimate">{labels["estimate"]}</p><noscript><p class="estimate">{labels["no_script"]}</p></noscript></div>
+</div>"""
+
+
+def make_rider(output):
+    rider = import_module("content.rider")
+    changed = changed_on("content/rider.py", "assets/rider.js")
+    checked = long_date(date.fromisoformat(rider.CHECKED), "it")
+    pairs = [(rider.VAT, "vat", rider.OCCASIONAL), (rider.OCCASIONAL, "occasional", rider.VAT)]
+    for page_text, kind, other in pairs:
+        path = page_text["path"] + "/"
+        data = [
+            {
+                "@type": "WebApplication",
+                "name": page_text["title"],
+                "url": f"{BASE}/{path}",
+                "description": page_text["description"],
+                "applicationCategory": "FinanceApplication",
+                "operatingSystem": "Any",
+                "browserRequirements": "JavaScript",
+                "inLanguage": "it",
+                "isAccessibleForFree": True,
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+                "dateModified": rider.CHECKED,
+                "author": AUTHOR,
+            },
+            question_data(page_text["faq"]),
+        ]
+        if kind == "occasional":
+            data.append(path_data(("Rider con partita IVA", rider.VAT["path"] + "/"), ("Prestazione occasionale", path)))
+        current = ' aria-current="page"'
+        sources = "".join(f'<li><a href="{address}">{name}</a></li>' for name, address in page_text["sources"])
+        questions = "".join(f"<div><h3>{question}</h3><p>{answer}</p></div>" for question, answer in page_text["faq"])
+        page = head(
+            language="it", og="it_IT", title=page_text["title"], description=page_text["description"], path=path, picture="rider.png",
+            picture_text=page_text["h1"], styles=["rider.css", "rider.svg"], scripts=["rider.js"], data=data, theme="#1b2124")
+        page += f"""
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="top"><div class="wrap"><a class="brand" href="/{rider.VAT["path"]}/">Quanto resta a un rider</a>
+<a href="/{rider.VAT["path"]}/"{current if kind == "vat" else ""}>Partita IVA</a><a href="/{rider.OCCASIONAL["path"]}/"{current if kind != "vat" else ""}>Prestazione occasionale</a></div></header>
+<main id="main" class="wrap">
+<div class="intro"><h1>{page_text["h1"]}</h1><p class="lead">{page_text["lead"]}</p></div>
+<div class="calculator">{make_form(rider, kind)}{make_outcome(rider, kind)}</div>
+<p>{page_text["other_text"]} <a href="/{other["path"]}/">{page_text["other_link"]}</a>.</p>
+<div class="text">{fill(page_text["body"], examples=make_examples(rider)).strip()}
+<h2>Domande frequenti</h2><div class="questions">{questions}</div></div>
+<section class="app"><div><h2>{page_text["app_title"]}</h2><p>{page_text["app_text"]}</p><p><a href="{page_text["app_link"]}">Vai al programma per Windows</a></p></div>
+<img src="/assets/{page_text["app_image"]}" width="{page_text["app_size"][0]}" height="{page_text["app_size"][1]}" loading="lazy" alt="{html.escape(page_text["app_alt"])}"></section>
+<div class="sources"><p>Fonti. Aliquote e regole verificate il {checked}.</p><ul>{sources}</ul></div>
+</main>
+<footer class="bottom"><div class="wrap"><p>Progetto indipendente, non affiliato a Deliveroo, Glovo o Uber Eats. Le stime servono a organizzarsi e non sostituiscono un consulente.</p>
+<p><a href="https://github.com/tiadiff/tiadiff.github.io">Codice sorgente</a> · <a href="/">Gli altri programmi di tiadiff</a></p></div></footer>
+</body>
+</html>"""
+        write(output, path, page, changed)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The first page, and what the search engines read
+
+
+def make_home(output):
+    home = import_module("content.home")
+    featured = "".join(
+        f'<li><a href="{address}"{" lang=it" if system == "Web" else ""}>{name}</a><p{" lang=it" if system == "Web" else ""}>{what}</p></li>'
+        for name, address, what, system in home.FEATURED)
+    groups = "".join(
+        f"<section><h2>{group}</h2><ul>" + "".join(f'<li><a href="{home.GITHUB}{repo}">{name}</a><span>{what}</span></li>' for name, repo, what in items) + "</ul></section>"
+        for group, items in home.GROUPS)
+    data = [
+        {"@type": "WebSite", "name": "tiadiff", "url": f"{BASE}/", "inLanguage": "en", "author": AUTHOR},
+        {
+            "@type": "ItemList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": number, "name": name, "url": address}
+                for number, (name, address) in enumerate(
+                    [(name, BASE + address) for name, address, _, _ in home.FEATURED]
+                    + [(name, home.GITHUB + repo) for _, items in home.GROUPS for name, repo, _ in items], 1)
+            ],
+        },
+    ]
+    page = head(
+        language="en", og="en_US", title=home.TITLE, description=home.DESCRIPTION, path="", picture="home.png", picture_text=home.H1,
+        styles=["home.css", "librecodec.svg"], scripts=[], data=data)
+    page += f"""
+<body>
+<header class="wrap"><p class="who">tiadiff</p><h1>{home.H1}</h1><p class="lead">{home.LEAD}</p></header>
+<main class="wrap"><ul class="featured">{featured}</ul><div class="groups">{groups}</div></main>
+<footer><div class="wrap"><a href="https://github.com/tiadiff">All of them on GitHub</a></div></footer>
+</body>
+</html>"""
+    write(output, "", page, changed_on("content/home.py"))
+
+
+def make_files(output):
+    """The sitemap, the page for wrong addresses, and what is copied as it is."""
+    shutil.copytree(ROOT / "assets", output / "assets", dirs_exist_ok=True)
+    shutil.copytree(ROOT / "static", output, dirs_exist_ok=True)
+
+    entries = []
+    for path, changed, alternates in PAGES:
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{BASE}/{other}"/>' for code, other in alternates)
+        entries.append(f"<url><loc>{BASE}/{path}</loc><lastmod>{changed}</lastmod>{links}</url>")
+    (output / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "\n".join(entries) + "\n</urlset>\n", encoding="utf-8", newline="\n")
+
+    (output / "404.html").write_text("""<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>This page does not exist</title>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/home.css"></head>
+<body><header class="wrap"><p class="who"><a href="/">tiadiff</a></p><h1>This page does not exist</h1>
+<p class="lead">Maybe you were looking for <a href="/librecodec/">LibreCodec</a>, <a href="/dread-light/">Dread Light</a> or the <a lang="it" href="/calcolo-tasse-rider/">calcolatore per i rider</a>.</p></header></body>
+</html>
+""", encoding="utf-8", newline="\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--output", type=Path, default=ROOT / "_site")
+    parser.add_argument("--offline", action="store_true")
+    options = parser.parse_args()
+
+    output = options.output.resolve()
+    shutil.rmtree(output, ignore_errors=True)
+    output.mkdir(parents=True)
+    release = find_release(options.offline)
+    make_home(output)
+    make_librecodec(output, release)
+    make_rider(output)
+    make_files(output)
+    print(f"{len(PAGES)} pages in {output}, LibreCodec {release['version']}")
+
+
+if __name__ == "__main__":
+    main()

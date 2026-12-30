@@ -1,0 +1,236 @@
+"""LibreCodec pages in Spanish."""
+
+LANGUAGE = {
+    "code": "es",
+    "html": "es",
+    "og": "es_ES",
+    "name": "Español",
+    "hint": "Esta página también está en español.",
+    "slugs": {
+        "home": "",
+        "hevc": "hevc-windows-11",
+        "heic": "abrir-heic-windows-11",
+        "sound": "video-sin-sonido-dts-dolby",
+    },
+}
+
+COMMON = {
+    "skip": "Ir al contenido",
+    "guides": "Guías",
+    "source": "Código fuente",
+    "languages": "Idioma",
+    "download": "Descargar LibreCodec",
+    "download_short": "Descargar",
+    "download_note": "ZIP gratuito, {size} MB, para Windows 11 y 10 de 64 bits",
+    "version": "Versión {version}",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "short_answer": "En resumen",
+    "questions": "Preguntas",
+    "more_guides": "Más guías",
+    "checked": "Comprobado el {date}",
+    "sources": "Fuentes",
+    "footer_licence": "Código abierto con licencia MIT. Contiene FFmpeg, dav1d, libjxl y otros programas con sus propias licencias.",
+    "footer_patents": "Algunos formatos, sobre todo HEVC, están cubiertos por patentes en ciertos países. LibreCodec no incluye ninguna licencia de patentes: averigua si la necesitas antes de usarlo en un producto.",
+    "footer_trademark": "LibreCodec no tiene relación con Microsoft, Apple ni los dueños de los formatos. Sus nombres solo indican con qué funciona.",
+    "footer_problem": "Avisar de un archivo que no se abre",
+    "footer_projects": "Otros programas de tiadiff",
+}
+
+INSTALL = """
+<ol class="steps">
+  <li><strong>Descarga el ZIP</strong> y elige <em>Extraer todo</em>.</li>
+  <li><strong>Abre <code>install.cmd</code></strong> en la carpeta nueva y permite los cambios.</li>
+  <li><strong>Cierra y vuelve a abrir las aplicaciones</strong> que deban usar los nuevos formatos.</li>
+</ol>
+<div class="note">
+  <p><strong>Windows te avisará,</strong> porque LibreCodec todavía no está firmado. Elige <em>Más información</em> y luego <em>Ejecutar de todas formas</em>.</p>
+  <p>Si el <em>Control inteligente de aplicaciones</em> está activado, bloquea LibreCodec. Deja esa protección activada y usa una de las otras opciones.</p>
+</div>
+"""
+
+HOME = {
+    "title": "LibreCodec: códecs HEVC, HEIC y AV1 gratis para Windows 11 y 10",
+    "description": "Abre vídeos HEVC, fotos HEIC, AV1, DTS y cientos de formatos más en las aplicaciones de Windows que ya usas. Gratis, de código abierto y se actualiza solo.",
+    "h1": "HEVC, HEIC y AV1 en las aplicaciones de Windows que ya usas",
+    "lead": "LibreCodec añade los descodificadores que le faltan a Windows. Así, Reproductor multimedia, Fotos y el Explorador de archivos abren las fotos del iPhone, los vídeos en 4K y las películas que se quedaban mudas. Es gratis y de código abierto, y se mantiene al día solo.",
+    "demo_label": "Los mismos archivos, antes y después",
+    "demo_alone": "Solo Windows",
+    "demo_with": "Con LibreCodec",
+    "demo": [
+        ("IMG_4021.HEIC", "Foto HEIC", "Falta una extensión", "Se abre"),
+        ("drone-4k.mp4", "Vídeo HEVC", "Falta el códec", "Se ve"),
+        ("film.mkv", "Audio DTS", "Sin sonido", "Se oye"),
+        ("A001_C003.mov", "Apple ProRes", "Falta el códec", "Se ve"),
+        ("poster.jxl", "JPEG XL", "Falta una extensión", "Se abre"),
+        ("tv.ts", "Grabación de TV", "Sin subtítulos", "Con subtítulos"),
+    ],
+    "demo_note": "En un PC sin códecs añadidos. Algunos fabricantes incluyen varios de ellos.",
+    "proof_title": "Cuántos archivos más se reproducen",
+    "proof_text": "Los desarrolladores de FFmpeg guardan una colección de archivos difíciles y raros. El motor del Reproductor multimedia de Windows 11 se probó con 3912 de ellos, entre vídeos y sonidos.",
+    "proof_alone": "Solo Windows",
+    "proof_with": "Con LibreCodec 0.15.0",
+    "proof_note": "Con los archivos de un ordenador normal, Windows solo lo hace mucho mejor. <a href=\"{repo}/blob/main/CHANGELOG.md\">Cómo se midió</a> (en inglés).",
+    "formats_title": "Qué abre",
+    "formats": [
+        ("Vídeo", "HEVC (H.265) y AV1, también en HDR, VVC, VP9, MPEG-2, VC-1, H.264 de 10 bits"),
+        ("De cámaras y edición", "ProRes, DNxHD y DNxHR, CineForm, HEVC y H.264 en 4:2:2, archivos MXF"),
+        ("Fotos e imágenes", "HEIC, AVIF, JPEG XL, Photoshop, OpenEXR, SVG y más, con miniaturas en el Explorador de archivos"),
+        ("Sonido", "Dolby Digital, TrueHD, DTS y DTS-HD, Opus y AAC multicanal, Monkey's Audio, DSD"),
+        ("Subtítulos", "Teletexto y DVB de grabaciones de TV, Blu-ray y DVD, WebVTT"),
+        ("Archivos a medias y antiguos", "Grabaciones interrumpidas de OBS Studio, RealMedia, vídeo Flash y unos 280 tipos de archivo que Windows no conoce"),
+    ],
+    "install_title": "Instálalo",
+    "install_other_title": "O con una sola orden",
+    "install_other": "En PowerShell, esta orden descarga la última versión, la comprueba y la instala:",
+    "install_remove": "Para quitarlo, busca <strong>HEVC, HEIC, &amp; More LibreCodec</strong> en <em>Configuración &gt; Aplicaciones</em>. No deja nada.",
+    "limits_title": "Lo que conviene saber antes de instalarlo",
+    "limits": [
+        "<strong>Edge</strong> reproduce HEVC en las páginas web solo con la extensión de Microsoft. Chrome y Opera tienen su propio descodificador. Firefox usa LibreCodec si tu tarjeta gráfica sabe descodificar HEVC.",
+        "<strong>Las películas protegidas</strong> de los Blu-ray y de los servicios de streaming no se reproducen.",
+        "<strong>Los PC con Snapdragon</strong> no son compatibles. Hace falta un procesador de Intel o AMD.",
+        "<strong>Abre archivos, no los convierte.</strong>",
+        "<strong>Para una sola película</strong> quizá no lo necesites: VLC también es gratis y trae sus propios códecs.",
+    ],
+    "updates_title": "Se mantiene al día solo",
+    "updates": "Una vez al día, Windows busca en GitHub una nueva versión estable, la comprueba y la instala, sin ventanas ni preguntas. Si tu conexión tiene límite de datos, espera, y puedes desactivarlo. Las versiones anteriores a la 0.15.0 aún no saben hacerlo: instala la nueva encima una vez.",
+    "faq": [
+        ("¿LibreCodec es gratis de verdad?", "Sí. El código fuente es público, con licencia MIT. No hay publicidad, ni cuenta, ni versión de pago."),
+        ("¿Es seguro?", "GitHub compila cada versión a partir del código público, y Microsoft Defender la revisa antes de publicarla. Cualquiera puede <a href=\"{repo}#installation\">comprobar que una descarga viene de ahí</a> (en inglés). Todavía no lleva la firma de una empresa, por eso Windows muestra un aviso."),
+        ("¿Sigo necesitando las Extensiones de vídeo HEVC de Microsoft Store?", "No para Reproductor multimedia, Fotos y el Explorador de archivos. Las necesitas para los vídeos HEVC de las páginas web en Edge. Si están instaladas, Windows sigue usándolas primero."),
+        ("¿Qué versión de Windows hace falta?", "Windows 11 de 64 bits, o Windows 10 desde la versión 1809."),
+    ],
+}
+
+HEVC = {
+    "title": "Cómo reproducir vídeos HEVC (H.265) en Windows 11 gratis",
+    "description": "¿Windows 11 dice que el formato no es compatible, 0xC00D5212? Por qué no se ven los vídeos HEVC y tres formas de abrirlos. Dos son gratis.",
+    "nav": "Reproducir vídeos HEVC",
+    "h1": "Cómo reproducir vídeos HEVC (H.265) en Windows 11",
+    "answer": "Windows no trae un descodificador para HEVC, el formato que usan los iPhone, los drones y las cámaras de acción para el 4K. Puedes comprar la extensión de Microsoft por alrededor de un euro, usar un reproductor con sus propios códecs, como VLC, o instalar LibreCodec, que es gratis y añade HEVC al propio Windows.",
+    "body": """
+<h2>Qué significa el error</h2>
+<p>Reproductor multimedia dice que el elemento está codificado en un formato no compatible, con el código <code>0xC00D5212</code>. Fotos pide una extensión. Tu archivo casi seguro que está bien: Windows lo ha abierto, pero no tiene un descodificador para el vídeo que hay dentro.</p>
+<p>El código <code>0xC00D36C4</code> es otro caso. Windows ni siquiera ha reconocido el tipo de archivo. LibreCodec también ayuda ahí, si es uno de los <a href="{home}#formats">unos 280 tipos que conoce</a>. Si no, puede que la descarga esté incompleta.</p>
+
+<h2>Tres opciones, comparadas</h2>
+<div class="table"><table>
+<thead><tr><th></th><th>Extensión de Microsoft</th><th>VLC</th><th>LibreCodec</th></tr></thead>
+<tbody>
+<tr><th>Precio</th><td>Alrededor de 1 euro</td><td>Gratis</td><td>Gratis</td></tr>
+<tr><th>Funciona en Reproductor multimedia y Fotos</th><td>Sí</td><td>No, en VLC</td><td>Sí</td></tr>
+<tr><th>Abre las fotos del iPhone en Fotos</th><td>Sí, con la extensión HEIF gratuita</td><td>No</td><td>Sí</td></tr>
+<tr><th>Miniaturas en el Explorador de archivos</th><td>Sí</td><td>No</td><td>Sí</td></tr>
+<tr><th>HEVC en páginas web con Edge</th><td>Sí</td><td>No</td><td>No</td></tr>
+<tr><th>Audio DTS, ProRes y otros</th><td>No</td><td>Sí, en VLC</td><td>Sí</td></tr>
+<tr><th>Firmado por una empresa conocida</th><td>Sí</td><td>Sí</td><td>Todavía no</td></tr>
+</tbody></table></div>
+<p><strong>Para un solo vídeo, ahora mismo,</strong> VLC es lo más rápido. <strong>Para todos los vídeos y fotos del teléfono</strong> es más cómodo un descodificador en Windows, porque lo pueden usar todas las aplicaciones.</p>
+
+<h2>Añade HEVC a Windows con LibreCodec</h2>
+{install}
+<p>Ahora, con un doble clic, el vídeo se reproduce en Reproductor multimedia, y el Explorador de archivos muestra su miniatura.</p>
+
+<h2>Si un vídeo en 4K va a tirones</h2>
+<p>LibreCodec usa la tarjeta gráfica cuando esta sabe descodificar el vídeo, y el procesador cuando no. Casi todas las tarjetas de los últimos años conocen el HEVC de los teléfonos y los drones. Las cámaras, en cambio, graban a menudo en 4:2:2, que muchas tarjetas de NVIDIA y AMD no conocen. Entonces puede encargarse la gráfica integrada de un procesador Intel, si está activada. La página <a href="{repo}/blob/main/docs/troubleshooting.md">Troubleshooting</a>, en inglés, explica cómo averiguarlo.</p>
+
+<h2>HEVC en las páginas web</h2>
+<ul>
+<li><strong>Chrome y Opera</strong> lo reproducen por sí mismos, si tu tarjeta gráfica sabe descodificarlo.</li>
+<li><strong>Firefox</strong> lo reproduce con LibreCodec, con la misma condición.</li>
+<li><strong>Edge</strong> solo acepta la extensión de Microsoft.</li>
+</ul>
+""",
+    "faq": [
+        ("¿Por qué mi iPhone graba en HEVC?", "Porque los archivos ocupan menos con la misma calidad. Para grabar en H.264 a partir de ahora, abre en el iPhone <em>Ajustes &gt; Cámara &gt; Formatos</em> y elige <em>El Más Compatible</em>."),
+        ("¿Puedo convertir los vídeos?", "Sí. HandBrake, que es gratis, los pasa a H.264. Lleva tiempo y se pierde un poco de calidad."),
+        ("¿Funciona en Windows 10?", "Sí, desde la versión 1809, de 64 bits."),
+    ],
+    "sources": [
+        ("Microsoft: códecs incluidos en Windows (en inglés)", "https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/supported-codecs"),
+        ("Microsoft: Fotos no puede ver este tipo de archivo (en inglés)", "https://support.microsoft.com/en-us/windows/apps/photos/photos-app-video-editor-error-can-t-view-this-file-type"),
+        ("Apple: archivos HEIF y HEVC en dispositivos Apple", "https://support.apple.com/es-es/116944"),
+    ],
+}
+
+HEIC = {
+    "title": "Cómo abrir fotos HEIC en Windows 11 y 10 gratis",
+    "description": "¿Las fotos del iPhone no se abren en tu PC? Por qué Windows pide una extensión, cómo abrir archivos HEIC gratis y cómo obtener fotos JPEG del iPhone.",
+    "nav": "Abrir fotos HEIC",
+    "h1": "Cómo abrir fotos HEIC en Windows 11 y 10",
+    "answer": "HEIC es el formato en que el iPhone guarda las fotos. La imagen de dentro está comprimida con HEVC, así que Fotos necesita dos piezas: las Extensiones de imagen HEIF de Microsoft, gratuitas, y un descodificador para HEVC, que Microsoft vende por alrededor de un euro. LibreCodec sustituye gratis la pieza de pago, y también funciona sin la otra.",
+    "body": """
+<h2>Primero, prueba</h2>
+<p>Haz doble clic en una foto. Algunos PC ya tienen las dos piezas, porque el fabricante las ha incluido. Si Fotos pide una extensión o muestra un error, sigue leyendo.</p>
+
+<h2>Abre las fotos HEIC con LibreCodec</h2>
+{install}
+<p>Ahora las fotos HEIC se abren en Fotos, y el Explorador de archivos muestra sus miniaturas. Lo mismo pasa con AVIF y JPEG XL, que cada vez usan más páginas web.</p>
+
+<h2>Si solo tienes unas pocas fotos</h2>
+<ul>
+<li><strong>Cópialas con el cable.</strong> El iPhone puede convertirlas a JPEG al copiarlas. Lo hace cuando, al final de <em>Ajustes &gt; Apps &gt; Fotos</em>, está elegido <em>Automático</em>.</li>
+<li><strong>Haz fotos en JPEG a partir de ahora.</strong> En el iPhone, abre <em>Ajustes &gt; Cámara &gt; Formatos</em> y elige <em>El Más Compatible</em>. Los archivos ocupan más.</li>
+<li><strong>Cuidado con los convertidores en línea.</strong> Funcionan, pero tus fotos acaban en el servidor de otra persona.</li>
+</ul>
+
+<h2>Si una foto sigue sin abrirse</h2>
+<ul>
+<li>Cierra Fotos por completo y vuelve a abrirla.</li>
+<li>Cierra la sesión de Windows y vuelve a entrar, sobre todo si otra persona instaló LibreCodec en este PC.</li>
+<li>Comprueba el archivo: una foto copiada a medias no se abre en ningún sitio.</li>
+</ul>
+<p>Si aun así no se abre, <a href="{repo}/issues">avísanos</a>. De 466 fotos HEIC y AVIF de teléfonos, cámaras y colecciones de prueba, solo siete no se abren, y están dañadas a propósito.</p>
+""",
+    "faq": [
+        ("¿Qué diferencia hay entre HEIC y HEIF?", "HEIF es el contenedor, como una caja para imágenes. Un archivo HEIC es una de esas cajas con imágenes en HEVC. Un archivo AVIF es la misma idea con AV1."),
+        ("¿Puedo guardar una foto HEIC como JPEG?", "Sí. Ábrela en Fotos y usa <em>Guardar como</em>. LibreCodec solo abre archivos, no los guarda."),
+        ("¿Se pierde calidad?", "No. La foto solo se lee, y el archivo queda como está."),
+    ],
+    "sources": [
+        ("Microsoft: Fotos no puede ver este tipo de archivo (en inglés)", "https://support.microsoft.com/en-us/windows/apps/photos/photos-app-video-editor-error-can-t-view-this-file-type"),
+        ("Apple: archivos HEIF y HEVC en dispositivos Apple", "https://support.apple.com/es-es/116944"),
+    ],
+}
+
+SOUND = {
+    "title": "Vídeo sin sonido en Windows 11: DTS, Dolby Digital y TrueHD",
+    "description": "¿Se ve la imagen pero no se oye nada? Windows 11 no tiene descodificador para DTS y TrueHD, y desde la versión 24H2 tampoco para Dolby Digital. Solución gratis.",
+    "nav": "Vídeo sin sonido",
+    "h1": "El vídeo se ve en Windows 11, pero no se oye",
+    "answer": "El sonido de muchas películas está en DTS, Dolby TrueHD o Dolby Digital (AC-3). Windows no tiene descodificador para los dos primeros, y desde la versión 24H2 de Windows 11 ya no incluye el de Dolby Digital. LibreCodec añade los tres gratis. Un reproductor con sus propios códecs, como VLC, también los reproduce.",
+    "body": """
+<h2>Asegúrate de que es el códec</h2>
+<p>Reproduce otro vídeo o algo de música. Si tampoco suena, mira el volumen y el dispositivo de salida. Si solo este archivo está mudo, falta un descodificador. El programa gratuito MediaInfo te dice cuál: mira <em>Formato</em> en la sección <em>Audio</em>.</p>
+
+<h2>Qué sonido conoce Windows 11</h2>
+<div class="table"><table>
+<thead><tr><th>Formato</th><th>Dónde se encuentra</th><th>Solo Windows 11</th><th>Con LibreCodec</th></tr></thead>
+<tbody>
+<tr><th>AAC, MP3, FLAC</th><td>Teléfonos, internet, música</td><td>Sí</td><td>Sí</td></tr>
+<tr><th>Dolby Digital (AC-3)</th><td>Grabaciones de TV, DVD, películas</td><td>No incluido desde 24H2</td><td>Sí</td></tr>
+<tr><th>DTS, DTS-HD</th><td>Películas Blu-ray, archivos <code>.mkv</code></td><td>No</td><td>Sí</td></tr>
+<tr><th>Dolby TrueHD</th><td>Películas Blu-ray</td><td>No</td><td>Sí</td></tr>
+</tbody></table></div>
+<p>Microsoft explica que muchos fabricantes de PC añaden por su cuenta el descodificador de Dolby Digital. Por eso una película puede oírse en un PC y quedarse muda en otro con el mismo Windows.</p>
+
+<h2>Añade los descodificadores que faltan</h2>
+{install}
+<p>Vuelve a abrir la película en Reproductor multimedia. Ahora debería oírse.</p>
+
+<h2>Si sigue sin sonar</h2>
+<ul>
+<li><strong>Elige otra pista de audio.</strong> Las películas en varios idiomas tienen más de una: busca el botón de idiomas y subtítulos en Reproductor multimedia.</li>
+<li><strong>Cierra el reproductor por completo</strong> y vuelve a abrirlo. Solo entonces busca los descodificadores nuevos.</li>
+<li><strong>Las películas protegidas</strong> de los Blu-ray y de los servicios de streaming no funcionan con LibreCodec.</li>
+</ul>
+""",
+    "faq": [
+        ("¿Por qué sonaba antes de reinstalar Windows?", "Los PC actualizados a la versión 24H2 suelen conservar el descodificador de Dolby Digital. Una instalación nueva no lo trae."),
+        ("¿Puedo convertir el sonido?", "Sí. HandBrake, que es gratis, puede crear una copia de la película con el sonido en AAC. Lleva su tiempo con cada película."),
+        ("¿Funciona también con grabaciones de TV?", "Sí. LibreCodec muestra además sus subtítulos, incluido el teletexto, que Windows omite."),
+    ],
+    "sources": [
+        ("Microsoft: códecs incluidos en Windows (en inglés)", "https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/supported-codecs"),
+    ],
+}
