@@ -56,7 +56,7 @@ VAT = {
 <h2>5% o 15%?</h2>
 <p>L'imposta è del 15%. Scende al 5% per i primi cinque anni, se nei tre anni prima non hai avuto un'altra attività in proprio e se quella nuova non è la semplice continuazione di un lavoro precedente. Il regime forfettario vale fino a 85.000 euro di incassi all'anno.</p>
 
-<h2>Quali contributi INPS paghi davvero</h2>
+<h2 id="contributi">Quali contributi INPS paghi davvero</h2>
 <p>È la parte più delicata, perché dipende da come sei inquadrato e non solo dal codice ATECO:</p>
 <ul>
 <li><strong>Gestione separata:</strong> paghi una percentuale di quanto guadagni. Nel 2026 è il 26,07%, oppure il 24% se hai già un'altra previdenza, per esempio da dipendente, o una pensione.</li>
@@ -64,7 +64,7 @@ VAT = {
 </ul>
 <p>Per le consegne i consulenti danno indicazioni diverse. Chiedi a un commercialista, a un CAF o a un patronato quale vale per te, prima di aprire la partita IVA.</p>
 
-<h2>Le regole nuove del 2026</h2>
+<h2 id="regole-2026">Le regole nuove del 2026</h2>
 <p>Quest'anno il lavoro dei rider è cambiato. Se è la piattaforma a dirigerlo e a controllarlo, anche con un algoritmo, il rapporto si presume da dipendente, e tocca alla piattaforma dimostrare il contrario. Per i rider lo prevede già il decreto lavoro (D.L. 62/2026). Dal 2 dicembre 2026 il D.Lgs. 208/2026 lo estende a chi lavora con le altre piattaforme.</p>
 <p>Se il tuo rapporto diventa da dipendente questo calcolatore non serve più: tasse e contributi li trattiene l'azienda in busta paga.</p>
 """,
@@ -110,7 +110,7 @@ OCCASIONAL = {
 <p>I 5.000 euro all'anno riguardano solo i contributi. Fino a quella cifra non ne devi all'INPS. Su quello che la supera si pagano i contributi della gestione separata: un terzo è a tuo carico e due terzi di chi ti paga. Il calcolatore non li comprende.</p>
 <p>Non è invece il limite che separa la prestazione occasionale dalla partita IVA. Conta come lavori: se fai consegne con continuità, la partita IVA può servire anche sotto i 5.000 euro.</p>
 
-<h2>Le regole nuove del 2026</h2>
+<h2 id="regole-2026">Le regole nuove del 2026</h2>
 <p>Se è la piattaforma a dirigere e a controllare il tuo lavoro, anche con un algoritmo, il rapporto si presume da dipendente. Per i rider lo prevede il decreto lavoro (D.L. 62/2026), e dal 2 dicembre 2026 il D.Lgs. 208/2026 lo estende alle altre piattaforme. Se il tuo rapporto diventa da dipendente, questi conti non valgono più.</p>
 """,
     "faq": [
