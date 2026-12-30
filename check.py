@@ -24,6 +24,7 @@ from content.home import FILTERS, GITHUB, STANDALONE_PAGES, TOOLS
 
 SITE = ROOT / "_site"
 ELSEWHERE = ("/dread-light/",)  # Published by other repositories, on the same address
+WEIGHTS = {"400", "600", "700", "800", "normal", "bold", "inherit"}
 
 
 class Page(HTMLParser):
@@ -311,6 +312,16 @@ def check_guides(pages):
             yield f"{path} is missing part of its guide"
 
 
+def check_font_weights(pages):
+    """Windows draws every weight of its system fonts as 400, 600, 700 or 800, but loads the font again for each other value."""
+    sources = {f"/assets/{path.name}": path.read_text(encoding="utf-8") for path in sorted((SITE / "assets").glob("*.css"))}
+    sources.update({address: page.source for address, page in pages.items()})
+    for address, source in sources.items():
+        values = re.findall(r"font-weight\s*:\s*([\w-]+)", source) + re.findall(r"\bfont\s*:\s*(\d{3})\b", source)
+        for value in sorted(set(values) - WEIGHTS):
+            yield f"{address}: font weight {value}; use 400, 600, 700 or 800"
+
+
 def check_format_tools(pages):
     """Every language has one local checker, reachable from all four matching LibreCodec pages."""
     checkers = {page.language[:2]: page for page in pages.values() if "local-file" in page.ids}
@@ -412,6 +423,7 @@ def main():
     problems += list(check_catalog(pages))
     problems += list(check_guides(pages))
     problems += list(check_format_tools(pages))
+    problems += list(check_font_weights(pages))
     if "--downloads" in sys.argv or "--links" in sys.argv:
         problems += list(check_downloads(pages))
         problems += list(check_model_files())

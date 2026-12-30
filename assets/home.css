@@ -32,12 +32,12 @@
 body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; background: var(--page); color: var(--ink); }
 h1, h2, h3, ul, ol, p, figure { margin: 0; }
 h1, h2, h3 { line-height: 1.16; text-wrap: balance; letter-spacing: -.035em; }
-h1 { font-size: clamp(2rem, 4vw, 2.85rem); letter-spacing: -.048em; font-weight: 760; }
+h1 { font-size: clamp(2rem, 4vw, 2.85rem); letter-spacing: -.048em; font-weight: 700; }
 h2 { font-size: 1.4rem; }
 h3 { font-size: 1.13rem; letter-spacing: -.018em; }
 p, figcaption { color: var(--soft); }
 ul, ol { padding: 0; list-style: none; }
-a, button { cursor: pointer; color: var(--link); text-decoration: none; font-weight: 650; }
+a, button { cursor: pointer; color: var(--link); text-decoration: none; font-weight: 700; }
 a:hover { text-decoration: underline; text-underline-offset: .21em; }
 button, input { font: inherit; }
 :focus-visible { outline: 3px solid #e88c16; outline-offset: 4px; }
@@ -84,7 +84,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .tile.amp, .tile.sound, .tile.list, .tile.printer, .tile.document { background: #ffebcf; color: #994415; }
 .tile.download, .tile.cut, .tile.plug { background: #ffe4e1; color: #b2353e; }
 .card h2 { margin: .95rem 0 .52rem; font-size: 1.44rem; }
-.card h2 a { color: inherit; font-weight: 740; }
+.card h2 a { color: inherit; font-weight: 700; }
 .card p { margin-bottom: 1.25rem; }
 .card-links, .variants { flex-wrap: wrap; justify-content: space-between; font-size: .94rem; }
 .card-links { margin-top: auto; }
@@ -93,7 +93,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .card-links .repo, .variants a:last-child { color: var(--muted); font-size: .88rem; }
 .variants { margin-top: auto; }
 .variants + .card-links { margin-top: .25rem; }
-.button { display: inline-flex; align-items: center; justify-content: center; line-height: 1.32; gap: .6rem; border-radius: .74rem; padding: .86rem 1.1rem; background: var(--button); color: white; font-weight: 680; border: none; }
+.button { display: inline-flex; align-items: center; justify-content: center; line-height: 1.32; gap: .6rem; border-radius: .74rem; padding: .86rem 1.1rem; background: var(--button); color: white; font-weight: 700; border: none; }
 .button:hover { background: #03534b; text-decoration: none; }
 .button .icon { width: 1.3rem; height: 1.3rem; }
 .save { margin: 2.1rem auto; justify-content: center; font-size: .96rem; }
@@ -121,7 +121,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .app { padding-block: clamp(2rem, 5vw, 3.4rem); }
 .overview, .guidance, .also ul { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 5vw, 4.5rem); }
 .app h1 { font-size: clamp(2.45rem, 5vw, 3.8rem); margin-top: .6rem; }
-.tagline { color: var(--ink); font-size: 1.27rem; margin: .5rem 0; font-weight: 640; letter-spacing: -.02em; line-height: 1.3; }
+.tagline { color: var(--ink); font-size: 1.27rem; margin: .5rem 0; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
 figure { grid-column: 2; grid-row: 1 / 3; align-self: center; text-align: center; padding: clamp(1rem, 2.7vw, 2.2rem); border: 1px solid var(--line); border-radius: 1.5rem; background: var(--paper); }
 figure img { max-height: 29rem; object-fit: contain; margin: auto; border-radius: .56rem; }
 figcaption { margin-top: 1rem; font-size: .9rem; text-wrap: balance; }
@@ -129,7 +129,7 @@ figcaption { margin-top: 1rem; font-size: .9rem; text-wrap: balance; }
 .app h2 { margin-bottom: .65rem; }
 .choices, .release { flex-wrap: wrap; margin-top: 1rem; }
 .choices .button { text-align: left; }
-.button small { display: block; font-size: .82rem; margin-top: .15rem; font-weight: 500; }
+.button small { display: block; font-size: .82rem; margin-top: .15rem; font-weight: 600; }
 .release { gap: .6rem 1.35rem; font-size: .9rem; }
 .release a:first-child { color: var(--soft); }
 .guidance, .also { margin-top: clamp(2rem, 5vw, 3.45rem); border-top: 1px solid var(--line); padding-top: clamp(1.75rem, 4vw, 2.8rem); }

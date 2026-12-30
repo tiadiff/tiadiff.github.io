@@ -39,7 +39,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 h1, h2 { line-height: 1.16; text-wrap: balance; letter-spacing: -.015em; }
 h1 { font-size: clamp(1.9rem, 1.4rem + 2.4vw, 3rem); font-weight: 800; margin: 0 0 .9rem; }
-h2 { font-size: clamp(1.35rem, 1.2rem + .7vw, 1.75rem); font-weight: 750; margin: 2.4rem 0 .8rem; }
+h2 { font-size: clamp(1.35rem, 1.2rem + .7vw, 1.75rem); font-weight: 700; margin: 2.4rem 0 .8rem; }
 h3 { font-size: 1.1rem; margin: 0 0 .25rem; }
 p { margin: 0 0 1rem; text-wrap: pretty; }
 a { color: var(--link); text-underline-offset: .16em; }
@@ -61,13 +61,13 @@ em { font-style: normal; font-weight: 600; }
 .calculator { display: grid; gap: 1.4rem; margin-bottom: 1rem; }
 .fields { background: var(--wash); border-radius: 18px; padding: 1.3rem; display: grid; gap: 1.1rem; align-content: start; }
 .fields fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .5rem; min-width: 0; }
-.fields legend { font-weight: 650; padding: 0; margin-bottom: .45rem; }
+.fields legend { font-weight: 700; padding: 0; margin-bottom: .45rem; }
 .pair { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); align-items: end; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; min-width: 0; }
-.field > label { font-weight: 650; }
+.field > label { font-weight: 700; }
 .box { display: flex; align-items: center; background: var(--field); border: 1.5px solid var(--field-line); border-radius: 11px; }
 .box:focus-within { outline: 3px solid var(--link); outline-offset: 1px; }
-.box input { flex: 1; min-width: 0; font: inherit; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; outline: 0; padding: .6rem .8rem; }
+.box input { flex: 1; min-width: 0; font: inherit; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; outline: 0; padding: .6rem .8rem; }
 .box span { color: var(--soft); padding-right: .9rem; white-space: nowrap; }
 .box:has(input:disabled) { opacity: .5; }
 .hint { font-size: .93rem; color: var(--soft); margin: 0; }
@@ -77,9 +77,9 @@ em { font-style: normal; font-weight: 600; }
 
 .result { background: var(--vest); color: var(--vest-ink); border-radius: 18px; padding: 1.3rem 1.4rem 1.4rem; align-self: start; }
 .result p { margin: 0; }
-.result .label { font-weight: 650; }
-.big { font-size: clamp(2.7rem, 2rem + 4.4vw, 4.2rem); font-weight: 850; line-height: 1.05; letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.hour { font-weight: 650; min-height: 1.6em; }
+.result .label { font-weight: 700; }
+.big { font-size: clamp(2.7rem, 2rem + 4.4vw, 4.2rem); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hour { font-weight: 700; min-height: 1.6em; }
 .aside { border-top: 2px solid rgb(27 33 36 / .25); margin-top: 1rem; padding-top: .8rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; align-items: baseline; }
 .aside b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 
@@ -91,7 +91,7 @@ em { font-style: normal; font-weight: 600; }
 .rows li::before { content: ""; width: .8rem; height: .8rem; border-radius: 3px; background: var(--dot, transparent); flex: none; }
 .rows span { flex: 1; }
 .rows b { font-variant-numeric: tabular-nums; }
-.rows .total { font-weight: 750; border-bottom: 0; }
+.rows .total { font-weight: 700; border-bottom: 0; }
 .fuel { --dot: var(--fuel); background: var(--fuel); }
 .inps { --dot: var(--inps); background: var(--inps); }
 .tax { --dot: var(--tax); background: var(--tax); }

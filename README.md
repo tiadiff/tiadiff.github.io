@@ -47,6 +47,10 @@ The [SPARKX model guide](content/sparkx.py) links to four files at one reviewed 
 
 The [guide previews](content/guide_extras.py) use the GBZ v1.0.0 controls, the Easy Video Trimmer v1.0.1 time fields and the Fast System Equalizer v1.0.1 preset values. Compare them with the source when upgrading. The clip calculator and preset chart run locally; no device input or files are read.
 
+## Fonts
+
+The pages use the fonts that are already on the device. Give text the weight 400, 600, 700 or 800 only. Windows draws every other weight with one of these four, but the browser loads the font again for each extra value, and that makes the first layout slower. `python check.py` reports any other weight.
+
 ## Search and navigation checks
 
 The catalog homepage defines the `WebSite` for this subdomain. LibreCodec translations describe the same application; its how-to pages describe articles about it. The navigation path on those pages comes from the same data as the breadcrumbs. GitHub stars are not software reviews.

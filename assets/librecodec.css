@@ -50,9 +50,9 @@ h1, h2, h3 {
   line-height: 1.18;
   text-wrap: balance;
 }
-h1 { font-size: clamp(2rem, 1.35rem + 2.7vw, 3.25rem); font-weight: 650; letter-spacing: -.021em; margin: 0 0 1.1rem; }
-h2 { font-size: clamp(1.45rem, 1.25rem + .8vw, 1.9rem); font-weight: 650; letter-spacing: -.012em; margin: 0 0 .9rem; }
-h3 { font-size: 1.125rem; font-weight: 650; margin: 0 0 .3rem; }
+h1 { font-size: clamp(2rem, 1.35rem + 2.7vw, 3.25rem); font-weight: 700; letter-spacing: -.021em; margin: 0 0 1.1rem; }
+h2 { font-size: clamp(1.45rem, 1.25rem + .8vw, 1.9rem); font-weight: 700; letter-spacing: -.012em; margin: 0 0 .9rem; }
+h3 { font-size: 1.125rem; font-weight: 700; margin: 0 0 .3rem; }
 p { margin: 0 0 1rem; text-wrap: pretty; }
 a { color: var(--link); text-underline-offset: .16em; text-decoration-thickness: .07em; }
 a:hover { text-decoration-thickness: .14em; }
@@ -88,7 +88,7 @@ em { font-style: normal; font-weight: 600; }
 .hero { padding-block: clamp(2.2rem, 5vw, 4.4rem); }
 .hero .wrap { display: grid; gap: clamp(2rem, 4vw, 3.6rem); align-items: center; }
 .lead { font-size: clamp(1.125rem, 1.05rem + .35vw, 1.28rem); line-height: 1.55; color: var(--soft); max-width: 37rem; margin-bottom: 1.6rem; }
-.button { display: inline-flex; align-items: center; gap: .6rem; background: var(--button); color: var(--button-ink); font-weight: 650; text-decoration: none; padding: .85rem 1.4rem; border-radius: 10px; }
+.button { display: inline-flex; align-items: center; gap: .6rem; background: var(--button); color: var(--button-ink); font-weight: 700; text-decoration: none; padding: .85rem 1.4rem; border-radius: 10px; }
 .button:hover { background: var(--button-hover); }
 .button svg { flex: none; }
 .under-button { margin: .8rem 0 0; font-size: .95rem; color: var(--soft); }
@@ -128,12 +128,12 @@ em { font-style: normal; font-weight: 600; }
 .formats { margin: 0; display: grid; }
 .formats div { display: grid; gap: .1rem 2rem; padding: .85rem 0; border-top: 1px solid var(--line); }
 .formats div:last-child { border-bottom: 1px solid var(--line); }
-.formats dt { font-weight: 650; }
+.formats dt { font-weight: 700; }
 .formats dd { margin: 0; color: var(--soft); }
 .table { overflow-x: auto; margin: 0 0 1.3rem; border: 1px solid var(--line); border-radius: 12px; }
 table { border-collapse: collapse; width: 100%; font-size: 1rem; }
 th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-top: 1px solid var(--line); }
-thead th { border-top: 0; background: var(--wash); font-weight: 650; }
+thead th { border-top: 0; background: var(--wash); font-weight: 700; }
 tbody th { font-weight: 600; }
 
 /* Installation */
@@ -146,7 +146,7 @@ tbody th { font-weight: 600; }
 .note p:last-child { margin: 0; }
 .command { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 0 0 1.2rem; background: var(--page); }
 .command code { flex: 1; min-width: 0; background: none; padding: .8rem 1rem; border-radius: 0; font-size: .9rem; }
-.command button { font: inherit; font-size: .95rem; font-weight: 650; color: var(--button-ink); background: var(--button); border: 0; padding: 0 1.1rem; cursor: pointer; min-width: 6.4rem; }
+.command button { font: inherit; font-size: .95rem; font-weight: 700; color: var(--button-ink); background: var(--button); border: 0; padding: 0 1.1rem; cursor: pointer; min-width: 6.4rem; }
 .command button:hover { background: var(--button-hover); }
 .plain { margin: 0 0 1.2rem; padding-left: 1.2rem; display: grid; gap: .6rem; }
 .two { display: grid; gap: 2.4rem 4rem; }
@@ -160,7 +160,7 @@ tbody th { font-weight: 600; }
 .article ul { padding-left: 1.2rem; display: grid; gap: .55rem; margin: 0 0 1.2rem; }
 .answer { background: var(--wash); border-radius: 14px; padding: 1.3rem 1.5rem; margin: 0 0 1.6rem; }
 .answer p { margin: 0; font-size: 1.125rem; line-height: 1.55; }
-.answer .label { font-size: .95rem; font-weight: 650; color: var(--good); margin-bottom: .35rem; }
+.answer .label { font-size: .95rem; font-weight: 700; color: var(--good); margin-bottom: .35rem; }
 .get { margin: 0 0 1.8rem; }
 .sources { font-size: .95rem; color: var(--soft); margin-top: 2.6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
 .sources ul { margin: .4rem 0 0; gap: .25rem; }
@@ -200,7 +200,7 @@ tbody th { font-weight: 600; }
 
 /* The format check is a separate page, not part of the download. */
 .check-shortcut { margin: 1.1rem 0 0; }
-.format-link { color: var(--link); font-weight: 620; line-height: 1.5; }
+.format-link { color: var(--link); font-weight: 600; line-height: 1.5; }
 .format-link span { display: inline-block; text-decoration: none; }
 .article > .format-link { display: inline-block; margin: 0 0 1.25rem; }
 .article > .format-link + h2 { margin-top: 1.15rem; }
