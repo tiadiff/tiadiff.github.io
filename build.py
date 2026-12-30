@@ -20,6 +20,7 @@ from importlib import import_module
 from pathlib import Path
 
 from content import home as catalog
+from content import guide_extras, sparkx
 from content.apps import APPS
 from content.icons import icon
 
@@ -102,7 +103,7 @@ def find_release(offline):
         return known
 
 
-def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f"):
+def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f", extra_styles=()):
     """Everything between <head> and </head>."""
     address = f"{BASE}/{path}"
     lines = [
@@ -132,7 +133,7 @@ def head(*, language, og, title, description, path, picture, picture_text, style
         '<meta name="twitter:card" content="summary_large_image">',
     ]
     lines += [f'<link rel="icon" href="/assets/{icon}">' for icon in styles[1:]]
-    lines += [f'<link rel="stylesheet" href="/assets/{styles[0]}">']
+    lines += [f'<link rel="stylesheet" href="/assets/{sheet}">' for sheet in (styles[0], *extra_styles)]
     lines += [f'<script defer src="/assets/{script}"></script>' for script in scripts]
     if data:
         text = json.dumps({"@context": "https://schema.org", "@graph": data}, ensure_ascii=False)
@@ -669,6 +670,17 @@ def make_home(output, release):
     tools = {tool.repo: tool for tool in catalog.TOOLS}
     for repo, app in APPS.items():
         make_app(output, tools[repo], app, tools)
+    make_model_guide(output)
+
+
+def make_model_guide(output):
+    data = [path_data(("All projects", ""), ("SPARKX i7 CAD files", sparkx.PATH)), *sparkx.model_data(BASE, AUTHOR)]
+    page = head(
+        language="en", og="en_US", title=sparkx.TITLE, description=sparkx.DESCRIPTION, path=sparkx.PATH,
+        picture="sparkx-i7-cad.png", picture_text="SPARKX i7 with and without CFS Nano",
+        styles=["home.css", "tiadiff.svg"], extra_styles=["guide-extras.css"], scripts=[], data=data, theme="#103044")
+    page += masthead(True) + sparkx.body(size_label, icon) + site_footer()
+    write(output, sparkx.PATH, page, changed_on("content/sparkx.py", sparkx.PREVIEW.lstrip("/")))
 
 
 def make_app(output, tool, app, tools):
@@ -695,11 +707,13 @@ def make_app(output, tool, app, tools):
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         },
     ]
+    slug = app["slug"]
+    extras = ["guide-extras.css"] if slug in guide_extras.REQUIREMENTS else []
+    scripts = ["guide-tools.js"] if slug in ("easy-video-trimmer", "fast-system-equalizer") else []
     page = head(
         language="en", og="en_US", title=app["title"], description=app["description"], path=path,
         picture=app["slug"] + ".png", picture_text=tool.name + " · " + app["subtitle"],
-        styles=["home.css", "tiadiff.svg"], scripts=[], data=data, theme="#103044")
-    width, height = app["dimensions"]
+        styles=["home.css", "tiadiff.svg"], extra_styles=extras, scripts=scripts, data=data, theme="#103044")
     steps = "".join(f'<li><h3>{esc(label)}</h3><p>{esc(body)}</p></li>' for label, body in app["steps"])
     question, answer = app["tip"]
     help_label, help_suffix = app["help"]
@@ -709,13 +723,12 @@ def make_app(output, tool, app, tools):
     page += masthead(True) + f"""
 <main id="main" class="wrap app">
 <div class="overview">
-<div><p class="platform"><span class="tile {tool.icon}">{icon(tool.icon)}</span>{esc(app['platform'])} · Free</p>
-<h1>{esc(tool.name)}</h1><p class="tagline">{esc(app['subtitle'])}</p><p>{esc(app['intro'])}</p></div>
-<figure><img src="{image}" width="{width}" height="{height}" alt="{esc(app['alt'])}">
-<figcaption>{esc(app['caption'])}</figcaption></figure>
+<div><p class="platform"><span class="tile {tool.icon}">{icon(tool.icon)}</span>{esc(app['platform'])} · {esc(app.get('availability', 'Free'))}</p>
+<h1>{esc(tool.name)}</h1><p class="tagline">{esc(app['subtitle'])}</p><p>{esc(app['intro'])}</p>{guide_extras.shortcut(slug)}</div>
+{guide_extras.media(app, image)}
 <section class="download-panel" aria-labelledby="choose">
 <p class="note"><strong>Before you download:</strong> {esc(app['note'])}</p>
-<h2 id="choose">{esc(app['choice'])}</h2><p>{esc(app['hint'])}</p>
+<h2 id="choose">{esc(app['choice'])}</h2><p>{esc(app['hint'])}</p>{guide_extras.requirements(slug)}
 <div class="choices">{''.join(buttons)}</div>
 <p class="release"><a href="{repo}/releases/tag/{esc(app['tag'])}">Release {esc(app['tag'])}</a>
 <a href="{repo}/releases/latest">Check latest release {icon('outside')}</a></p>

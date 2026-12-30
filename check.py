@@ -1,8 +1,8 @@
 """Looks for mistakes in the pages made by build.py: broken links, languages that do not point to each other, wrong data.
 
     python check.py            checks _site
-    python check.py --downloads    compare the catalog with GitHub release metadata (no downloads)
-    python check.py --links        also check other external pages, skipping GitHub release downloads
+    python check.py --downloads    compare the catalog with GitHub release and tree metadata (no downloads)
+    python check.py --links        also check other external pages, skipping GitHub release archives and model files
 """
 
 import json
@@ -13,8 +13,10 @@ import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
+from pathlib import Path
 
 from build import BASE, REPO, ROOT, destination
+from content import guide_extras, sparkx
 from content.apps import APPS
 from content.home import FILTERS, GITHUB, TOOLS
 
@@ -35,6 +37,7 @@ class Page(HTMLParser):
         self.links, self.files, self.ids, self.images = [], [], [], []
         self.canonical = self.language = self.inside = None
         self.sizes = {}
+        self.models = {}
         self.headings = Counter()
         self.feed(self.source)
 
@@ -57,6 +60,8 @@ class Page(HTMLParser):
             self.files.append(values.get("href") or values["src"])
         elif tag == "a" and "href" in values:
             self.links.append(values["href"])
+            if "data-model-bytes" in values:
+                self.models[values["href"]] = int(values["data-model-bytes"])
             if "data-bytes" in values:
                 self.sizes[values["href"]] = int(values["data-bytes"])
         elif tag == "img":
@@ -171,6 +176,55 @@ def check_catalog(pages):
             yield f"{repo}: download links disagree with the structured data"
 
 
+def check_guides(pages):
+    """Model downloads are files at a Git revision, not application release archives."""
+    guide = pages.get("/" + sparkx.PATH)
+    if guide is None or guide.address not in pages["/"].links:
+        yield "missing SPARKX model guide or catalog entry"
+        return
+    expected = {sparkx.RAW + name: size for item in sparkx.MODELS for name, size in item["files"]}
+    if len(expected) != 4 or guide.models != expected or sparkx.LICENCE not in guide.links:
+        yield "check the two model configurations, download sizes and licence link"
+    for item in sparkx.MODELS:
+        files = dict(item["files"])
+        if sorted(Path(name).suffix for name in files) != [".FCStd", ".stl"]:
+            yield "each model requires a FreeCAD document and an STL mesh"
+        if any(size != 84 + item["triangles"] * 50 for name,size in files.items() if name.endswith(".stl")):
+            yield f"{item['name']}: triangle count and binary STL size disagree"
+    metadata = [piece for block in guide.data for piece in json.loads(block)["@graph"] if piece["@type"] == "3DModel"]
+    encoded = {item["contentUrl"] for part in metadata for item in part["encoding"]}
+    if len(metadata) != 2 or encoded != set(expected):
+        yield "SPARKX 3D model metadata does not match the visible links"
+    if len(guide_extras.BANDS) != 10 or len(guide_extras.PRESETS) != 10:
+        yield "expected ten frequency bands and ten presets"
+    for name, gains in guide_extras.PRESETS.items():
+        if len(gains) != len(guide_extras.BANDS) or not all(-15 <= value <= 15 for value in gains):
+            yield f"{name}: invalid number of bands or a gain outside the slider range"
+    required = {"/easy-video-trimmer/": ["clip-in", "clip-out", "clip-result"],
+                "/fast-system-equalizer/": ["preset", "gains", "gain-readout"], "/gbz/": ["guide-preview"]}
+    for path, ids in required.items():
+        if path not in pages or not set(ids).issubset(pages[path].ids):
+            yield f"{path} is missing part of its guide"
+
+
+def check_model_files():
+    """Check one Git tree without fetching any FreeCAD document or mesh."""
+    url = f"https://api.github.com/repos/tiadiff/{sparkx.REPO}/git/trees/{sparkx.REVISION}?recursive=1"
+    request = urllib.request.Request(url, headers={"User-Agent": "tiadiff.github.io model check"})
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            tree = json.load(response)
+        sizes = {item["path"]: item["size"] for item in tree["tree"] if item["type"] == "blob"}
+        if tree["truncated"] or "LICENSE" not in sizes:
+            yield "incomplete SPARKX reference tree"
+        for model in sparkx.MODELS:
+            for path, size in model["files"]:
+                if sizes.get(path) != size:
+                    yield f"review model path and byte count: {path}"
+    except (OSError, KeyError, ValueError) as problem:
+        yield f"could not check model files: {problem}"
+
+
 def check_downloads(pages):
     """Read release metadata, never the archives themselves. One API call per release."""
     by_tag = {}
@@ -227,12 +281,14 @@ def main():
     problems += [f"missing sitemap in robots.txt: {url}" for url in missing_sitemaps(robots)]
 
     problems += list(check_catalog(pages))
+    problems += list(check_guides(pages))
     if "--downloads" in sys.argv or "--links" in sys.argv:
         problems += list(check_downloads(pages))
+        problems += list(check_model_files())
     if "--links" in sys.argv:
         outside = sorted({
             link.partition("#")[0] for page in pages.values() for link in page.links
-            if link.startswith("http") and "/releases/download/" not in link
+            if link.startswith("http") and "/releases/download/" not in link and not link.startswith(sparkx.RAW)
         })
         with ThreadPoolExecutor(8) as workers:
             problems += [f"{address}: {problem}" for address, problem in zip(outside, workers.map(open_address, outside)) if problem]

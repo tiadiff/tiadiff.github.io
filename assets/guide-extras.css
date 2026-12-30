@@ -1,0 +1,100 @@
+/* Additional styles for the four reference and preview pages only. */
+.dependencies { display:flex; flex-wrap:wrap; gap:.5rem 1.1rem; font-size:.92rem; margin-top:.85rem; }
+.dependencies a { text-decoration:underline; text-underline-offset:.24em; }
+.mini-guide, .model-photo { width:100%; min-width:0; }
+.mini-guide h2 { margin-top:1.1rem; }
+.mini-guide figcaption { color:var(--soft); }
+.cut-demo img { border-radius:.75rem; }
+#clip-help { font-size:.9rem; }
+.time-fields { display:grid; grid-template-columns:1fr 1fr; margin-block:1.25rem; gap:.8rem; }
+.time-fields label { text-align:left; font-size:.9rem; font-weight:650; min-width:0; color:var(--soft); }
+.time-fields input { display:block; font-size:1.14rem; font-weight:600; margin-top:.43rem; background:var(--page);
+  text-align:center; padding:.61rem .2rem; border-radius:.7rem; font-variant-numeric:tabular-nums; }
+.time-fields input[aria-invalid="true"] { border-color:#c0502f; }
+.timeline { height:1rem; position:relative; background:var(--line); border-radius:.4rem; overflow:hidden; }
+.timeline span { position:absolute; top:0; bottom:0; min-width:2px; background:var(--link); border-radius:.4rem; }
+.result { display:flex; align-items:center; justify-content:space-between; gap:.8rem; flex-wrap:wrap; margin-top:1.05rem; }
+.result output { font-variant-numeric:tabular-nums; font-size:1.04rem; font-weight:710; color:var(--link); text-align:left; }
+.result .invalid { color:var(--warning); background:var(--notice); padding:.46rem .8rem; border-radius:.46rem; font-size:.93rem; }
+.result button { color:var(--link); font-size:.9rem; font-weight:640; background:var(--chip); border:0; border-radius:.7rem; padding:.65rem .8rem; }
+.result button:hover { text-decoration:underline; }
+
+/* Preset data is also available as a plain table, even when scripts are off. */
+.meter-heading { display:flex; gap:.8rem; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+.meter-heading label { font-size:1.15rem; letter-spacing:-.02em; font-weight:700; }
+.meter-heading select { font:inherit; color:var(--ink); background:var(--page); border:1px solid var(--line); border-radius:.7rem; padding:.55rem .86rem; max-width:100%; }
+.meter { margin-top:1.1rem; border-radius:1rem; background:#102d40; color:#aceedb; padding:1rem .8rem 1.25rem; }
+.meter-scale { display:flex; justify-content:space-between; gap:1rem; padding-inline:.38rem; font-size:.8rem; color:#d7ecf2; }
+.bands { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); align-items:center; margin-top:.88rem;
+  background:linear-gradient(#3c586a,#3c586a) center / 100% 1px no-repeat; font-variant-numeric:tabular-nums; }
+.bands div { display:grid; gap:.94rem; justify-items:center; font-size:.9rem; line-height:1rem; }
+.bands b { font-weight:680; }
+.bands small { color:#d7ecf2; font-size:.84rem; }
+.bands span { display:block; position:relative; height:9.5rem; width:4px; border-radius:4px; background:#476579; }
+.bands i { position:absolute; width:.9rem; height:.9rem; left:50%; transform:translate(-50%,50%); border-radius:50%; background:#95f5cf; border:2px solid #14364b; box-shadow:0 0 0 1px #95f5cf; }
+.preview-note { font-size:.9rem; margin:1rem auto 0; text-wrap:balance; }
+.settings { margin-top:1.1rem; padding-top:.9rem; border-top:1px solid var(--line); font-size:.92rem; }
+.settings summary { cursor:pointer; color:var(--link); font-weight:660; }
+.scroll-gains { overflow:auto; max-width:100%; margin-top:1.05rem; }
+#gains { width:100%; font-size:.86rem; border-collapse:separate; border-spacing:0; font-variant-numeric:tabular-nums; }
+#gains caption { font-weight:640; padding-block:.3rem; text-align:left; }
+#gains td, #gains th { white-space:nowrap; padding:.36rem .48rem; border-bottom:1px solid var(--line); text-align:right; }
+#gains th:first-child { position:sticky; left:0; text-align:left; background:var(--paper); }
+#gains thead th { color:var(--soft); }
+
+/* The controller map is a reference, not a connected gamepad or a game. */
+.game-pad img { max-height:14rem; width:auto; }
+.controller { margin:.7rem 0 0; text-align:left; }
+.controller div { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; padding:.43rem 0; gap:.34rem; border-bottom:1px solid var(--line); }
+.controller dt { color:var(--soft); font-size:.95rem; font-weight:600; }
+.controller dd { margin:0; font-weight:680; font-size:.96rem; }
+
+/* Model dimensions describe only the static pose in each document. */
+.compare-top, .model-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1.3rem,3.6vw,3rem); }
+.compare-top { align-items:center; }
+.models-page .note { margin:1.25rem 0 0; }
+.models-page .model-photo { padding:1rem; grid-area:auto; }
+.model-photo figcaption { margin:.8rem 0 .25rem; }
+.model-choices { margin-top:2rem; gap:1.4rem; }
+.model-choices article { border:1px solid var(--line); background:var(--paper); padding:clamp(1rem,2.2vw,1.72rem); border-radius:1.3rem; }
+.model-choices h2 { margin-bottom:.36rem; }
+.model-choices p { font-size:.92rem; }
+.measures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:1.18rem; gap:.7rem; }
+.measures div { background:var(--page); color:var(--ink); padding:.8rem; border-radius:.78rem; }
+.measures dt { color:var(--soft); font-size:.87rem; font-weight:550; }
+.measures dd { margin:.25rem 0 0; font-size:1.3rem; font-weight:720; letter-spacing:-.024em; }
+.measures small { font-size:.87rem; font-weight:530; }
+.model-choices .choices a { flex:1; min-width:fit-content; }
+.licence { margin-top:.8rem; }
+@media (max-width:67rem) {
+  .bands div { font-size:.8rem; }
+  .bands small { font-size:.77rem; }
+  .measures div { padding:.66rem; }
+  .measures dd { font-size:1.14rem; }
+}
+@media (max-width:56rem) {
+  .compare-top, .model-choices { grid-template-columns:minmax(0,1fr); }
+  .model-choices { margin-top:1.15rem; }
+  .model-photo img { max-height:22rem; }
+  .choices a { min-width:0; }
+}
+@media (max-width:30rem) {
+  .time-fields { gap:.6rem; }
+  .time-fields input { font-size:1.03rem; }
+  .meter { padding:.8rem .35rem 1rem; }
+  .bands div { font-size:.72rem; gap:.7rem; }
+  .bands small { font-size:.66rem; }
+  .bands i { width:.72rem; height:.72rem; }
+  .bands span { height:7.8rem; }
+  .meter-scale { font-size:.75rem; }
+  .measures { gap:.38rem; }
+  .measures div { padding:.58rem .45rem; }
+  .measures dt, .measures small { font-size:.76rem; }
+  .measures dd { font-size:1rem; }
+  .measures small { display:block; }
+}
+.jump-to-demo { display:none; }
+@media (max-width:56rem) {
+  .jump-to-demo { display:inline-block; margin-top:.75rem; padding:.3rem 0; }
+  .mini-guide, .model-choices { scroll-margin-top:1rem; }
+}

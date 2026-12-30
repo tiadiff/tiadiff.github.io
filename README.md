@@ -14,6 +14,10 @@ The source of **[tiadiff.github.io](https://tiadiff.github.io/)**, the site of m
 | [CronoPrint](https://tiadiff.github.io/cronoprint/) | Track Creality print costs and try the console without a printer |
 | [NeurAmpli](https://tiadiff.github.io/neurampli/) | Connect a guitar and record a take with a Windows amp simulator |
 | [VB-GBA](https://tiadiff.github.io/vb-gba/) | Run homebrew and understand the emulator test results |
+| [Easy Video Trimmer](https://tiadiff.github.io/easy-video-trimmer/) | Calculate a clip length and find the Italian start and end controls |
+| [Fast System Equalizer](https://tiadiff.github.io/fast-system-equalizer/) | Preview all ten presets without changing the computer’s audio |
+| [GBZ](https://tiadiff.github.io/gbz/) | Check Xbox button mappings and the limitations of the current release |
+| [SPARKX i7 CAD](https://tiadiff.github.io/sparkx-i7-cad/) | Compare two static reference models, with and without CFS Nano, and select a FreeCAD or STL file |
 | [All the programs](https://tiadiff.github.io/) | Search by task or filter by platform. Every project is also linked without JavaScript. |
 
 The pages are plain HTML. They set no cookies, track nobody and load nothing from other sites, except the number of the latest version of LibreCodec, which comes from GitHub.
@@ -29,6 +33,10 @@ The German, Spanish, French and Portuguese pages have not been read by a native 
 The [catalog](content/home.py) links each project to a guide, release or README section. Search runs in the browser and sends no requests. The [setup guides](content/apps.py) list reviewed release tags, filenames and sizes in bytes. Update those together and check the system requirements and screenshots. An older guide always links to the current release as well. LibreCodec is refreshed separately by the daily build.
 
 Run `python build.py` followed by `python check.py --downloads` to compare the links and byte counts with GitHub's public release metadata. This does not request any archive, change the download counters or test the binaries. For an offline check, use `python build.py --offline` and `python check.py`.
+
+The [SPARKX model guide](content/sparkx.py) links to four files at one reviewed Git revision. Keep the revision, byte counts, triangle counts, dimensions and source notices together. The download check only reads GitHub's Git tree for these models. No model is distributed as part of this site.
+
+The [guide previews](content/guide_extras.py) use the GBZ v1.0.0 controls, the Easy Video Trimmer v1.0.1 time fields and the Fast System Equalizer v1.0.1 preset values. Compare them with the source when upgrading. The clip calculator and preset chart run locally; no device input or files are read.
 
 ## Make the site on your computer
 
@@ -47,6 +55,7 @@ Then open <http://localhost:8000>.
 | [`build.py`](build.py) | Makes the pages from the texts, with the sitemap and the data for search engines |
 | [`check.py`](check.py) | Looks for broken links, languages that do not point to each other and wrong data |
 | [`tests/rider.test.js`](tests/rider.test.js) | Tests the formulas of the calculators: `node --test tests/rider.test.js` |
+| [`tests/guide-tools.test.js`](tests/guide-tools.test.js) | Tests the clip planner, validation and gain scale: `node --test tests/guide-tools.test.js` |
 | [`pictures.py`](pictures.py) | Makes the pictures shown beside a link in chats and social networks |
 | [`indexnow.py`](indexnow.py) | Tells Bing and the other engines of IndexNow which pages have changed |
 
@@ -54,4 +63,4 @@ GitHub makes and publishes the site at every change, and once a day to show the 
 
 ## Licence
 
-[MIT](LICENSE)
+Site code: [MIT](LICENSE). Project images, third-party marks and linked downloads retain their own terms. The derivative SPARKX models and their previews follow [OCL v1.1](https://github.com/tiadiff/SPARKX-i7-CFS-Nano-CAD-Files/blob/main/LICENSE) with no additional conditions. SPARKX i7 mechanical model © 2026 深圳市创想三维科技股份有限公司 (Creality).
