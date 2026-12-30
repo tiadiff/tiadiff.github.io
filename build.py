@@ -19,6 +19,10 @@ from datetime import date
 from importlib import import_module
 from pathlib import Path
 
+from content import home as catalog
+from content.apps import APPS
+from content.icons import icon
+
 ROOT = Path(__file__).resolve().parent
 BASE = "https://tiadiff.github.io"
 REPO = "https://github.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS"
@@ -216,7 +220,7 @@ class Codec:
             "repo": REPO,
             "home": "/" + self.path("home"),
             "version": release["version"],
-            "size": round(release["size"] / 1048576),
+            "size": round(release["size"] / 1_000_000),
             "date": long_date(CHECKED, self.code),
         }
         self.values["install"] = self.get_button("get") + module.INSTALL.strip()
@@ -239,7 +243,7 @@ class Codec:
         )
         common = self.common
         version = html.escape(common["version"])
-        note = fill(common["download_note"], size=round(self.release["size"] / 1048576))
+        note = fill(common["download_note"], size=round(self.release["size"] / 1_000_000))
         return (
             f'<div class="{style}"><a class="button" data-download href="{self.release["url"]}">{icon} {common["download"]}</a>'
             f'<p class="under-button"><span data-version="{version}">{fill(common["version"], version=self.release["version"])}</span>. {note}</p></div>'
@@ -294,7 +298,7 @@ class Codec:
             "softwareVersion": self.release["version"],
             "datePublished": self.release["date"],
             "downloadUrl": self.release["url"],
-            "fileSize": f"{round(self.release['size'] / 1048576)} MB",
+            "fileSize": f"{round(self.release['size'] / 1_000_000)} MB",
             "license": "https://opensource.org/license/mit",
             "isAccessibleForFree": True,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -373,6 +377,7 @@ class Codec:
 <div><h2>{common["questions"]}</h2><div class="questions">{self.questions(home["faq"])}</div></div>
 <div><h2>{common["guides"]}</h2><ul class="more">{"".join(f'<li><a href="/{self.path(key)}">{self.page(key)["h1"]}</a></li>' for key in GUIDES)}</ul></div>
 </div></section>
+<div class="section"><p class="wrap"><a href="{REPO}"><span aria-hidden="true">☆</span> {catalog.BOOKMARK[self.code]}</a></p></div>
 </main>{self.bottom("home", siblings)}"""
         return page, alternates
 
@@ -422,7 +427,10 @@ def make_librecodec(output, release):
         changed = changed_on(f"content/librecodec_{codec.code}.py")
         for key in ["home", *GUIDES]:
             page, alternates = codec.make_home(family) if key == "home" else codec.make_guide(key, family)
-            write(output, codec.path(key), french_spaces(page) if codec.code == "fr" else page, changed, alternates)
+            modified = max(changed, release["date"])
+            if key == "home":
+                modified = max(modified, changed_on("content/home.py"))
+            write(output, codec.path(key), french_spaces(page) if codec.code == "fr" else page, modified, alternates)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -560,37 +568,166 @@ def make_rider(output):
 # The first page, and what the search engines read
 
 
-def make_home(output):
-    home = import_module("content.home")
-    featured = "".join(
-        f'<li><a href="{address}"{" lang=it" if system == "Web" else ""}>{name}</a><p{" lang=it" if system == "Web" else ""}>{what}</p></li>'
-        for name, address, what, system in home.FEATURED)
-    groups = "".join(
-        f"<section><h2>{group}</h2><ul>" + "".join(f'<li><a href="{home.GITHUB}{repo}">{name}</a><span>{what}</span></li>' for name, repo, what in items) + "</ul></section>"
-        for group, items in home.GROUPS)
+def destination(tool):
+    if tool.path.startswith("/"):
+        return tool.path
+    return catalog.GITHUB + tool.repo + (tool.path or "/releases/latest")
+
+
+def size_label(size):
+    if size < 1_000_000:
+        return f"{size / 1_000:.0f} kB"
+    return f"{size / 1_000_000:.1f} MB"
+
+
+def masthead(detail=False):
+    back = f'<a href="/">{icon("back")} All projects</a>' if detail else ""
+    return f"""
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><nav class="wrap" aria-label="Main">
+<a class="brand" href="/"><img src="/assets/tiadiff.svg" alt="" width="34" height="34">tiadiff</a>
+{back}<a class="profile" href="{AUTHOR['url']}">GitHub {icon("outside")}</a>
+</nav></header>"""
+
+
+def site_footer():
+    return f"""
+<footer class="wrap"><a href="/">tiadiff · All projects</a>
+<a href="{catalog.GITHUB}tiadiff.github.io">Site source {icon("outside")}</a></footer>
+</body>
+</html>"""
+
+
+def catalog_card(tool, release):
+    esc = html.escape
+    url, source = destination(tool), catalog.GITHUB + tool.repo
+    featured = source == REPO
+    mark = '<img src="/assets/librecodec.svg" width="38" height="38" alt="">' if featured else icon(tool.icon)
+    extra, art = "", ""
+    if featured:
+        if not release["url"].startswith(REPO + "/releases/download/"):
+            raise ValueError("Expected a LibreCodec release on GitHub")
+        extra = f"""<div class="primary-action">
+<a class="button" href="{esc(release['url'])}" data-bytes="{release['size']}">{icon('download')} Download for Windows</a>
+<span>v{esc(release['version'])} · ZIP · {size_label(release['size'])}</span></div>"""
+        art = f"""<div class="media-stack" aria-hidden="true">
+<div><svg viewBox="0 0 160 120">{PICTURES[0]}</svg>HEIC</div>
+<div><svg viewBox="0 0 160 120">{PICTURES[1]}</svg>HEVC</div></div>"""
+    if tool.repo == "IT_Deliveroo-Rider-P.IVA":
+        extra = f"""<div class="variants">
+<a href="/calcolo-tasse-rider/prestazione-occasionale/">Prestazione occasionale</a>
+<a href="{catalog.GITHUB}IT_Deliveroo-Rider-PrestazioneOccasionale">GitHub<span class="sr"> · Prestazione occasionale</span></a></div>"""
+    arrow = icon("arrow" if tool.path.startswith("/") else "outside")
+    return f"""
+<li class="card{' feature' if featured else ''}" lang="{tool.language}" data-repo="{tool.repo}"
+    data-groups="{tool.filters}" data-terms="{esc(tool.terms)}">
+<div class="platform"><span class="tile {tool.icon}">{mark}</span>{esc(tool.platform)}</div>
+<h2><a href="{esc(url)}">{esc(tool.name)}</a></h2><p>{esc(tool.summary)}</p>
+{art}{extra}
+<div class="card-links"><a href="{esc(url)}">{esc(tool.action)} {arrow}</a>
+<a class="repo" href="{source}">GitHub<span class="sr"> · {esc(tool.name)}</span></a></div>
+</li>"""
+
+
+def make_home(output, release):
+    items = []
+    for position, tool in enumerate(catalog.TOOLS, 1):
+        address = destination(tool)
+        items.append({
+            "@type": "ListItem", "position": position, "name": tool.name,
+            "url": BASE + address if address.startswith("/") else address,
+        })
     data = [
-        {"@type": "WebSite", "name": "tiadiff", "url": f"{BASE}/", "inLanguage": "en", "author": AUTHOR},
+        {"@type": "WebSite", "name": "tiadiff", "url": BASE + "/", "inLanguage": "en", "author": AUTHOR},
+        {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": items},
+    ]
+    page = head(
+        language="en", og="en_US", title=catalog.TITLE, description=catalog.DESCRIPTION,
+        path="", picture="home.png", picture_text=catalog.H1, theme="#103044",
+        styles=["home.css", "tiadiff.svg"], scripts=["home.js"], data=data)
+    tabs = "".join(
+        f'<button type="button" data-filter="{key}" aria-pressed="{str(key == "all").lower()}">{html.escape(name)}</button>'
+        for key, name in catalog.FILTERS)
+    cards = "".join(catalog_card(tool, release) for tool in catalog.TOOLS)
+    page += masthead() + f"""
+<main id="main" class="wrap">
+<div class="intro">
+<div><h1>{catalog.H1}</h1>
+<p>Find an app, check what it needs and get it from GitHub.</p></div>
+<label class="search" hidden>{icon('search')}<span class="sr">Search projects</span>
+<input type="search" id="search" placeholder="Search apps or tasks" autocomplete="off" aria-controls="projects"></label>
+</div>
+<div class="filters" hidden><div role="group" aria-label="Filter projects">{tabs}</div>
+<span role="status" id="count">{len(items)} projects</span></div>
+<ul class="catalog" id="projects">{cards}</ul>
+<div hidden id="empty"><h2>No matches</h2><p>Try another name or choose a different category.</p>
+<button type="button" class="button" id="clear">Show all projects</button></div>
+<p class="save">{icon('star')} <span>Want to find a project again? Open its GitHub link and select <strong>Star</strong>.</span></p>
+</main>""" + site_footer()
+    write(output, "", page, max(changed_on("content/home.py"), release["date"]))
+    tools = {tool.repo: tool for tool in catalog.TOOLS}
+    for repo, app in APPS.items():
+        make_app(output, tools[repo], app, tools)
+
+
+def make_app(output, tool, app, tools):
+    """Keep the download links and structured data tied to the same reviewed files."""
+    esc = html.escape
+    repo = catalog.GITHUB + tool.repo
+    path = app["slug"] + "/"
+    urls, buttons = [], []
+    for label, filename, size in app["files"]:
+        url = f"{repo}/releases/download/{app['tag']}/{filename}"
+        urls.append(url)
+        text = label if label.startswith("Download") else "Download · " + label
+        kind = filename.rsplit(".", 1)[1].upper()
+        buttons.append(f'<a class="button" href="{esc(url)}" data-bytes="{size}">{icon("download")}<span>{esc(text)}'
+                       f'<small>{esc(kind)} · {size_label(size)}</small></span></a>')
+    image = f"/assets/apps/{app['slug']}.webp"
+    data = [
+        path_data(("All projects", ""), (tool.name, path)),
         {
-            "@type": "ItemList",
-            "itemListElement": [
-                {"@type": "ListItem", "position": number, "name": name, "url": address}
-                for number, (name, address) in enumerate(
-                    [(name, BASE + address) for name, address, _, _ in home.FEATURED]
-                    + [(name, home.GITHUB + repo) for _, items in home.GROUPS for name, repo, _ in items], 1)
-            ],
+            "@type": "SoftwareApplication", "name": tool.name, "url": BASE + "/" + path,
+            "description": tool.summary, "applicationCategory": app["category"], "author": AUTHOR,
+            "operatingSystem": app["platform"], "softwareVersion": app["tag"], "downloadUrl": urls,
+            "image": BASE + image, "sameAs": repo, "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         },
     ]
     page = head(
-        language="en", og="en_US", title=home.TITLE, description=home.DESCRIPTION, path="", picture="home.png", picture_text=home.H1,
-        styles=["home.css", "librecodec.svg"], scripts=[], data=data)
-    page += f"""
-<body>
-<header class="wrap"><p class="who">tiadiff</p><h1>{home.H1}</h1><p class="lead">{home.LEAD}</p></header>
-<main class="wrap"><ul class="featured">{featured}</ul><div class="groups">{groups}</div></main>
-<footer><div class="wrap"><a href="https://github.com/tiadiff">All of them on GitHub</a></div></footer>
-</body>
-</html>"""
-    write(output, "", page, changed_on("content/home.py"))
+        language="en", og="en_US", title=app["title"], description=app["description"], path=path,
+        picture=app["slug"] + ".png", picture_text=tool.name + " · " + app["subtitle"],
+        styles=["home.css", "tiadiff.svg"], scripts=[], data=data, theme="#103044")
+    width, height = app["dimensions"]
+    steps = "".join(f'<li><h3>{esc(label)}</h3><p>{esc(body)}</p></li>' for label, body in app["steps"])
+    question, answer = app["tip"]
+    help_label, help_suffix = app["help"]
+    related = "".join(
+        f'<li><a href="{esc(destination(tools[other]))}">{esc(tools[other].name)} {icon("arrow")}</a>'
+        f'<p>{esc(tools[other].summary)}</p></li>' for other in app["related"])
+    page += masthead(True) + f"""
+<main id="main" class="wrap app">
+<div class="overview">
+<div><p class="platform"><span class="tile {tool.icon}">{icon(tool.icon)}</span>{esc(app['platform'])} · Free</p>
+<h1>{esc(tool.name)}</h1><p class="tagline">{esc(app['subtitle'])}</p><p>{esc(app['intro'])}</p></div>
+<figure><img src="{image}" width="{width}" height="{height}" alt="{esc(app['alt'])}">
+<figcaption>{esc(app['caption'])}</figcaption></figure>
+<section class="download-panel" aria-labelledby="choose">
+<p class="note"><strong>Before you download:</strong> {esc(app['note'])}</p>
+<h2 id="choose">{esc(app['choice'])}</h2><p>{esc(app['hint'])}</p>
+<div class="choices">{''.join(buttons)}</div>
+<p class="release"><a href="{repo}/releases/tag/{esc(app['tag'])}">Release {esc(app['tag'])}</a>
+<a href="{repo}/releases/latest">Check latest release {icon('outside')}</a></p>
+</section></div>
+<div class="guidance"><section><h2>First steps</h2><ol>{steps}</ol>
+<a href="{esc(repo + help_suffix)}">{esc(help_label)} {icon('outside')}</a></section>
+<aside><h2>{esc(question)}</h2><p>{esc(answer)}</p>
+<nav aria-label="Project"><a href="{repo}">{icon('star')} Star {esc(tool.name)} on GitHub</a>
+<a href="{repo}">Source code</a><a href="{repo}/issues">Report an issue</a></nav></aside></div>
+<section class="also"><h2>Other projects</h2><ul>{related}</ul></section>
+</main>""" + site_footer()
+    write(output, path, page, changed_on("content/apps.py", image.lstrip("/")))
 
 
 def make_files(output):
@@ -626,7 +763,7 @@ def main():
     shutil.rmtree(output, ignore_errors=True)
     output.mkdir(parents=True)
     release = find_release(options.offline)
-    make_home(output)
+    make_home(output, release)
     make_librecodec(output, release)
     make_rider(output)
     make_files(output)

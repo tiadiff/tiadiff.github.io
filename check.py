@@ -1,7 +1,8 @@
 """Looks for mistakes in the pages made by build.py: broken links, languages that do not point to each other, wrong data.
 
     python check.py            checks _site
-    python check.py --links    also opens every address outside the site
+    python check.py --downloads    compare the catalog with GitHub release metadata (no downloads)
+    python check.py --links        also check other external pages, skipping GitHub release downloads
 """
 
 import json
@@ -13,7 +14,9 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 
-from build import BASE, ROOT
+from build import BASE, REPO, ROOT, destination
+from content.apps import APPS
+from content.home import FILTERS, GITHUB, TOOLS
 
 SITE = ROOT / "_site"
 ELSEWHERE = ("/dread-light/",)  # Published by other repositories, on the same address
@@ -31,6 +34,7 @@ class Page(HTMLParser):
         self.meta, self.alternates, self.data = {}, {}, []
         self.links, self.files, self.ids, self.images = [], [], [], []
         self.canonical = self.language = self.inside = None
+        self.sizes = {}
         self.headings = Counter()
         self.feed(self.source)
 
@@ -53,6 +57,8 @@ class Page(HTMLParser):
             self.files.append(values.get("href") or values["src"])
         elif tag == "a" and "href" in values:
             self.links.append(values["href"])
+            if "data-bytes" in values:
+                self.sizes[values["href"]] = int(values["data-bytes"])
         elif tag == "img":
             self.images.append(values)
         elif re.fullmatch("h[1-6]", tag):
@@ -128,6 +134,67 @@ def check(page, pages):
         yield "no version for the other languages"
 
 
+def check_catalog(pages):
+    """Check the card index, routes and file choices without contacting any external service."""
+    home = pages["/"]
+    cards = re.findall(r'data-repo="([^"]+)"', home.source)
+    tools = {tool.repo: tool for tool in TOOLS}
+    if cards != list(tools) or len(TOOLS) != len(tools):
+        yield "the catalog must have one card for each project"
+    if len({app["slug"] for app in APPS.values()}) != len(APPS):
+        yield "setup guide slugs must be unique"
+    groups = {key for key, label in FILTERS} - {"all"}
+    for repo, tool in tools.items():
+        if not tool.filters or set(tool.filters.split()) - groups:
+            yield f"{repo}: missing or unknown category"
+        if GITHUB + repo not in home.links or destination(tool) not in home.links:
+            yield f"{repo}: the source or main link is missing"
+    core = [link for link in home.links if "/releases/download/" in link]
+    if len(core) != 1 or not re.fullmatch(
+        re.escape(REPO) + r"/releases/download/[^/]+/HEVC-HEIC-and-More-LibreCodec-[\d.]+\.zip", core[0]
+    ):
+        yield "expected a single LibreCodec application ZIP, not symbols or dependencies"
+    for repo, app in APPS.items():
+        path = f"/{app['slug']}/"
+        if repo not in tools or tools[repo].path != path or path not in pages:
+            yield f"{repo}: missing catalog entry or guide {path}"
+            continue
+        guide = pages[path]
+        files = {f"{GITHUB}{repo}/releases/download/{app['tag']}/{name}": size for _, name, size in app["files"]}
+        downloads = [link for link in guide.links if "/releases/download/" in link]
+        if not files or len(files) != len(app["files"]) or downloads != list(files) or files != guide.sizes:
+            yield f"{repo}: the published files do not match the reviewed list"
+        if GITHUB + repo + "/releases/latest" not in guide.links:
+            yield f"{repo}: missing link to newer releases"
+        apps = [item for text in guide.data for item in json.loads(text)["@graph"] if item["@type"] == "SoftwareApplication"]
+        if len(apps) != 1 or apps[0].get("downloadUrl") != downloads:
+            yield f"{repo}: download links disagree with the structured data"
+
+
+def check_downloads(pages):
+    """Read release metadata, never the archives themselves. One API call per release."""
+    by_tag = {}
+    for page in pages.values():
+        for url, size in page.sizes.items():
+            match = re.fullmatch(re.escape(GITHUB) + r"([\w.-]+)/releases/download/([\w.-]+)/[\w.-]+", url)
+            if not match or size <= 0:
+                yield f"unexpected archive link or size: {url}"
+                continue
+            by_tag.setdefault(match.groups(), {})[url] = size
+    for (repo, tag), expected in by_tag.items():
+        api = f"https://api.github.com/repos/tiadiff/{repo}/releases/tags/{tag}"
+        request = urllib.request.Request(api, headers={"User-Agent": "tiadiff.github.io release check"})
+        try:
+            with urllib.request.urlopen(request, timeout=15) as response:
+                release = json.load(response)
+            assets = {file["browser_download_url"]: file["size"] for file in release["assets"] if file["state"] == "uploaded"}
+            for url, size in expected.items():
+                if release["draft"] or release["prerelease"] or assets.get(url) != size:
+                    yield f"review the release URL and size: {url}"
+        except (OSError, ValueError, KeyError) as problem:
+            yield f"could not check {repo} / {tag}: {problem}"
+
+
 def open_address(address):
     """None if a page of another site answers, the problem otherwise."""
     request = urllib.request.Request(address, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140 Safari/537.36"})
@@ -159,8 +226,14 @@ def main():
     robots = (SITE / "robots.txt").read_text(encoding="utf-8")
     problems += [f"missing sitemap in robots.txt: {url}" for url in missing_sitemaps(robots)]
 
-    outside = sorted({link.partition("#")[0] for page in pages.values() for link in page.links if link.startswith("http")})
+    problems += list(check_catalog(pages))
+    if "--downloads" in sys.argv or "--links" in sys.argv:
+        problems += list(check_downloads(pages))
     if "--links" in sys.argv:
+        outside = sorted({
+            link.partition("#")[0] for page in pages.values() for link in page.links
+            if link.startswith("http") and "/releases/download/" not in link
+        })
         with ThreadPoolExecutor(8) as workers:
             problems += [f"{address}: {problem}" for address, problem in zip(outside, workers.map(open_address, outside)) if problem]
 
