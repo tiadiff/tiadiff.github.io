@@ -26,6 +26,7 @@ from content.icons import icon
 
 ROOT = Path(__file__).resolve().parent
 BASE = "https://tiadiff.github.io"
+SITE_ID = BASE + "/#website"
 REPO = "https://github.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS"
 LATEST = "https://api.github.com/repos/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/releases/latest"
 COMMAND = "irm https://raw.githubusercontent.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/main/install.ps1 | iex"
@@ -162,6 +163,14 @@ def question_data(questions):
     }
 
 
+def breadcrumbs(label, steps):
+    """Use the same route for the reader and for the structured breadcrumb trail."""
+    links = [f'<a href="/{html.escape(url)}">{html.escape(name)}</a>' for name, url in steps[:-1]]
+    links.append(f'<span aria-current="page">{html.escape(steps[-1][0])}</span>')
+    separator = '<span aria-hidden="true">›</span>'
+    return f'<nav class="trail wrap" aria-label="{html.escape(label)}">{separator.join(links)}</nav>'
+
+
 def path_data(*steps):
     """Where a page is, for the search engines that show it above the title."""
     return {
@@ -252,6 +261,12 @@ class Codec:
             f'<p class="under-button"><span data-version="{version}">{fill(common["version"], version=self.release["version"])}</span>. {note}</p></div>'
         )
 
+    def route(self, key):
+        steps = [("tiadiff", ""), ("LibreCodec", self.path("home"))]
+        if key != "home":
+            steps.append((self.page(key)["nav"], self.path(key)))
+        return steps
+
     def top(self, key, siblings):
         common = self.common
         source = format_check.SOURCE if key == "check" else REPO
@@ -265,6 +280,10 @@ class Codec:
         offers = {
             other.code: {"href": "/" + other.path(key), "text": other.module.LANGUAGE["hint"]} for other in siblings if other is not self
         }
+        hint = ""
+        if key != "check":
+            languages = html.escape(json.dumps(offers, ensure_ascii=False))
+            hint = f'<div class="hint" id="language-choice" hidden data-offers="{languages}"><p class="wrap"></p></div>'
         return f"""
 <a class="skip" href="#main">{common["skip"]}</a>
 <header class="top"><div class="wrap">
@@ -272,7 +291,8 @@ class Codec:
 <nav aria-label="{common["guides"]}">{guides}<a href="{source}">{common["source"]}</a></nav>
 <details class="languages"><summary aria-label="{common["languages"]}: {self.module.LANGUAGE["name"]}">{self.module.LANGUAGE["name"]}</summary><ul>{others}</ul></details>
 </div></header>
-<div class="hint" id="hint" hidden data-offers="{html.escape(json.dumps(offers, ensure_ascii=False))}"><p class="wrap"><a href="/"></a></p></div>"""
+{hint}
+{breadcrumbs(common["navigation"], self.route(key))}"""
 
     def bottom(self, key, siblings):
         common = self.common
@@ -320,8 +340,9 @@ class Codec:
     def questions(self, items):
         return "".join(f"<div><h3>{question}</h3><p>{self.text(answer)}</p></div>" for question, answer in items)
 
-    def check_link(self):
-        return (f'<a class="format-link" href="/{self.path("check")}">{html.escape(self.module.CHECK["link"])} '
+    def check_link(self, key=None):
+        name = self.page(key)["check_link"] if key in ("heic", "hevc") else self.module.CHECK["link"]
+        return (f'<a class="format-link" href="/{self.path("check")}">{html.escape(name)} '
                 '<span aria-hidden="true">→</span></a>')
 
     def make_checker(self, siblings):
@@ -338,7 +359,7 @@ class Codec:
                 "operatingSystem": "Any", "browserRequirements": "JavaScript, File API, Blob.arrayBuffer",
                 "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             },
-            path_data(("LibreCodec", self.path("home")), (texts["nav"], path)),
+            path_data(*self.route("check")),
             question_data(texts["faq"]),
         ]
         languages = self.alternates("check", siblings)
@@ -366,7 +387,12 @@ class Codec:
         alone, together = numbers[self.code]
         data = [
             self.software_data(),
-            {"@type": "WebSite", "name": "LibreCodec", "url": f"{BASE}/{self.path('home')}", "inLanguage": self.module.LANGUAGE["html"]},
+            {
+                "@type": "WebPage", "url": f"{BASE}/{self.path('home')}", "name": home["title"],
+                "description": home["description"], "inLanguage": self.module.LANGUAGE["html"],
+                "isPartOf": {"@id": SITE_ID}, "mainEntity": {"@id": f"{BASE}/librecodec/#program"},
+            },
+            path_data(*self.route("home")),
             question_data([(question, self.text(answer)) for question, answer in home["faq"]]),
         ]
         alternates = self.alternates("home", siblings)
@@ -431,10 +457,11 @@ class Codec:
                 "dateModified": CHECKED.isoformat(),
                 "author": AUTHOR,
                 "image": f"{BASE}/assets/og/librecodec-{self.code}.png",
-                "about": {"@id": f"{BASE}/librecodec/#program"},
+                "mainEntityOfPage": f"{BASE}/{self.path(key)}", "isPartOf": {"@id": SITE_ID},
+                "about": {"@id": f"{BASE}/librecodec/#program", "name": "LibreCodec", "url": f"{BASE}/{self.path('home')}"},
+                "citation": [address for _, address in guide["sources"]],
             },
-            self.software_data(),
-            path_data(("LibreCodec", self.path("home")), (guide["nav"], self.path(key))),
+            path_data(*self.route(key)),
             question_data([(question, self.text(answer)) for question, answer in guide["faq"]]),
         ]
         alternates = self.alternates(key, siblings)
@@ -443,7 +470,7 @@ class Codec:
         if key == "sound":
             others += f"<li>{self.check_link()}</li>"
         else:
-            shortcut = self.check_link()
+            shortcut = self.check_link(key)
         sources = "".join(f'<li><a href="{address}">{name}</a></li>' for name, address in guide["sources"])
         page = head(
             language=self.module.LANGUAGE["html"], og=self.module.LANGUAGE["og"], title=guide["title"], description=guide["description"],
@@ -566,7 +593,10 @@ def make_rider(output):
     pairs = [(rider.VAT, "vat", rider.OCCASIONAL), (rider.OCCASIONAL, "occasional", rider.VAT)]
     for page_text, kind, other in pairs:
         path = page_text["path"] + "/"
+        label = "Rider con partita IVA" if kind == "vat" else "Rider con prestazione occasionale"
+        steps = [("tiadiff", ""), (label, path)]
         data = [
+            path_data(*steps),
             {
                 "@type": "WebApplication",
                 "name": page_text["title"],
@@ -583,8 +613,6 @@ def make_rider(output):
             },
             question_data(page_text["faq"]),
         ]
-        if kind == "occasional":
-            data.append(path_data(("Rider con partita IVA", rider.VAT["path"] + "/"), ("Prestazione occasionale", path)))
         current = ' aria-current="page"'
         sources = "".join(f'<li><a href="{address}">{name}</a></li>' for name, address in page_text["sources"])
         questions = "".join(f"<div><h3>{question}</h3><p>{answer}</p></div>" for question, answer in page_text["faq"])
@@ -596,6 +624,7 @@ def make_rider(output):
 <a class="skip" href="#main">Vai al contenuto</a>
 <header class="top"><div class="wrap"><a class="brand" href="/{rider.VAT["path"]}/">Quanto resta a un rider</a>
 <a href="/{rider.VAT["path"]}/"{current if kind == "vat" else ""}>Partita IVA</a><a href="/{rider.OCCASIONAL["path"]}/"{current if kind != "vat" else ""}>Prestazione occasionale</a></div></header>
+{breadcrumbs("Percorso", steps)}
 <main id="main" class="wrap">
 <div class="intro"><h1>{page_text["h1"]}</h1><p class="lead">{page_text["lead"]}</p></div>
 <div class="calculator">{make_form(rider, kind)}{make_outcome(rider, kind)}</div>
@@ -656,7 +685,7 @@ def catalog_card(tool, release):
     extra, art, local_check = "", "", ""
     if featured:
         slug = import_module("content.librecodec_en").LANGUAGE["slugs"]["check"]
-        local_check = f'<a href="/librecodec/{slug}/">Check a file {icon("arrow")}</a>'
+        local_check = f'<a href="/librecodec/{slug}/">Check a photo or video {icon("arrow")}</a>'
         if not release["url"].startswith(REPO + "/releases/download/"):
             raise ValueError("Expected a LibreCodec release on GitHub")
         extra = f"""<div class="primary-action">
@@ -690,8 +719,15 @@ def make_home(output, release):
             "url": BASE + address if address.startswith("/") else address,
         })
     data = [
-        {"@type": "WebSite", "name": "tiadiff", "url": BASE + "/", "inLanguage": "en", "author": AUTHOR},
-        {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": items},
+        {
+            "@type": "WebSite", "@id": SITE_ID, "name": "tiadiff", "alternateName": "tiadiff.github.io",
+            "url": BASE + "/", "inLanguage": LANGUAGES, "author": AUTHOR,
+        },
+        {
+            "@type": "CollectionPage", "name": catalog.TITLE, "url": BASE + "/", "inLanguage": "en",
+            "description": catalog.DESCRIPTION, "isPartOf": {"@id": SITE_ID}, "mainEntity": {"@id": BASE + "/#projects"},
+        },
+        {"@type": "ItemList", "@id": BASE + "/#projects", "numberOfItems": len(items), "itemListElement": items},
     ]
     page = head(
         language="en", og="en_US", title=catalog.TITLE, description=catalog.DESCRIPTION,
@@ -705,7 +741,7 @@ def make_home(output, release):
 <main id="main" class="wrap">
 <div class="intro">
 <div><h1>{catalog.H1}</h1>
-<p>Find an app, check what it needs and get it from GitHub.</p></div>
+<p>Find Windows and Mac apps, browser tools and 3D printing projects. Check requirements before downloading from GitHub.</p></div>
 <label class="search" hidden>{icon('search')}<span class="sr">Search projects</span>
 <input type="search" id="search" placeholder="Search apps or tasks" autocomplete="off" aria-controls="projects"></label>
 </div>

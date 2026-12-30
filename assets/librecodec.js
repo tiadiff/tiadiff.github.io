@@ -27,17 +27,18 @@
   }
 
   // Somebody who reads another of our languages is told that the page exists in it.
-  const hint = document.getElementById('hint');
+  const hint = document.getElementById('language-choice') || document.getElementById('hint');
   if (hint) {
     const here = document.documentElement.lang.slice(0, 2);
     const offers = JSON.parse(hint.dataset.offers);
     const wanted = (navigator.languages || [navigator.language]).map((name) => name.slice(0, 2));
     const best = wanted.find((name) => name === here || offers[name]);
     if (best && best !== here) {
-      const link = hint.querySelector('a');
+      const link = document.createElement('a');
       link.lang = best;
       link.href = offers[best].href;
       link.textContent = offers[best].text;
+      hint.querySelector('p').replaceChildren(link);
       hint.hidden = false;
     }
   }

@@ -45,6 +45,12 @@ The [SPARKX model guide](content/sparkx.py) links to four files at one reviewed 
 
 The [guide previews](content/guide_extras.py) use the GBZ v1.0.0 controls, the Easy Video Trimmer v1.0.1 time fields and the Fast System Equalizer v1.0.1 preset values. Compare them with the source when upgrading. The clip calculator and preset chart run locally; no device input or files are read.
 
+## Search and navigation checks
+
+The catalog homepage defines the `WebSite` for this subdomain. LibreCodec translations describe the same application; its how-to pages describe articles about it. The navigation path on those pages comes from the same data as the breadcrumbs. GitHub stars are not software reviews.
+
+`python check.py` also checks that all generated pages can be reached by following HTML links from the homepage, that each has one canonical URL, and that the language families in the sitemap and the HTML agree. These local checks do not establish Google indexing or search positions. Use the [Search Console Performance report](https://support.google.com/webmasters/answer/7576553) and [URL Inspection](https://support.google.com/webmasters/answer/9012289) for Google's own data.
+
 ## Make the site on your computer
 
 You need Python 3.11 or later, and nothing else.

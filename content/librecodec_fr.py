@@ -16,6 +16,7 @@ LANGUAGE = {
 }
 
 COMMON = {
+    "navigation": "Fil d’Ariane",
     "skip": "Aller au contenu",
     "guides": "Guides",
     "source": "Code source",
@@ -39,15 +40,12 @@ COMMON = {
 }
 
 INSTALL = """
+<div class="note"><p>LibreCodec n’est pas signé. <a href="https://github.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/blob/main/README.md#installation">Vérifiez la provenance du fichier</a> avant de lancer l’installation. Si Windows bloque le programme, laissez les protections activées.</p></div>
 <ol class="steps">
   <li><strong>Téléchargez le ZIP</strong> et choisissez <em>Extraire tout</em>.</li>
   <li><strong>Lancez <code>install.cmd</code></strong> dans le nouveau dossier et autorisez les modifications.</li>
   <li><strong>Fermez puis rouvrez les applications</strong> qui doivent utiliser les nouveaux formats.</li>
 </ol>
-<div class="note">
-  <p><strong>Windows vous avertira,</strong> car LibreCodec n'est pas encore signé. Choisissez <em>Informations complémentaires</em>, puis <em>Exécuter quand même</em>.</p>
-  <p>Si <em>Smart App Control</em> est activé, il bloque LibreCodec. Gardez cette protection et prenez une des autres solutions.</p>
-</div>
 """
 
 HOME = {
@@ -105,20 +103,21 @@ HOME = {
 
 HEVC = {
     "title": "Lire les vidéos HEVC (H.265) sur Windows 11 gratuitement",
-    "description": "Windows 11 dit que le format n'est pas pris en charge, 0xC00D5212 ? Pourquoi les vidéos HEVC ne se lisent pas, et trois façons de les ouvrir. Deux sont gratuites.",
+    "description": "Un MP4 ou MOV ne se lit pas sous Windows 11 ? Vérifiez si la vidéo utilise HEVC, distinguez les erreurs 0xC00D5212 et 0xC00D36C4 et comparez trois solutions.",
     "nav": "Lire les vidéos HEVC",
     "h1": "Lire les vidéos HEVC (H.265) sur Windows 11",
-    "answer": "Windows n'a pas de décodeur pour le HEVC, le format que les iPhone, les drones et les caméras d'action utilisent en 4K. Vous pouvez acheter l'extension de Microsoft pour environ un euro, prendre un lecteur avec ses propres codecs, comme VLC, ou installer LibreCodec, qui est gratuit et ajoute le HEVC à Windows lui-même.",
+    "answer": "MP4 et MOV sont des conteneurs. La vidéo peut utiliser HEVC (H.265) ou H.264. Lancez d’abord la lecture. Si elle fonctionne, inutile d’installer quoi que ce soit. Sinon, pour une vidéo HEVC, essayez VLC ou ajoutez un décodeur aux applications Windows.",
+    "check_link": "Vérifiez si votre vidéo MP4 ou MOV utilise HEVC ou H.264",
     "body": """
-<h2>Ce que signifie l'erreur</h2>
-<p>Lecteur multimédia dit que l'élément est encodé dans un format non pris en charge, avec le code <code>0xC00D5212</code>. Photos demande une extension. Votre fichier est presque sûrement en bon état : Windows l'a ouvert, mais il n'a pas de décodeur pour la vidéo qu'il contient.</p>
-<p>Le code <code>0xC00D36C4</code> est un autre cas. Windows n'a pas du tout reconnu le type de fichier. LibreCodec aide là aussi, si c'est un des <a href="{home}#formats">280 types environ qu'il connaît</a>. Sinon, le téléchargement est peut-être incomplet.</p>
+<h2>Que signifient les erreurs 0xC00D5212 et 0xC00D36C4 ?</h2>
+<p><code>0xC00D5212</code> · Windows ne trouve pas de décodeur adapté. Ce code ne permet pas à lui seul de conclure que la vidéo utilise HEVC. Si vous voyez l’image sans entendre le son, vérifiez la <a href="/librecodec/fr/video-sans-son-dts-dolby/">piste audio</a>.</p>
+<p><code>0xC00D36C4</code> · Windows ne reconnaît pas le type de flux. Comparez la taille avec celle du fichier original et recopiez-le si le transfert est incomplet. Sinon, consultez les <a href="{home}#formats">formats pris en charge</a>.</p>
 
 <h2>Trois solutions comparées</h2>
 <div class="table"><table>
 <thead><tr><th></th><th>Extension de Microsoft</th><th>VLC</th><th>LibreCodec</th></tr></thead>
 <tbody>
-<tr><th>Prix</th><td>Environ 1 euro</td><td>Gratuit</td><td>Gratuit</td></tr>
+<tr><th>Prix</th><td>Voir le prix dans le Store</td><td>Gratuit</td><td>Gratuit</td></tr>
 <tr><th>Marche dans Lecteur multimédia et Photos</th><td>Oui</td><td>Non, dans VLC</td><td>Oui</td></tr>
 <tr><th>Ouvre les photos d'iPhone dans Photos</th><td>Oui, avec l'extension HEIF gratuite</td><td>Non</td><td>Oui</td></tr>
 <tr><th>Miniatures dans l'Explorateur de fichiers</th><td>Oui</td><td>Non</td><td>Oui</td></tr>
@@ -126,7 +125,7 @@ HEVC = {
 <tr><th>Son DTS, ProRes et autres</th><td>Non</td><td>Oui, dans VLC</td><td>Oui</td></tr>
 <tr><th>Signé par une entreprise connue</th><td>Oui</td><td>Oui</td><td>Pas encore</td></tr>
 </tbody></table></div>
-<p><strong>Pour une seule vidéo, tout de suite,</strong> VLC est le plus rapide. <strong>Pour toutes les vidéos et photos du téléphone,</strong> un décodeur dans Windows est plus pratique, car toutes les applications peuvent s'en servir.</p>
+<p>Pour une seule vidéo, essayez <a href="https://www.videolan.org/vlc/">VLC</a>, qui utilise ses propres décodeurs. Pour les applications Windows, comparez les <a href="https://support.microsoft.com/en-us/windows/apps/photos/photos-app-video-editor-error-can-t-view-this-file-type">extensions de Microsoft</a> à LibreCodec. Le prix dans le Store peut varier.</p>
 
 <h2>Ajouter le HEVC à Windows avec LibreCodec</h2>
 {install}
@@ -148,6 +147,7 @@ HEVC = {
         ("Est-ce que cela marche sur Windows 10 ?", "Oui, à partir de la version 1809, en 64 bits."),
     ],
     "sources": [
+        ("Microsoft : codes d’erreur de Media Foundation (en anglais)", "https://github.com/microsoft/win32metadata/blob/5a6e088a7e520ebb6688e2fb98dddd1e293c52fc/generation/WinSDK/RecompiledIdlHeaders/um/Mferror.h"),
         ("Microsoft : les codecs inclus dans Windows (en anglais)", "https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/supported-codecs"),
         ("Microsoft : Photos ne peut pas afficher ce type de fichier (en anglais)", "https://support.microsoft.com/en-us/windows/apps/photos/photos-app-video-editor-error-can-t-view-this-file-type"),
         ("Apple : fichiers HEIF et HEVC sur les appareils Apple", "https://support.apple.com/fr-fr/116944"),
@@ -156,13 +156,14 @@ HEVC = {
 
 HEIC = {
     "title": "Ouvrir les photos HEIC sur Windows 11 et 10 gratuitement",
-    "description": "Les photos d'iPhone ne s'ouvrent pas sur votre PC ? Pourquoi Windows demande une extension, comment ouvrir un HEIC gratuitement et obtenir des JPEG de l'iPhone.",
+    "description": "Ouvrez les photos HEIC de votre iPhone sous Windows 11 ou 10. Vérifiez si la copie est déjà en JPEG et quelles extensions utilise Photos.",
     "nav": "Ouvrir les photos HEIC",
     "h1": "Ouvrir les photos HEIC sur Windows 11 et 10",
-    "answer": "HEIC est le format dans lequel l'iPhone enregistre les photos. L'image qu'il contient est compressée en HEVC, il faut donc deux éléments à Photos : les Extensions d'images HEIF de Microsoft, gratuites, et un décodeur HEVC, que Microsoft vend environ un euro. LibreCodec remplace gratuitement l'élément payant, et marche aussi sans l'autre.",
+    "answer": "Ouvrez une image dans Photos sous Windows. Si elle s’affiche, vous n’avez rien à ajouter. Si Photos réclame une extension, vérifiez le format de la copie sur le PC : l’iPhone a pu la convertir en JPEG pendant le transfert.",
+    "check_link": "Vérifiez si votre photo est au format HEIC, JPEG ou AVIF",
     "body": """
-<h2>D'abord, essayez</h2>
-<p>Double-cliquez sur une photo. Certains PC ont déjà les deux éléments, parce que le fabricant les a inclus. Si Photos demande une extension ou affiche une erreur, lisez la suite.</p>
+<h2>Pourquoi Photos demande-t-il une extension vidéo pour une image ?</h2>
+<p>Un fichier HEIC contient une image compressée en HEVC dans un conteneur HEIF. Microsoft indique donc <a href="https://support.microsoft.com/en-us/windows/apps/photos/photos-app-video-editor-error-can-t-view-this-file-type">deux extensions, HEIF et HEVC</a>. Elles sont peut-être déjà installées. Pour un JPEG, ajouter HEVC ne résoudra pas le problème.</p>
 
 <h2>Ouvrir les photos HEIC avec LibreCodec</h2>
 {install}
@@ -196,13 +197,13 @@ HEIC = {
 
 SOUND = {
     "title": "Vidéo sans son sur Windows 11 : DTS, Dolby Digital et TrueHD",
-    "description": "L'image défile, mais il n'y a pas de son ? Windows 11 n'a pas de décodeur DTS ni TrueHD, et depuis la version 24H2 plus de Dolby Digital. La solution gratuite.",
+    "description": "Vidéo sans son sous Windows 11 ? Vérifiez la sortie et la piste audio, puis identifiez DTS, TrueHD ou Dolby Digital avant d’installer un codec.",
     "nav": "Vidéo sans son",
     "h1": "La vidéo se lit sur Windows 11, mais sans le son",
-    "answer": "Le son de nombreux films est en DTS, en Dolby TrueHD ou en Dolby Digital (AC-3). Windows n'a pas de décodeur pour les deux premiers, et depuis la version 24H2 de Windows 11 celui du Dolby Digital n'est plus fourni. LibreCodec ajoute les trois gratuitement. Un lecteur avec ses propres codecs, comme VLC, les lit aussi.",
+    "answer": "Si la musique est également muette, vérifiez le volume et la sortie audio. Si une seule vidéo est concernée, essayez une autre piste. L’absence de décodeur n’est qu’une des causes possibles.",
     "body": """
-<h2>Assurez-vous que c'est bien le codec</h2>
-<p>Lisez une autre vidéo ou de la musique. Si elle est muette aussi, regardez le volume et le périphérique de sortie. Si seul ce fichier est muet, il manque un décodeur. Le programme gratuit MediaInfo dit lequel : regardez <em>Format</em> dans la partie <em>Audio</em>.</p>
+<h2>Comment identifier la piste audio</h2>
+<p>Ouvrez le fichier dans <a href="https://mediaarea.net/en/MediaInfo">MediaInfo</a>. Consultez le champ <em>Format</em> dans la section <em>Audio</em> de la piste sélectionnée et non dans la section Vidéo. MP4 et MKV sont des conteneurs, pas des codecs audio.</p>
 
 <h2>Les sons que connaît Windows 11</h2>
 <div class="table"><table>
@@ -227,7 +228,7 @@ SOUND = {
 </ul>
 """,
     "faq": [
-        ("Pourquoi y avait-il du son avant la réinstallation de Windows ?", "Les PC mis à jour vers la version 24H2 gardent en général le décodeur Dolby Digital. Une nouvelle installation ne l'a pas."),
+        ("Pourquoi y avait-il du son avant la réinstallation de Windows ?", "Depuis Windows 11 24H2, AC-3 n’est plus fourni par défaut. Le fabricant du PC peut l’avoir préinstallé. Une réinstallation peut donc modifier les décodeurs disponibles. Vérifiez d’abord le format de la piste."),
         ("Puis-je plutôt convertir le son ?", "Oui. HandBrake, qui est gratuit, peut créer une copie du film avec le son en AAC. Il faut du temps pour chaque film."),
         ("Est-ce que cela marche avec les enregistrements TV ?", "Oui. LibreCodec affiche même leurs sous-titres, télétexte compris, que Windows laisse de côté."),
     ],

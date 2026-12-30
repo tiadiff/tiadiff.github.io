@@ -139,3 +139,18 @@ thead th { border-bottom: 2px solid var(--ink); }
   .app { grid-template-columns: 1fr 1fr; padding: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Short, scroll-free paths back to the catalog. */
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .65rem;
+  color: var(--soft);
+  font-size: .91rem;
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+.trail a { font-weight: 600; }
+.trail [aria-current] { overflow-wrap: anywhere; }
+.trail + main .intro { padding-top: clamp(1.2rem, 2.3vw, 2rem); }

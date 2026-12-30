@@ -10,10 +10,12 @@ import re
 import sys
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urldefrag, urljoin
 
 from build import BASE, LANGUAGES, REPO, ROOT, destination
 from content import format_check, guide_extras, sparkx
@@ -35,6 +37,7 @@ class Page(HTMLParser):
         self.title, self.words = "", ""
         self.meta, self.alternates, self.data = {}, {}, []
         self.links, self.files, self.ids, self.images = [], [], [], []
+        self.canonical_count = 0
         self.canonical = self.language = self.inside = None
         self.sizes = {}
         self.models = {}
@@ -59,6 +62,7 @@ class Page(HTMLParser):
         elif tag == "meta" and ("name" in values or "property" in values):
             self.meta[values.get("name") or values["property"]] = values.get("content", "")
         elif tag == "link" and values.get("rel") == "canonical":
+            self.canonical_count += 1
             self.canonical = values["href"]
         elif tag == "link" and values.get("rel") == "alternate":
             self.alternates[values["hreflang"]] = values["href"]
@@ -143,6 +147,80 @@ def check(page, pages):
             yield f"the {language} version is in {other.language}"
     if page.alternates and page.alternates.get("x-default") is None:
         yield "no version for the other languages"
+
+
+def check_search_routes(pages):
+    """Keep HTML routes crawlable, unique and consistent with the main XML sitemap."""
+    root = ET.parse(SITE / "sitemap.xml").getroot()
+    alternates = {}
+    for entry in root.findall("{*}url"):
+        location = entry.findtext("{*}loc", "")
+        if location in alternates:
+            yield f"duplicate sitemap entry: {location}"
+        links = entry.findall("{*}link")
+        alternates[location] = {node.get("hreflang"): node.get("href") for node in links}
+        if len(links) != len(alternates[location]):
+            yield f"duplicate language in the sitemap for {location}"
+
+    reached, pending = {"/"}, ["/"]
+    while pending:
+        current = pending.pop()
+        for href in pages[current].links:
+            absolute = urldefrag(urljoin(BASE + current, href)).url
+            local = absolute.removeprefix(BASE)
+            if absolute.startswith(BASE + "/") and local in pages and local not in reached:
+                reached.add(local)
+                pending.append(local)
+    for path in sorted(set(pages) - reached):
+        yield f"{path}: no HTML link path from home"
+
+    for path, page in pages.items():
+        if page.canonical_count != 1:
+            yield f"{path}: expected one canonical URL"
+        if page.alternates != alternates.get(page.canonical):
+            yield f"{path}: language links in HTML and XML differ"
+        if path.startswith("/librecodec/"):
+            if set(page.alternates) != {*LANGUAGES, "x-default"}:
+                yield f"{path}: incomplete language family"
+            if page.alternates.get(page.language[:2]) != page.canonical:
+                yield f"{path}: missing self-referential language link"
+            if page.alternates.get("x-default") != page.alternates.get("en"):
+                yield f"{path}: check the default language of this page family"
+            for address in page.alternates.values():
+                other = pages.get(address.removeprefix(BASE))
+                if other is None or other.alternates != page.alternates:
+                    yield f"{path}: conflicting or non-reciprocal language family"
+                    break
+        for key in ("robots", "googlebot"):
+            if re.search(r"\b(noindex|none)\b", page.meta.get(key, ""), re.I):
+                yield f"{path}: index restriction in {key} on a page listed in the sitemap"
+        if re.search(r"<a\b[^>]*\bhref=[^>]*>\s*</a>", page.source, re.I):
+            yield f"{path}: empty anchor in the generated HTML"
+        graph = [item for block in page.data for item in json.loads(block)["@graph"]]
+        sites = [obj for obj in graph if obj["@type"] == "WebSite"]
+        if path == "/":
+            if len(sites) != 1 or sites[0].get("url") != BASE + "/" or sites[0].get("name") != page.meta.get("og:site_name"):
+                yield "the root WebSite and site name must agree"
+            continue
+        if sites:
+            yield f"{path}: use the root site name, not a second WebSite for a directory"
+        routes = [obj["itemListElement"] for obj in graph if obj["@type"] == "BreadcrumbList"]
+        if len(routes) != 1 or len(routes[0]) < 2:
+            yield f"{path}: expected a breadcrumb route"
+            continue
+        trail = routes[0]
+        if trail[0]["item"] != BASE + "/" or trail[-1]["item"] != page.canonical:
+            yield f"{path}: check breadcrumb endpoints"
+        targets = {link.partition("#")[0] for link in page.links}
+        for index, item in enumerate(trail, 1):
+            href = item["item"].removeprefix(BASE)
+            if href not in pages or not item["name"].strip() or index != item["position"]:
+                yield f"{path}: inconsistent breadcrumb at position {index}"
+            if index < len(trail) and href not in targets:
+                yield f"{path}: missing navigation link to {href}"
+        for article in (obj for obj in graph if obj["@type"] == "TechArticle"):
+            if article.get("mainEntityOfPage") != page.canonical or not set(article.get("citation", [])) <= set(page.links):
+                yield f"{path}: inconsistent article metadata or citations"
 
 
 def check_catalog(pages):
@@ -313,6 +391,7 @@ def main():
     robots = (SITE / "robots.txt").read_text(encoding="utf-8")
     problems += [f"missing sitemap in robots.txt: {url}" for url in missing_sitemaps(robots)]
 
+    problems += list(check_search_routes(pages))
     problems += list(check_catalog(pages))
     problems += list(check_guides(pages))
     problems += list(check_format_tools(pages))
