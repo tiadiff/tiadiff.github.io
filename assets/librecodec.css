@@ -197,3 +197,10 @@ tbody th { font-weight: 600; }
 @media print {
   .top nav, .languages, .bottom, .demo-switch, .command button, .hint { display: none; }
 }
+
+/* The format check is a separate page, not part of the download. */
+.check-shortcut { margin: 1.1rem 0 0; }
+.format-link { color: var(--link); font-weight: 620; line-height: 1.5; }
+.format-link span { display: inline-block; text-decoration: none; }
+.article > .format-link { display: inline-block; margin: 0 0 1.25rem; }
+.article > .format-link + h2 { margin-top: 1.15rem; }

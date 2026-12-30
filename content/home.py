@@ -32,7 +32,7 @@ class Tool(NamedTuple):
 TOOLS = [
     Tool("LibreCodec", "librecodecs-HEVC_HEIC_AV1_MPEG2_DTS", "Windows 10 (1809+) & 11 · 64-bit", "windows", "play",
          "Open HEVC videos, HEIC photos and AV1 files in the Windows apps you already use.",
-         "h265 h.265 codec pack avif dts jpeg xl prores audio video media player photos explorer",
+         "h265 h.265 codec pack avif dts jpeg xl prores audio video media player photos explorer check file format mov mp4 jpg h.264 photo identify",
          "/librecodec/", "Installation & guides"),
     Tool("MacTorrent", "MacTorrent", "macOS 15+", "mac", "download",
          "Manage BitTorrent downloads in a small SwiftUI window powered by Transmission.",

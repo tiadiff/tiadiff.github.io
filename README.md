@@ -7,6 +7,7 @@ The source of **[tiadiff.github.io](https://tiadiff.github.io/)**, the site of m
 | Page | What it is for |
 | --- | --- |
 | [LibreCodec](https://tiadiff.github.io/librecodec/) | HEVC, HEIC, AV1 and DTS in Windows: download and guides in English, [Italian](https://tiadiff.github.io/librecodec/it/), [German](https://tiadiff.github.io/librecodec/de/), [Spanish](https://tiadiff.github.io/librecodec/es/), [French](https://tiadiff.github.io/librecodec/fr/) and [Portuguese](https://tiadiff.github.io/librecodec/pt/) |
+| [Photo and video format checker](https://tiadiff.github.io/librecodec/check-file-format/) | Identify HEIC, JPEG, AVIF and the first video codec in MP4 or MOV, locally in your browser. [Italiano](https://tiadiff.github.io/librecodec/it/riconosci-formato/) |
 | [Quanto resta a un rider](https://tiadiff.github.io/calcolo-tasse-rider/) | A calculator, in Italian, for food delivery riders: net income, INPS and taxes with a [partita IVA](https://tiadiff.github.io/calcolo-tasse-rider/) or [prestazione occasionale](https://tiadiff.github.io/calcolo-tasse-rider/prestazione-occasionale/) |
 | [MacTorrent](https://tiadiff.github.io/mactorrent/) | Apple Silicon or Intel, Transmission requirements and a sample transfer |
 | [Framgen](https://tiadiff.github.io/framgen/) | A real-time frame blending overlay for Mac windows |
@@ -21,6 +22,12 @@ The source of **[tiadiff.github.io](https://tiadiff.github.io/)**, the site of m
 | [All the programs](https://tiadiff.github.io/) | Search by task or filter by platform. Every project is also linked without JavaScript. |
 
 The pages are plain HTML. They set no cookies, track nobody and load nothing from other sites, except the number of the latest version of LibreCodec, which comes from GitHub.
+
+## Check a photo or a video
+
+The [file checker](assets/format-check.js) reads up to 8 KiB from a single selected file using small slices. It checks image signatures and registered HEIF/AVIF brands. For MP4 and MOV it follows the first video track to its first sample description, even if the movie metadata comes after the media data. It does not decode pictures or audio, test playback, or inspect the computer's codecs. Inconclusive headers are not evidence of damage.
+
+No file name, file content or result is sent or saved by the page. The checker runs independently of the version lookup, with connections and form submission disabled. Localisation lives in the six LibreCodec language modules. Use `python pictures.py format-check-it` to regenerate the Italian sharing image, for example.
 
 ## Correct a text or a translation
 
@@ -56,6 +63,7 @@ Then open <http://localhost:8000>.
 | [`check.py`](check.py) | Looks for broken links, languages that do not point to each other and wrong data |
 | [`tests/rider.test.js`](tests/rider.test.js) | Tests the formulas of the calculators: `node --test tests/rider.test.js` |
 | [`tests/guide-tools.test.js`](tests/guide-tools.test.js) | Tests the clip planner, validation and gain scale: `node --test tests/guide-tools.test.js` |
+| [`tests/format-check.test.js`](tests/format-check.test.js) | Tests image signatures, track selection and bounded file reads: `node --test tests/format-check.test.js` |
 | [`pictures.py`](pictures.py) | Makes the pictures shown beside a link in chats and social networks |
 | [`indexnow.py`](indexnow.py) | Tells Bing and the other engines of IndexNow which pages have changed |
 

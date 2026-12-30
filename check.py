@@ -15,8 +15,8 @@ from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 
-from build import BASE, REPO, ROOT, destination
-from content import guide_extras, sparkx
+from build import BASE, LANGUAGES, REPO, ROOT, destination
+from content import format_check, guide_extras, sparkx
 from content.apps import APPS
 from content.home import FILTERS, GITHUB, TOOLS
 
@@ -38,6 +38,8 @@ class Page(HTMLParser):
         self.canonical = self.language = self.inside = None
         self.sizes = {}
         self.models = {}
+        self.scripts = []
+        self.policy = ""
         self.headings = Counter()
         self.feed(self.source)
 
@@ -46,6 +48,10 @@ class Page(HTMLParser):
         self.inside = tag if tag in ("title", "script", "style") else self.inside
         if tag == "script" and values.get("type") == "application/ld+json":
             self.inside = "data"
+        if tag == "meta" and values.get("http-equiv") == "Content-Security-Policy":
+            self.policy = values.get("content", "")
+        if tag == "script" and values.get("type") != "application/ld+json":
+            self.scripts.append(values.get("src", "inline"))
         if "id" in values:
             self.ids.append(values["id"])
         if tag == "html":
@@ -207,6 +213,33 @@ def check_guides(pages):
             yield f"{path} is missing part of its guide"
 
 
+def check_format_tools(pages):
+    """Every language has one local checker, reachable from all four matching LibreCodec pages."""
+    checkers = {page.language[:2]: page for page in pages.values() if "local-file" in page.ids}
+    if set(checkers) != set(LANGUAGES) or sum("local-file" in p.ids for p in pages.values()) != len(LANGUAGES):
+        yield "missing or duplicated format checker language"
+        return
+    expected = {code: BASE + page.address for code, page in checkers.items()}
+    expected["x-default"] = expected["en"]
+    if checkers["en"].address not in pages["/"].links:
+        yield "missing link from the project catalog to the file checker"
+    for code, tool in checkers.items():
+        if tool.alternates != expected:
+            yield f"{tool.address}: check the language links"
+        if not {"finding", "examples", "fallback", "file-privacy", "drop-area"}.issubset(tool.ids):
+            yield f"{tool.address}: missing checker controls or explanation"
+        if tool.policy != format_check.POLICY or "connect-src 'none'" not in tool.policy or "form-action 'none'" not in tool.policy:
+            yield f"{tool.address}: missing restrictions on connections or form submission"
+        if tool.scripts != ["/assets/format-check.js"] or re.search(r"<form\b|data-download", tool.source):
+            yield f"{tool.address}: keep the file checker separate from forms and downloads"
+        apps = [item for text in tool.data for item in json.loads(text)["@graph"] if item["@type"] == "WebApplication"]
+        if len(apps) != 1 or apps[0].get("url") != tool.canonical or apps[0].get("inLanguage") != tool.language:
+            yield f"{tool.address}: application description does not match page"
+        related = [p for path, p in pages.items() if path.startswith("/librecodec/") and p != tool and p.language[:2] == code]
+        if not related or any(tool.address not in p.links or p.address not in tool.links for p in related):
+            yield f"{tool.address}: missing a link from or to the product or a guide"
+
+
 def check_model_files():
     """Check one Git tree without fetching any FreeCAD document or mesh."""
     url = f"https://api.github.com/repos/tiadiff/{sparkx.REPO}/git/trees/{sparkx.REVISION}?recursive=1"
@@ -282,6 +315,7 @@ def main():
 
     problems += list(check_catalog(pages))
     problems += list(check_guides(pages))
+    problems += list(check_format_tools(pages))
     if "--downloads" in sys.argv or "--links" in sys.argv:
         problems += list(check_downloads(pages))
         problems += list(check_model_files())

@@ -8,6 +8,7 @@ LANGUAGE = {
     "hint": "This page is also available in English.",
     "slugs": {
         "home": "",
+        "check": "check-file-format",
         "hevc": "hevc-windows-11",
         "heic": "heic-windows-11",
         "sound": "no-sound-dts-dolby",
@@ -233,4 +234,57 @@ SOUND = {
     "sources": [
         ("Microsoft: codecs included with Windows", "https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/supported-codecs"),
     ],
+}
+
+
+# The file format checker runs locally in the browser.
+CHECK = {
+    "title": "Check photo and video formats: HEIC, HEVC or H.264?",
+    "description": "Find out if a photo is HEIC, JPEG or AVIF and whether an MP4 or MOV uses HEVC or H.264. The check runs in your browser without uploading your file.",
+    "nav": "File format checker",
+    "h1": "HEIC or JPEG? HEVC or H.264?",
+    "link": "Check the format of a photo or video",
+    "lead": "Choose a photo or video. Your browser checks the file headers instead of guessing from the name or extension.",
+    "select": "Choose a file",
+    "drop": "or drop it here",
+    "private": "Your file stays on this device. Nothing to upload or install.",
+    "noscript": "Checking a file requires JavaScript in a modern browser. You can still read the example and the guides.",
+    "demo": "Example",
+    "actual": "Your file",
+    "reset": "Clear",
+    "examples": "Try an example",
+    "codec": "Encoding",
+    "tag": "Code",
+    "photo": "Images",
+    "video": "Video",
+    "busy": "Reading headers…",
+    "unknown": "Format not recognised",
+    "unreadable": "Could not read this file",
+    "single": "Choose one file",
+    "advice": {
+        "heic": "This photo uses the HEIF container and HEVC compression. If Windows Photos cannot open it, check support for both.",
+        "avif": "AVIF uses AV1, not HEVC. Try opening the photo in a current browser before installing a codec.",
+        "heif": "The header identifies a HEIF container but does not tell us how the image was compressed.",
+        "image": "This format does not require HEVC. If the image will not open, try another viewer or copy the original again.",
+        "hevc": "The first video track uses HEVC, also called H.265. If there is no picture, compare the options for Windows.",
+        "video": "The first video track uses a codec other than HEVC. If the picture plays but you hear nothing, check the audio.",
+        "container": "The container is recognised, but no video codec was identified. This could be an audio-only file.",
+        "unknown": "The headers are inconclusive or the format is not supported. That does not mean the file is damaged.",
+        "unreadable": "Make sure the file is available on this device, then select it again.",
+        "single": "To compare several files, choose them one at a time."
+    },
+    "faq": [
+        [
+            "What does this page read?",
+            "It reads up to 8 KiB in small sections, looking for image signatures and format codes. It does not play, change or keep the file."
+        ],
+        [
+            "Why not just look at the extension?",
+            "An iPhone photo can become a JPEG during transfer. MP4 and MOV are containers: the video can use HEVC, H.264 or another codec. This check examines the copy your browser receives."
+        ],
+        [
+            "Does this tell me whether the file will open?",
+            "No. For video, only the first description of the first video track is checked. The tool does not test audio, installed codecs or file integrity. MKV and WebM are outside its scope."
+        ]
+    ]
 }

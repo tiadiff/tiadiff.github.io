@@ -20,7 +20,7 @@ from importlib import import_module
 from pathlib import Path
 
 from content import home as catalog
-from content import guide_extras, sparkx
+from content import format_check, guide_extras, sparkx
 from content.apps import APPS
 from content.icons import icon
 
@@ -103,7 +103,7 @@ def find_release(offline):
         return known
 
 
-def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f", extra_styles=()):
+def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f", extra_styles=(), policy=None):
     """Everything between <head> and </head>."""
     address = f"{BASE}/{path}"
     lines = [
@@ -116,6 +116,8 @@ def head(*, language, og, title, description, path, picture, picture_text, style
         f'<meta name="description" content="{html.escape(description)}">',
         f'<link rel="canonical" href="{address}">',
     ]
+    if policy:
+        lines.insert(4, f'<meta http-equiv="Content-Security-Policy" content="{html.escape(policy)}">')
     lines += [f'<link rel="alternate" hreflang="{code}" href="{BASE}/{other}">' for code, other in alternates]
     lines += [
         f'<meta name="theme-color" content="{theme}">',
@@ -252,6 +254,7 @@ class Codec:
 
     def top(self, key, siblings):
         common = self.common
+        source = format_check.SOURCE if key == "check" else REPO
         guides = "".join(
             f'<a href="/{self.path(name)}"{" aria-current=page" if name == key else ""}>{self.page(name)["nav"]}</a>' for name in GUIDES
         )
@@ -266,21 +269,23 @@ class Codec:
 <a class="skip" href="#main">{common["skip"]}</a>
 <header class="top"><div class="wrap">
 <a class="brand" href="/{self.path("home")}"><img src="/assets/librecodec.svg" width="34" height="34" alt=""> LibreCodec</a>
-<nav aria-label="{common["guides"]}">{guides}<a href="{REPO}">{common["source"]}</a></nav>
+<nav aria-label="{common["guides"]}">{guides}<a href="{source}">{common["source"]}</a></nav>
 <details class="languages"><summary aria-label="{common["languages"]}: {self.module.LANGUAGE["name"]}">{self.module.LANGUAGE["name"]}</summary><ul>{others}</ul></details>
 </div></header>
 <div class="hint" id="hint" hidden data-offers="{html.escape(json.dumps(offers, ensure_ascii=False))}"><p class="wrap"><a href="/"></a></p></div>"""
 
     def bottom(self, key, siblings):
         common = self.common
+        repo = format_check.SITE_REPO if key == "check" else REPO
+        licence = "" if key == "check" else f"""<p>{common["footer_licence"]} {common["footer_patents"]}</p>
+<p>{common["footer_trademark"]}</p>"""
         others = "".join(
             f'<li><a href="/{other.path(key)}" lang="{other.module.LANGUAGE["html"]}">{other.module.LANGUAGE["name"]}</a></li>' for other in siblings
         )
         return f"""
 <footer class="bottom"><div class="wrap">
-<ul><li><a href="{REPO}">{common["source"]}</a></li><li><a href="{REPO}/issues">{common["footer_problem"]}</a></li><li><a href="/">{common["footer_projects"]}</a></li></ul>
-<p>{common["footer_licence"]} {common["footer_patents"]}</p>
-<p>{common["footer_trademark"]}</p>
+<ul><li><a href="{repo}">{common["source"]}</a></li><li><a href="{repo}/issues">{common["footer_problem"]}</a></li><li><a href="/">{common["footer_projects"]}</a></li></ul>
+{licence}
 <ul>{others}</ul>
 </div></footer>
 </body>
@@ -315,6 +320,38 @@ class Codec:
     def questions(self, items):
         return "".join(f"<div><h3>{question}</h3><p>{self.text(answer)}</p></div>" for question, answer in items)
 
+    def check_link(self):
+        return (f'<a class="format-link" href="/{self.path("check")}">{html.escape(self.module.CHECK["link"])} '
+                '<span aria-hidden="true">→</span></a>')
+
+    def make_checker(self, siblings):
+        texts = self.module.CHECK
+        language = self.module.LANGUAGE["html"]
+        path = self.path("check")
+        url = BASE + "/" + path
+        picture = f"format-check-{self.code}.png"
+        data = [
+            {
+                "@type": "WebApplication", "name": texts["nav"], "url": url,
+                "inLanguage": language, "description": texts["description"], "author": AUTHOR,
+                "image": f"{BASE}/assets/og/{picture}", "applicationCategory": "MultimediaApplication",
+                "operatingSystem": "Any", "browserRequirements": "JavaScript, File API, Blob.arrayBuffer",
+                "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            },
+            path_data(("LibreCodec", self.path("home")), (texts["nav"], path)),
+            question_data(texts["faq"]),
+        ]
+        languages = self.alternates("check", siblings)
+        page = head(
+            language=language, og=self.module.LANGUAGE["og"], title=texts["title"], description=texts["description"],
+            path=path, picture=picture, picture_text=texts["h1"], styles=["librecodec.css", "librecodec.svg"],
+            extra_styles=["format-check.css"], scripts=["format-check.js"], data=data, alternates=languages,
+            policy=format_check.POLICY)
+        page += '<body class="format-page">' + self.top("check", siblings)
+        page += format_check.body(self, PICTURES[0], PICTURES[1])
+        page += self.bottom("check", siblings)
+        return page, languages
+
     def make_home(self, siblings):
         home, common = self.module.HOME, self.common
         files = "".join(
@@ -341,7 +378,7 @@ class Codec:
 <body>{self.top("home", siblings)}
 <main id="main">
 <section class="hero"><div class="wrap">
-<div><h1>{home["h1"]}</h1><p class="lead">{home["lead"]}</p>{self.get_button()}</div>
+<div><h1>{home["h1"]}</h1><p class="lead">{home["lead"]}</p>{self.get_button()}<p class="check-shortcut">{self.check_link()}</p></div>
 <div class="demo" role="group" aria-label="{html.escape(home["demo_label"])}">
 <div class="demo-switch"><input type="radio" name="demo" id="demo-alone"><label for="demo-alone">{home["demo_alone"]}</label><input type="radio" name="demo" id="demo-with" checked><label for="demo-with">{home["demo_with"]}</label></div>
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&CSS.supports('selector(:has(a))')){{document.getElementById('demo-alone').checked=true;document.documentElement.dataset.demo='plays'}}</script>
@@ -402,6 +439,11 @@ class Codec:
         ]
         alternates = self.alternates(key, siblings)
         others = "".join(f'<li><a href="/{self.path(name)}">{self.page(name)["h1"]}</a></li>' for name in GUIDES if name != key)
+        shortcut = ""
+        if key == "sound":
+            others += f"<li>{self.check_link()}</li>"
+        else:
+            shortcut = self.check_link()
         sources = "".join(f'<li><a href="{address}">{name}</a></li>' for name, address in guide["sources"])
         page = head(
             language=self.module.LANGUAGE["html"], og=self.module.LANGUAGE["og"], title=guide["title"], description=guide["description"],
@@ -412,6 +454,7 @@ class Codec:
 <main id="main" class="wrap"><article class="article">
 <h1>{guide["h1"]}</h1>
 <div class="answer"><p class="label">{common["short_answer"]}</p><p>{guide["answer"]}</p></div>
+{shortcut}
 {self.text(guide["body"]).strip()}
 <h2>{common["questions"]}</h2>
 <div class="questions">{self.questions(guide["faq"])}</div>
@@ -424,8 +467,13 @@ class Codec:
 
 def make_librecodec(output, release):
     family = [Codec(import_module(f"content.librecodec_{code}"), release) for code in LANGUAGES]
+    shared_check = changed_on("content/format_check.py", "assets/format-check.js", "assets/format-check.css")
     for codec in family:
         changed = changed_on(f"content/librecodec_{codec.code}.py")
+        checker, alternates = codec.make_checker(family)
+        if codec.code == "fr":
+            checker = french_spaces(checker)
+        write(output, codec.path("check"), checker, max(changed, shared_check), alternates)
         for key in ["home", *GUIDES]:
             page, alternates = codec.make_home(family) if key == "home" else codec.make_guide(key, family)
             modified = max(changed, release["date"])
@@ -605,8 +653,10 @@ def catalog_card(tool, release):
     url, source = destination(tool), catalog.GITHUB + tool.repo
     featured = source == REPO
     mark = '<img src="/assets/librecodec.svg" width="38" height="38" alt="">' if featured else icon(tool.icon)
-    extra, art = "", ""
+    extra, art, local_check = "", "", ""
     if featured:
+        slug = import_module("content.librecodec_en").LANGUAGE["slugs"]["check"]
+        local_check = f'<a href="/librecodec/{slug}/">Check a file {icon("arrow")}</a>'
         if not release["url"].startswith(REPO + "/releases/download/"):
             raise ValueError("Expected a LibreCodec release on GitHub")
         extra = f"""<div class="primary-action">
@@ -626,7 +676,7 @@ def catalog_card(tool, release):
 <div class="platform"><span class="tile {tool.icon}">{mark}</span>{esc(tool.platform)}</div>
 <h2><a href="{esc(url)}">{esc(tool.name)}</a></h2><p>{esc(tool.summary)}</p>
 {art}{extra}
-<div class="card-links"><a href="{esc(url)}">{esc(tool.action)} {arrow}</a>
+<div class="card-links"><a href="{esc(url)}">{esc(tool.action)} {arrow}</a>{local_check}
 <a class="repo" href="{source}">GitHub<span class="sr"> · {esc(tool.name)}</span></a></div>
 </li>"""
 

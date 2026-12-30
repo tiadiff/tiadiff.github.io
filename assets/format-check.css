@@ -1,0 +1,121 @@
+/* Reuse LibreCodec typography, colours and the language menu. */
+[hidden] { display: none !important; }
+.format-page .languages { margin-left: auto; }
+.format-page .languages ul { left: auto; right: 0; }
+.file-check { overflow-wrap: anywhere; }
+.file-check button { font: inherit; cursor: pointer; color: var(--link); border: 0; background: none; }
+.scanner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .93fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: center;
+}
+.reader-label, #file-privacy { display: flex; gap: .55rem; color: var(--good); }
+.reader-label { align-items: center; margin-bottom: .9rem; font-weight: 650; }
+.reader-label svg, #file-privacy svg { flex: none; }
+.instructions h1 { line-height: 1.09; font-size: clamp(2.14rem, 4.4vw, 3.55rem); letter-spacing: -.035em; font-weight: 730; }
+.instructions .lead { font-size: 1.16rem; max-width: 34rem; margin-bottom: 1.4rem; }
+.drop-area {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem 1.15rem;
+  border-radius: 1rem;
+  background: var(--wash);
+  border: 2px dashed var(--line);
+  padding: 1.2rem;
+  color: var(--soft);
+  font-size: .98rem;
+}
+.drop-area.over { border-color: var(--good); box-shadow: inset 0 0 0 2px var(--good); }
+.browse { cursor: pointer; position: relative; font-size: 1.08rem; line-height: 1.4; justify-content: center; }
+.browse input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.browse:focus-within { outline: 3px solid var(--link); outline-offset: 4px; }
+#file-privacy { font-size: .94rem; line-height: 1.45; margin: .92rem 0 0; font-weight: 550; }
+
+/* Results are formatted from a closed set of codes, not the selected file's metadata. */
+.check-panel {
+  --gutter: clamp(1.2rem, 2.45vw, 1.95rem);
+  border: 1px solid var(--line);
+  border-radius: 1.3rem;
+  box-shadow: 0 10px 42px #1129380d;
+  background: var(--page);
+  overflow: hidden;
+}
+.check-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: center; padding: 1.35rem var(--gutter) 0; }
+#mode { display: inline-block; background: var(--wash); color: var(--good); border-radius: 1.4rem; padding: .3rem .85rem; font-size: .9rem; font-weight: 680; }
+#reset-check { font-size: .94rem; padding: .34rem .16rem; font-weight: 600; text-underline-offset: .2em; text-decoration: underline; }
+#finding { padding: 1.24rem var(--gutter) 1.35rem; scroll-margin: 1rem; }
+.file-detail { display: flex; align-items: center; gap: clamp(1.2rem, 2vw, 1.8rem); }
+.cover { flex: 0 0 29%; max-width: 8.25rem; }
+.cover svg { display: block; max-width: 100%; width: 100%; border-radius: .7rem; }
+.cover .movie-art, #finding:is([data-kind=hevc], [data-kind=video]) .photo-art { display: none; }
+#finding:is([data-kind=hevc], [data-kind=video]) .movie-art { display: block; }
+#finding:is([data-kind=busy], [data-kind=container], [data-kind=single], [data-kind=unknown], [data-kind=unreadable]) .cover { display: none; }
+.cover .selected-file { background: var(--wash); color: var(--link); }
+#finding[data-origin=example] .selected-file,
+#finding[data-origin=selection] :is(.photo-art, .movie-art),
+#finding:is([data-kind=hevc], [data-kind=video]) .image-mark,
+#finding:not([data-kind=hevc]):not([data-kind=video]) .video-mark { display: none; }
+.result-copy { min-width: 0; flex-grow: 1; }
+#file-format { margin: 0; font-size: clamp(2rem, 3vw, 2.6rem); letter-spacing: -.025em; line-height: 1.13; font-weight: 700; }
+#finding:is([data-kind=busy], [data-kind=single], [data-kind=unknown], [data-kind=unreadable]) #file-format { font-size: 1.55rem; }
+.file-detail dl { margin: 0; font-size: .98rem; line-height: 1.5; }
+.file-detail dl div { display: flex; flex-wrap: wrap; gap: .08em .6em; margin-top: .35rem; }
+.file-detail dt { color: var(--soft); }
+.file-detail dd { margin: 0; font-weight: 650; }
+.file-detail code { font-weight: 600; white-space: nowrap; }
+#reading { color: var(--soft); margin: 1.15rem 0 0; }
+.next-step a { display: inline-block; margin-top: .75rem; font-weight: 650; }
+#examples { border-top: 1px solid var(--line); padding: 1.1rem var(--gutter) 1.3rem; }
+#examples p { font-size: .92rem; margin-bottom: .5rem; font-weight: 600; }
+.sample-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.sample-list button { font-weight: 650; min-height: 2.7rem; border: 1px solid var(--line); border-radius: .65rem; padding: .4rem .1rem; font-size: .95rem; }
+.sample-list button:hover { border-color: var(--link); }
+.sample-list [aria-pressed=true] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.file-types { background: var(--wash); padding-block: 1.65rem; }
+.file-types .wrap, .help-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .93fr); gap: clamp(2.5rem, 6vw, 6rem); }
+.file-types h2 { font-size: 1.1rem; margin-bottom: .42rem; }
+.file-types p { font-size: .98rem; color: var(--soft); margin: 0; }
+.help-columns .more { gap: 1rem; }
+.help-columns .sources li { margin-top: .22rem; }
+.help-columns .sources ul { margin: .4rem 0 0; padding-left: 1rem; }
+@media (max-width: 64rem) {
+  .format-page .top nav { order: 3; flex-basis: 100%; gap: .15rem 1rem; }
+  .drop-area { padding: .9rem; gap: .7rem; }
+  .browse { padding: .75rem 1rem; }
+}
+@media (max-width: 54rem) {
+  .scanner, .help-columns, .file-types .wrap { grid-template-columns: 1fr; gap: 1.5rem; }
+  .file-check .wrap { max-width: 37rem; }
+  .scanner { padding-block: 1.9rem; }
+  .instructions .lead { font-size: 1.055rem; margin-bottom: 1.05rem; }
+  .instructions h1 { max-width: 15ch; margin-bottom: .8rem; }
+  .file-types .wrap { gap: 1.15rem; }
+  .check-head { padding-top: 1rem; }
+  .help-columns { gap: 2.2rem; }
+}
+@media (max-width: 34rem) {
+  .format-page .wrap { width: calc(100% - 2rem); }
+  .format-page .top .wrap { gap: .55rem; }
+  .format-page .top nav { font-size: .9rem; gap: .04rem .9rem; line-height: 1.38; }
+  .format-page .top nav a { font-size: .92rem; }
+  .reader-label { font-size: .95rem; margin-bottom: .65rem; }
+  #file-privacy { font-size: .9rem; margin-top: .8rem; }
+  .drop-area { padding: .65rem; }
+  .drop-area span { display: none; }
+  .browse { width: 100%; }
+  #finding { padding-block: .9rem 1.1rem; }
+  .file-detail { gap: .96rem; }
+  .file-detail dl { font-size: .9rem; }
+  .file-detail dl div { margin-top: .15rem; }
+  #reading { margin-top: .9rem; font-size: 1rem; line-height: 1.5; }
+  .check-panel { --gutter: 1rem; }
+  .sample-list { gap: .35rem; }
+  .sample-list button { font-size: .88rem; }
+}
+@media print {
+  .drop-area, #examples, #reset-check, #file-privacy { display: none; }
+  .check-panel { break-inside: avoid; }
+}

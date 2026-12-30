@@ -81,6 +81,35 @@ li:last-child { border-bottom: 2px solid #c6d2d8; }
 """
 
 
+FORMAT_CHECK = """
+body { background: #103154; color: #fff; display: grid; grid-template-columns: 57% 43%; }
+.words { padding: 60px 44px 60px 68px; display: flex; flex-direction: column; }
+.brand { display: flex; align-items: center; gap: 15px; font-size: 33px; font-weight: 700; }
+.brand img { width: 60px; height: 60px; }
+h1 { font-size: 69px; line-height: 1.13; font-weight: 720; letter-spacing: -.04em; margin: auto 0; }
+.promise { color: #a3efcf; font-size: 28px; line-height: 1.36; font-weight: 570; text-wrap: pretty; }
+.samples { background: #e6f3f4; color: #103154; padding: 55px 48px; display: grid; gap: 24px; align-content: center; }
+.sample { display: flex; align-items: center; gap: 28px; padding: 29px 26px; border-radius: 24px; background: #fff; }
+.sample svg { width: 162px; border-radius: 14px; }
+.sample span { font-size: 21px; color: #0a725d; font-weight: 650; }
+.sample h2 { font-weight: 750; font-size: 47px; line-height: 1.14; letter-spacing: -.03em; margin: 5px 0; }
+.sample p { color: #425d6c; font-size: 24px; font-weight: 550; }
+"""
+
+
+def format_image(code):
+    labels = import_module(f"content.librecodec_{code}").CHECK
+    samples = "".join(
+        f'<div class="sample"><svg viewBox="0 0 160 120">{PICTURES[number]}</svg>'
+        f'<div><span>{html.escape(labels["demo"])}</span><h2>{kind}</h2><p>{codec}</p></div></div>'
+        for number, (kind, codec) in enumerate([("HEIC", "HEVC (H.265)"), ("MP4", "H.264 (AVC)")]))
+    heading = html.escape(labels["h1"]).replace("? ", "?<br>", 1)
+    return FORMAT_CHECK, f"""
+<div class="words"><p class="brand"><img src="{(ROOT / 'assets/librecodec.svg').as_uri()}">LibreCodec</p>
+<h1>{heading}</h1><p class="promise">{html.escape(labels['private'])}</p></div>
+<div class="samples">{samples}</div>"""
+
+
 def librecodec(code):
     texts = import_module(f"content.librecodec_{code}")
     files = "".join(
@@ -134,6 +163,7 @@ def main():
     if not browser:
         sys.exit("Chrome was not found. Write its path in the variable CHROME.")
     makers = {f"librecodec-{code}": (lambda code=code: librecodec(code)) for code in LANGUAGES} | {"rider": rider, "home": home}
+    makers.update({f"format-check-{code}": (lambda code=code: format_image(code)) for code in LANGUAGES})
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         for name in sys.argv[1:] or makers:
             style, body = makers[name]()
