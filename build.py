@@ -794,7 +794,7 @@ def catalog_record(tool, release):
         note, version = app["note"], app["tag"]
         files = [(label, f"{source}/releases/download/{version}/{name}", size) for label, name, size in app["files"]]
     return {
-        "name": tool.name, "repo": tool.repo, "platform": tool.platform, "groups": tool.filters.split(),
+        "name": tool.name, "repo": tool.repo, "icon": tool.icon, "platform": tool.platform, "groups": tool.filters.split(),
         "summary": tool.summary, "terms": tool.terms, "language": tool.language, "action": tool.action,
         "url": absolute(destination(tool)), "note": note, "version": version,
         "files": [{"label": label, "url": url, "bytes": size} for label, url, size in files],
