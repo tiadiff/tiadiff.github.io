@@ -16,6 +16,7 @@ import subprocess
 from datetime import date
 from importlib import import_module
 from pathlib import Path
+from urllib.parse import urljoin
 
 from content import home as catalog
 from content import format_check, guide_extras, handbook, sparkx
@@ -86,12 +87,15 @@ def changed_on(*files):
     return done.stdout.strip() or date.today().isoformat()
 
 
-def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f", extra_styles=(), policy=None):
-    """Everything between <head> and </head>."""
+def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f", extra_styles=(), policy=None, embed=False):
+    """Everything between <head> and </head>. With embed, another site can show only the tool of the page, at #embed."""
+    identity = ""
+    if embed:
+        identity, extra_styles, scripts = ' id="embed"', [*extra_styles, "embed.css"], [*scripts, "embed.js"]
     address = f"{BASE}/{path}"
     lines = [
         "<!doctype html>",
-        f'<html lang="{language}">',
+        f'<html lang="{language}"{identity}>',
         "<head>",
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -359,7 +363,7 @@ class Codec:
             language=language, og=self.module.LANGUAGE["og"], title=texts["title"], description=texts["description"],
             path=path, picture=picture, picture_text=texts["h1"], styles=["librecodec.css", "librecodec.svg"],
             extra_styles=["format-check.css"], scripts=["format-check.js"], data=data, alternates=languages,
-            policy=format_check.POLICY)
+            policy=format_check.POLICY, embed=True)
         page += '<body class="format-page">' + self.top("check", siblings)
         page += format_check.body(self, PICTURES[0], PICTURES[1])
         page += self.bottom("check", siblings)
@@ -626,7 +630,7 @@ def make_rider(output):
         questions = "".join(f"<div><h3>{question}</h3><p>{answer}</p></div>" for question, answer in page_text["faq"])
         page = head(
             language="it", og="it_IT", title=page_text["title"], description=page_text["description"], path=path, picture="rider.png",
-            picture_text=page_text["h1"], styles=["rider.css", "rider.svg"], scripts=["rider.js"], data=data, theme="#1b2124")
+            picture_text=page_text["h1"], styles=["rider.css", "rider.svg"], scripts=["rider.js"], data=data, theme="#1b2124", embed=True)
         page += f"""
 <body>
 <a class="skip" href="#main">Vai al contenuto</a>
@@ -771,6 +775,32 @@ def make_home(output, release):
     make_model_guide(output)
 
 
+def catalog_record(tool, release):
+    """One project as data, with the same destination and reviewed files as its card and its guide."""
+    source = catalog.GITHUB + tool.repo
+    note, version, files = "", "", []
+    if source == REPO:
+        version = release["version"]
+        files = [("Download for Windows", release["url"], release["size"])]
+    elif tool.repo in APPS:
+        app = APPS[tool.repo]
+        note, version = app["note"], app["tag"]
+        files = [(label, f"{source}/releases/download/{version}/{name}", size) for label, name, size in app["files"]]
+    return {
+        "name": tool.name, "repo": tool.repo, "platform": tool.platform, "groups": tool.filters.split(),
+        "summary": tool.summary, "terms": tool.terms, "language": tool.language, "action": tool.action,
+        "url": urljoin(BASE + "/", destination(tool)), "note": note, "version": version,
+        "files": [{"label": label, "url": url, "bytes": size} for label, url, size in files],
+    }
+
+
+def make_catalog_data(output, release):
+    """The catalog without the page, for the site in Italian that shows the same projects in its own style."""
+    data = {"projects": [catalog_record(tool, release) for tool in catalog.TOOLS]}
+    (output / "catalog.json").write_text(
+        json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 def make_model_guide(output):
     data = [path_data(("All projects", ""), ("SPARKX i7 CAD files", sparkx.PATH)), *sparkx.model_data(BASE, AUTHOR)]
     page = head(
@@ -880,6 +910,7 @@ def main():
     shutil.rmtree(output, ignore_errors=True)
     output.mkdir(parents=True)
     make_home(output, release)
+    make_catalog_data(output, release)
     make_librecodec(output, release)
     head_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
     manifest = {**release, "revision": head_commit.stdout.strip()}

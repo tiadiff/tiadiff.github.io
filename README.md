@@ -29,7 +29,7 @@ The pages are plain HTML. They set no cookies, track nobody and load nothing fro
 
 The [file checker](assets/format-check.js) reads up to 8 KiB from a single selected file using small slices. It checks image signatures and registered HEIF/AVIF brands. For MP4 and MOV it follows the first video track to its first sample description, even if the movie metadata comes after the media data. It does not decode pictures or audio, test playback, or inspect the computer's codecs. Inconclusive headers are not evidence of damage.
 
-No file name, file content or result is sent or saved by the page. The checker runs independently of the version lookup, with connections and form submission disabled. Localisation lives in the ten LibreCodec language modules. Use `python pictures.py format-check-it` to regenerate the Italian sharing image, for example.
+No file name, file content or result is sent or saved by the page. The checker runs independently of the version lookup, with connections and form submission disabled. With `#embed` at the end of its address, or of a calculator's, a page shows only the tool, to be opened in a frame: see [embed.css](assets/embed.css). [embed.js](assets/embed.js) tells the outer page its height and nothing else. Localisation lives in the ten LibreCodec language modules. Use `python pictures.py format-check-it` to regenerate the Italian sharing image, for example.
 
 ## Correct a text or a translation
 
@@ -60,6 +60,8 @@ The pages use the fonts that are already on the device. Give text the weight 400
 The catalog homepage defines the `WebSite` for this subdomain. LibreCodec translations describe the same application; its how-to pages describe articles about it. The navigation path on those pages comes from the same data as the breadcrumbs. GitHub stars are not software reviews.
 
 WindowSFix and Remove Shortcut Suffix are served by their own repositories. The root sitemap lists their canonical URLs without guessing a modification date. Keep the case of `/WindowSFix/`; do not copy their files here. The root robots file points to this single sitemap. If a project goes offline, remove its catalog entry and all links to its pages, including any suggestions on the 404 page.
+
+The build also writes the catalog as data, in [`catalog.json`](https://tiadiff.github.io/catalog.json), for another site that shows the same projects in its own style. `check.py` compares its projects, addresses and reviewed files with the pages.
 
 `python check.py` also checks that all generated pages can be reached by following HTML links from the homepage, that each has one canonical URL, and that the language families in the sitemap and the HTML agree. These local checks do not establish Google indexing or search positions. Use the [Search Console Performance report](https://support.google.com/webmasters/answer/7576553) and [URL Inspection](https://support.google.com/webmasters/answer/9012289) for Google's own data.
 

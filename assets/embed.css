@@ -1,0 +1,34 @@
+/* The calculators and the file checker in a frame, at #embed: only the tool, flat and dark like tiadiff.ct.ws. */
+:root:target {
+  color-scheme: dark;
+  --page: #0d1117;
+  --wash: #0d1117;
+  --ink: #f0f6fc;
+  --soft: #8b949e;
+  --line: #30363d;
+  --link: #58a6ff;
+  --good: #58a6ff;
+  --note: #161b22;
+  --note-ink: #f0f6fc;
+  --button: #f0f6fc;
+  --button-hover: #c9d1d9;
+  --button-ink: #0a0c10;
+  --field: #161b22;
+  --field-line: #30363d;
+  --vest: #0d1117;
+  --vest-ink: #f0f6fc;
+  --fuel: #f0985a;
+  --inps: #7ba6e6;
+  --tax: #c08fdc;
+  --net: #3fb950;
+}
+:root:target :is(.skip, .top, .trail, .bottom, .intro, .calculator ~ *, .scanner ~ *, .reader-label, h1, .lead) { display: none; }
+:root:target .wrap { width: 100%; max-width: none; }
+:root:target :is(.fields, .result, .box, .button, .drop-area, .check-panel, #mode, .sample-list button) { border-radius: 4px; }
+:root:target :is(.fields, .scanner) { padding: 0; }
+/* The frame is as tall as the tool: nothing scrolls inside it, so nothing has to stay in sight. */
+:root:target :is(.outcome, .result) { position: static; }
+:root:target .calculator { margin: 0; }
+:root:target .result { border: 1px solid var(--line); box-shadow: none; }
+:root:target .aside { border-color: var(--line); }
+:root:target .check-panel { box-shadow: none; }

@@ -284,6 +284,25 @@ def check_catalog(pages):
             yield f"{repo}: download links disagree with the structured data"
 
 
+def check_catalog_data(pages):
+    """The site in Italian trusts catalog.json: it must name the same projects, addresses and files as these pages."""
+    try:
+        records = json.loads((SITE / "catalog.json").read_text(encoding="utf-8"))["projects"]
+        listed = [(item["name"], item["repo"], item["groups"]) for item in records]
+        targets = [(item["repo"], item["url"], {file["url"]: file["bytes"] for file in item["files"]}) for item in records]
+    except (OSError, ValueError, KeyError, TypeError) as problem:
+        yield f"invalid catalog data: {problem}"
+        return
+    if listed != [(tool.name, tool.repo, tool.filters.split()) for tool in TOOLS]:
+        yield "catalog.json and the cards do not list the same projects"
+    for repo, url, files in targets:
+        path = url.removeprefix(BASE)
+        if path not in pages["/"].links:
+            yield f"{repo}: the address in catalog.json is not on its card"
+        if files != (pages[path].sizes if path in pages else {}):
+            yield f"{repo}: the files in catalog.json differ from the guide"
+
+
 def check_guides(pages):
     """Model downloads are files at a Git revision, not application release archives."""
     guide = pages.get("/" + sparkx.PATH)
@@ -489,7 +508,7 @@ def check_format_tools(pages):
             yield f"{tool.address}: missing checker controls or explanation"
         if tool.policy != format_check.POLICY or "connect-src 'none'" not in tool.policy or "form-action 'none'" not in tool.policy:
             yield f"{tool.address}: missing restrictions on connections or form submission"
-        if tool.scripts != ["/assets/format-check.js"] or re.search(r"<form\b|data-download", tool.source):
+        if tool.scripts != ["/assets/format-check.js", "/assets/embed.js"] or re.search(r"<form\b|data-download", tool.source):
             yield f"{tool.address}: keep the file checker separate from forms and downloads"
         apps = [item for text in tool.data for item in json.loads(text)["@graph"] if item["@type"] == "WebApplication"]
         if len(apps) != 1 or apps[0].get("url") != tool.canonical or apps[0].get("inLanguage") != tool.language:
@@ -498,6 +517,15 @@ def check_format_tools(pages):
                    and p.language[:2] == code and "file-example" not in p.ids]
         if len(related) != 4 or any(tool.address not in p.links or p.address not in tool.links for p in related):
             yield f"{tool.address}: missing a link from or to the product or a guide"
+
+
+def check_embeds(pages):
+    """Other sites open these tools in a frame, at #embed. The other pages do not need its files."""
+    for path, page in pages.items():
+        tool = "local-file" in page.ids or "calculator" in page.ids
+        parts = {"embed" in page.ids, "/assets/embed.css" in page.files, "/assets/embed.js" in page.scripts}
+        if parts != {tool}:
+            yield f"{path}: {'incomplete' if tool else 'unnecessary'} version for a frame"
 
 
 def check_model_files():
@@ -582,8 +610,10 @@ def main():
 
     problems += list(check_search_routes(pages))
     problems += list(check_catalog(pages))
+    problems += list(check_catalog_data(pages))
     problems += list(check_guides(pages))
     problems += list(check_format_tools(pages))
+    problems += list(check_embeds(pages))
     problems += list(check_font_weights(pages))
     problems += list(check_sound_guides(pages))
     problems += list(check_handbook(pages))
