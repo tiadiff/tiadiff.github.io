@@ -36,8 +36,10 @@ APPS = {
         'related': ['Text-To-Speech-Opera-GX-Extension', 'YouTube-mp3-4-Downloader'],
         'slug': 'scene-explainer',
         'dimensions': (640, 811),
-        'branch': 'master',
-        'button': 'Download the extension',
+        'tag': 'v1.2.3',
+        'files': [
+            ('Download for Opera GX, Chrome, Edge', 'Scene-Explainer-v1.2.3.zip', 53114),
+        ],
     },
 
     'Text-To-Speech-Opera-GX-Extension': {
