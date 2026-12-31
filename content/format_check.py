@@ -28,10 +28,10 @@ def body(codec, photo, film):
         for index, name in enumerate(["HEIC", "JPEG", "MOV", "MP4"]))
     steps = "".join(
         f'<a data-next="{key}" href="/{codec.path(key)}"{"" if key == "heic" else " hidden"}>{codec.page(key)["nav"]} '
-        '<span aria-hidden="true">→</span></a>' for key in ["heic", "hevc", "sound"])
+        '<span aria-hidden="true">→</span></a>' for key in ["heic", "jxl", "hevc", "av1", "sound"])
     related = "".join(
         f'<li><a href="/{codec.path(key)}">{codec.page(key)["h1"]}</a></li>'
-        for key in ["heic", "hevc", "sound", "home"])
+        for key in ["heic", "jxl", "hevc", "av1", "sound", "home"])
     return f"""
 <main id="main" class="file-check" data-labels="{translations}">
 <section class="scanner wrap" aria-labelledby="check-title">

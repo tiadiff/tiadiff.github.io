@@ -159,6 +159,8 @@ GUIDE_LABELS = {
     "hevc": ("HEVC", "H.265 · MP4 · MOV"),
     "heic": ("HEIC", "HEIF · iPhone"),
     "sound": ("MKV", "DTS · AC-3 · E-AC-3"),
+    "jxl": ("JPEG XL", "JXL"),
+    "av1": ("AV1", "MP4 · MKV · WebM"),
     "raw": ("RAW", "CR3 · NEF · ARW · RAF"),
     "proraw": ("Apple<br>ProRAW", "iPhone · DNG"),
     "camera": ("CR3 · NEF<br>ARW", "Canon · Nikon · Sony"),
@@ -214,9 +216,9 @@ def file_guide(key):
         return (f'<div class="panel" style="width:{w}px"><div class="cut" style="width:{w}px;height:{h}px">'
                 f'<img src="{url}" style="width:{width}px;left:-{x}px;top:-{y}px"></div></div>')
 
-    if key in ("hevc", "heic"):
-        number = 1 if key == "hevc" else 0
-        name = import_module("content.librecodec_en").HOME["demo"][number][0]
+    if key in ("hevc", "heic", "jxl", "av1"):
+        number = {"heic": 0, "hevc": 1, "av1": 2, "jxl": 4}[key]
+        name = "film.webm" if key == "av1" else import_module("content.librecodec_en").HOME["demo"][number][0]
         content = (f'<div class="panel file-card"><svg viewBox="0 0 160 120">{PICTURES[number]}</svg>'
                    f'<p>{html.escape(name)}</p></div>')
     elif key == "sound":
@@ -236,10 +238,11 @@ def file_guide(key):
 <path d="M136 51 L203 90 L136 129Z" fill="#8cf0d6"/></svg><b>320 × 180</b> · 30 fps</div>"""
     else:
         content = photo(handbook.MEDIA[key][0])
+    platform = "Windows 11 · 10" if key in ("jxl", "av1") else "Windows 11"
     return GUIDE_STYLE, f"""
 <div class="intro"><p class="brand"><img src="{(ROOT / 'assets/librecodec.svg').as_uri()}">LibreCodec</p>
 <div class="topic"><h1>{title}</h1><p class="formats">{formats}</p></div>
-<p class="platform">Windows 11</p></div><div class="example">{content}</div>"""
+<p class="platform">{platform}</p></div><div class="example">{content}</div>"""
 
 
 def markup(name, style, body):

@@ -161,8 +161,15 @@
     }
   }
 
+  // The guides that fit a result. A film in AV1 can have a picture and a silent track at the same time.
+  function guides({kind, format, codec}) {
+    if (format === 'JPEG XL') return ['jxl'];
+    if (kind === 'video') return codec === 'AV1' ? ['av1', 'sound'] : ['sound'];
+    return {heic: ['heic'], heif: ['heic'], hevc: ['hevc']}[kind] || [];
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {inspect, MAX_BYTES, MAX_BOXES};
+    module.exports = {inspect, guides, MAX_BYTES, MAX_BOXES};
     return;
   }
 
@@ -198,8 +205,8 @@
     element('codec-row').hidden = !codec;
     element('tag-row').hidden = !tag;
     element('reading').textContent = words.advice[kind] || '';
-    const next = {heic: 'heic', heif: 'heic', hevc: 'hevc', video: 'sound'}[kind];
-    for (const step of steps) step.hidden = step.dataset.next !== next;
+    const next = guides(info);
+    for (const step of steps) step.hidden = !next.includes(step.dataset.next);
     for (const sample of samples) {
       sample.setAttribute('aria-pressed', String(sample.dataset.example === example));
     }

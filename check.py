@@ -18,7 +18,7 @@ from importlib import import_module
 from pathlib import Path
 from urllib.parse import urldefrag, urljoin
 
-from build import BASE, LANGUAGES, REPO, ROOT, destination
+from build import ALL_GUIDES, BASE, LANGUAGES, REPO, ROOT, destination
 from content import format_check, guide_extras, handbook, sparkx, sparkx_i7
 from content.guides import APPS
 from content.releases import megabytes, validated
@@ -421,6 +421,32 @@ def check_release_data(pages):
                 yield f"{path}: LibreCodec structured data differ from the release"
 
 
+def check_picture_and_video_guides(pages):
+    """JPEG XL and AV1: name the free alternatives of Microsoft and what they need, in every language."""
+    topics = {
+        "/librecodec/jxl-windows-11/": (
+            ("JXL", "JPEG XL", "Windows 11"), (".jxl", "Windows 10"),
+            ("24H2", "23H2", "winver", "Chrome 155", "Firefox 158", "Edge"), "https://apps.microsoft.com/detail/9mzprth5c0tb"),
+        "/librecodec/av1-windows-11/": (
+            ("AV1", "Windows 11"), ("AV1", "VLC"),
+            ("GPU DECODING", "lcctl.exe status", "GeForce RTX 30", "RX 6500 XT", "MediaInfo"), "https://apps.microsoft.com/detail/9mvzqvxjbq9v"),
+    }
+    for start, (title, description, words, extension) in topics.items():
+        family = pages[start].alternates if start in pages else {}
+        for code in LANGUAGES:
+            page = pages.get(family.get(code, "").removeprefix(BASE))
+            if page is None:
+                yield f"{start}: missing in {code}"
+                continue
+            for name, field, terms in (("title", page.title, title), ("description", page.meta.get("description", ""), description),
+                                       ("text", page.words, words)):
+                missing = [term for term in terms if term not in field.replace("\u00a0", " ")]
+                if missing:
+                    yield f"{page.address}: {', '.join(missing)} not in the {name}"
+            if extension not in page.links:
+                yield f"{page.address}: missing link to the extension of Microsoft"
+
+
 def check_translations(pages):
     """A language switch must keep the topic, not just link to a page in the right language."""
     records = {code: import_module(f"content.librecodec_{code}") for code in LANGUAGES}
@@ -524,7 +550,7 @@ def check_font_weights(pages):
 
 
 def check_format_tools(pages):
-    """Every language has one local checker, reachable from all four matching LibreCodec pages."""
+    """Every language has one local checker, reachable from its product page and all its guides."""
     checkers = {page.language[:2]: page for page in pages.values() if "local-file" in page.ids}
     if set(checkers) != set(LANGUAGES) or sum("local-file" in p.ids for p in pages.values()) != len(LANGUAGES):
         yield "missing or duplicated format checker language"
@@ -547,7 +573,7 @@ def check_format_tools(pages):
             yield f"{tool.address}: application description does not match page"
         related = [p for path, p in pages.items() if path.startswith("/librecodec/") and p != tool
                    and p.language[:2] == code and "file-example" not in p.ids]
-        if len(related) != 4 or any(tool.address not in p.links or p.address not in tool.links for p in related):
+        if len(related) != len(ALL_GUIDES) + 1 or any(tool.address not in p.links or p.address not in tool.links for p in related):
             yield f"{tool.address}: missing a link from or to the product or a guide"
 
 
@@ -650,6 +676,7 @@ def main():
     problems += list(check_embeds(pages))
     problems += list(check_font_weights(pages))
     problems += list(check_sound_guides(pages))
+    problems += list(check_picture_and_video_guides(pages))
     problems += list(check_handbook(pages))
     problems += list(check_release_data(pages))
     problems += list(check_translations(pages))

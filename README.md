@@ -8,6 +8,8 @@ The source of **[tiadiff's software catalog](https://tiadiff.github.io/)**. Find
 | --- | --- |
 | [LibreCodec](https://tiadiff.github.io/librecodec/) | HEVC, HEIC, AV1 and DTS in Windows: download and guides in English, [Italian](https://tiadiff.github.io/librecodec/it/), [German](https://tiadiff.github.io/librecodec/de/), [Spanish](https://tiadiff.github.io/librecodec/es/), [French](https://tiadiff.github.io/librecodec/fr/), [Portuguese](https://tiadiff.github.io/librecodec/pt/), [Japanese](https://tiadiff.github.io/librecodec/ja/), [Polish](https://tiadiff.github.io/librecodec/pl/), [Korean](https://tiadiff.github.io/librecodec/ko/) and [Dutch](https://tiadiff.github.io/librecodec/nl/) |
 | [Photo and video format checker](https://tiadiff.github.io/librecodec/check-file-format/) | Identify HEIC, JPEG, AVIF and the first video codec in MP4 or MOV, locally in your browser. [Italiano](https://tiadiff.github.io/librecodec/it/riconosci-formato/) |
+| [Open JXL pictures](https://tiadiff.github.io/librecodec/jxl-windows-11/) | JPEG XL on Windows 11 and 10: browsers, the free extension of Microsoft or LibreCodec. [Italiano](https://tiadiff.github.io/librecodec/it/aprire-jxl-windows-11/) |
+| [Play AV1 videos](https://tiadiff.github.io/librecodec/av1-windows-11/) | Three ways to play AV1 on Windows, and the graphics cards that decode it. [Italiano](https://tiadiff.github.io/librecodec/it/av1-windows-11/) |
 | [Quanto resta a un rider](https://tiadiff.github.io/calcolo-tasse-rider/) | A calculator, in Italian, for food delivery riders: net income, INPS and taxes with a [partita IVA](https://tiadiff.github.io/calcolo-tasse-rider/) or [prestazione occasionale](https://tiadiff.github.io/calcolo-tasse-rider/prestazione-occasionale/) |
 | [MacTorrent](https://tiadiff.github.io/mactorrent/) | Apple Silicon or Intel, Transmission requirements and a sample transfer |
 | [Framgen](https://tiadiff.github.io/framgen/) | A real-time frame blending overlay for Mac windows |
@@ -58,7 +60,7 @@ Run `python build.py` followed by `python check.py --downloads` to compare the l
 
 The [file guides](content/handbook.py) for RAW photos, iPhone ProRAW, camera thumbnails, Office, CAD, MIDI and AV2 are generated together only for a verified stable LibreCodec release from 0.16.0 onward. Their localised `WORKSHOP` entries include the captions. The original screenshots are from the [project gallery](https://github.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/tree/536a87c3666edfc67ab5b10cd5ab40f187994d7d/images); the five WebP examples and seven topic-specific sharing images are copied only when the guides are enabled. The workbook cells and AV2 stream information come from the test fixtures linked in the articles, not a simulated application window. No new file types are claimed for the local checker.
 
-Run `python -m unittest discover -s tests` to exercise the release gate and check translation coverage in every language. `check.py` verifies that each language switch stays on the same topic. The ten languages each have five core pages, then seven more when the stable release is available. The release parser rejects drafts, prereleases, partial uploads, symbol archives and mismatched names or URLs. `python build.py --require-release` stops if the public release cannot be verified; `--offline` uses the recorded snapshot.
+Run `python -m unittest discover -s tests` to exercise the release gate and check translation coverage in every language. `check.py` verifies that each language switch stays on the same topic. The ten languages each have seven core pages, then seven more when the stable release is available. The release parser rejects drafts, prereleases, partial uploads, symbol archives and mismatched names or URLs. `python build.py --require-release` stops if the public release cannot be verified; `--offline` uses the recorded snapshot.
 
 The [SPARKX model guide](content/sparkx.py) links to four files at one reviewed Git revision. Keep the revision, byte counts, triangle counts, dimensions and source notices together. The download check only reads GitHub's Git tree for these models. No model is distributed as part of this site.
 
@@ -105,7 +107,7 @@ Then open <http://localhost:8000>.
 | [`pictures.py`](pictures.py) | Makes link previews. Install Japanese and Korean system fonts to render those scripts; the site does not download fonts. |
 | [`indexnow.py`](indexnow.py) | Tells Bing and the other engines of IndexNow which pages have changed |
 
-The cover of a setup guide is the social preview of its project on GitHub. Use `python pictures.py guide-sound` to regenerate one topic cover. Each of the ten guide topics has a 1280 × 640 cover for social cards and article metadata. LibreCodec pages allow large image previews; the search engine decides whether to show them.
+The cover of a setup guide is the social preview of its project on GitHub. Use `python pictures.py guide-sound` to regenerate one topic cover. Each of the twelve guide topics has a 1280 × 640 cover for social cards and article metadata. LibreCodec pages allow large image previews; the search engine decides whether to show them.
 
 ### Publishing LibreCodec
 

@@ -1,7 +1,7 @@
 // Run with node --test tests/format-check.test.js. All samples here are generated in memory.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {inspect, MAX_BYTES, MAX_BOXES} = require('../assets/format-check.js');
+const {inspect, guides, MAX_BYTES, MAX_BOXES} = require('../assets/format-check.js');
 
 function number32(n) {
   const bytes = Buffer.alloc(4);
@@ -135,3 +135,18 @@ test('bound the number of sections, and handle cancellation and read failures', 
   assert.equal((await inspect(access)).kind,'unreadable');
   assert.equal(count,1);
 });
+test('lead from a result to the guides of that format', async () => {
+  const jxl = await inspect(file(Buffer.from('ff0a','hex'), Buffer.alloc(64)));
+  assert.deepEqual(guides(jxl), ['jxl']);
+  const film = tag => inspect(file(mp4, box('moov', track('vide', tag))));
+  assert.deepEqual(guides(await film('av01')), ['av1', 'sound']);
+  assert.deepEqual(guides(await film('avc1')), ['sound']);
+  assert.deepEqual(guides(await film('hvc1')), ['hevc']);
+  assert.deepEqual(guides({kind:'heif', format:'HEIF'}), ['heic']);
+  // AVIF uses AV1 too, but it is a picture. No guide is better than the wrong one.
+  assert.deepEqual(guides({kind:'avif', format:'AVIF', codec:'AV1'}), []);
+  for (const kind of ['image', 'container', 'unknown', 'unreadable', 'single', 'busy']) {
+    assert.deepEqual(guides({kind}), []);
+  }
+});
+

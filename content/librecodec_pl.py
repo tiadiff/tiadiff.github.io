@@ -11,7 +11,9 @@ LANGUAGE = {
         "check": "sprawdz-format-pliku",
         "hevc": "hevc-windows-11",
         "heic": "jak-otworzyc-heic-windows-11",
-        "sound": "mkv-bez-dzwieku-dts-dolby"
+        "sound": "mkv-bez-dzwieku-dts-dolby",
+        "jxl": "jak-otworzyc-jxl-windows-11",
+        "av1": "av1-windows-11",
     }
 }
 
@@ -349,6 +351,109 @@ SOUND = {
 <p>W folderze instalacji LibreCodec otwórz terminal i wpisz <code>.\\lcctl.exe status</code>. W sekcji AUDIO odszukaj wiersz ścieżki. Kreska w kolumnie dekodera oznacza, że go nie wykryto. Sama nazwa nie dowodzi, że film będzie działał.</p>
 <p>Sprawdź plik poleceniem <code>.\\lcctl.exe probe "C:\\Videos\\film.mkv"</code>, wpisując własną ścieżkę. Jeśli dekodowanie działa, otwórz odtwarzacz ponownie, sprawdź ścieżkę i głośność aplikacji. Narzędzie w przeglądarce rozpoznaje wideo, nie dźwięk.</p>
 """
+}
+
+JXL = {
+    "title": "Jak otworzyć pliki JXL (JPEG XL) w Windows 11 i 10",
+    "description": "Obraz .jxl nie otwiera się w Windows? Sprawdź, które przeglądarki pokazują JPEG XL, kiedy wystarczy darmowe rozszerzenie Microsoftu i co działa w Windows 10.",
+    "nav": "Obrazy JXL",
+    "h1": "Jak otworzyć pliki JXL (JPEG XL) w Windows 11 i 10",
+    "answer": "Aby obejrzeć jeden obraz, przeciągnij go do Chrome 155, Firefoksa 158 lub nowszej wersji. W aplikacji Zdjęcia i Eksploratorze plików od Windows 11 24H2 wystarczy darmowe rozszerzenie Microsoftu. W Windows 10 i starszych wersjach Windows 11 nie da się go zainstalować. Tam obsługę JPEG XL dodaje LibreCodec.",
+    "check_link": "Sprawdź, czy obraz jest w JPEG XL, JPEG czy HEIC",
+    "body": """
+<h2>Porównanie trzech rozwiązań</h2>
+<div class="table" role="region" aria-label="Obrazy JXL" tabindex="0"><table>
+<thead><tr><th scope="col">Funkcja</th><th scope="col">Chrome lub Firefox</th><th scope="col">Rozszerzenie Microsoftu</th><th scope="col">LibreCodec</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cena</th><td>Bezpłatnie</td><td>Bezpłatnie</td><td>Bezpłatnie</td></tr>
+<tr><th scope="row">Windows 11 24H2 i nowsze</th><td>Tak</td><td>Tak</td><td>Tak</td></tr>
+<tr><th scope="row">Windows 10 i Windows 11 do 23H2</th><td>Tak</td><td>Nie</td><td>Tak</td></tr>
+<tr><th scope="row">Otwieranie w aplikacji Zdjęcia</th><td>Nie, w przeglądarce</td><td>Tak</td><td>Tak</td></tr>
+<tr><th scope="row">Miniatury w Eksploratorze</th><td>Nie</td><td>Tak</td><td>Tak</td></tr>
+<tr><th scope="row">Dodaje też HEIC, HEVC i DTS</th><td>Nie</td><td>Nie</td><td>Tak</td></tr>
+<tr><th scope="row">Podpis wydawcy</th><td>Tak</td><td>Tak</td><td>Jeszcze nie</td></tr>
+</tbody></table></div>
+<p>Edge nie pokazuje jeszcze JPEG XL. Wersja 159 pobiera plik, zamiast go otworzyć.</p>
+
+<h2>Od Windows 11 24H2 zacznij od rozszerzenia Microsoftu</h2>
+<p>Naciśnij <em>Win + R</em>, wpisz <code>winver</code> i sprawdź wersję. Od 24H2 zainstaluj <a href="https://apps.microsoft.com/detail/9mzprth5c0tb">JPEG XL Image Extension</a>, zamknij Zdjęcia i otwórz je ponownie. Jeśli obrazy się wyświetlają, nie potrzebujesz niczego więcej.</p>
+
+<h2>W Windows 10 lub starszym Windows 11 dodaj LibreCodec</h2>
+{install}
+<p>Otwórz obraz w aplikacji Zdjęcia i sprawdź miniaturę w Eksploratorze plików. Testy automatyczne działają w Windows 11 i Windows Server. Jeśli w Windows 10 jakiś obraz się nie otwiera, <a href="{repo}/issues">daj nam znać</a>.</p>
+
+<h2>Jeśli obraz nadal się nie otwiera</h2>
+<ul>
+<li><strong>Nie zmieniaj rozszerzenia na <code>.jpg</code>.</strong> Zmieni się nazwa, ale nie format pliku.</li>
+<li><strong>Sprawdź, co to za plik.</strong> <a href="{check}">Narzędzie do rozpoznawania formatu</a> wykrywa JPEG XL w przeglądarce, bez wysyłania obrazu.</li>
+<li><strong>Wyloguj się z Windows i zaloguj ponownie,</strong> jeśli zaraz po instalacji brakuje miniatur.</li>
+</ul>
+""",
+    "faq": [
+        ("Czy JXL to to samo co JPEG?", "Nie. JPEG XL to nowszy format. Plik JPEG można zapisać w JXL bez żadnych strat, ale programy, które znają tylko JPEG, go nie odczytają."),
+        ("Czy mogę zamienić obraz JXL na JPEG?", "Tak. Otwórz go w aplikacji Zdjęcia i użyj polecenia <em>Zapisz jako</em>. LibreCodec tylko otwiera pliki, nie zapisuje ich."),
+        ("Mam już rozszerzenie Microsoftu. Czy potrzebuję LibreCodec?", "Do JPEG XL nie. Przyda się do tego, czego rozszerzenie nie obejmuje, np. zdjęć HEIC, filmów HEVC i dźwięku DTS."),
+    ],
+    "sources": [
+        ("Microsoft Store: JPEG XL Image Extension", "https://apps.microsoft.com/detail/9mzprth5c0tb"),
+        ("Chrome for Developers: JPEG XL w Chrome (po angielsku)", "https://developer.chrome.com/blog/jpeg-xl-in-chrome"),
+        ("Firefox 158: informacje o wydaniu (po angielsku)", "https://www.firefox.com/en-US/firefox/158.0/releasenotes/"),
+        ("JPEG XL: nowości o Windows, Chrome i Firefoksie (po angielsku)", "https://jpegxl.com/news/"),
+    ],
+}
+
+AV1 = {
+    "title": "Jak odtworzyć film AV1 w Windows 11 i 10",
+    "description": "Film AV1 nie działa w Windows? Sprawdź kodek, porównaj rozszerzenie Microsoftu, VLC i LibreCodec oraz dowiedz się, czy Twoja karta graficzna dekoduje AV1.",
+    "nav": "Filmy AV1",
+    "h1": "Jak odtworzyć film AV1 w Windows 11 i 10",
+    "answer": "Najpierw spróbuj otworzyć film, bo niektóre komputery mają już dekoder AV1. Jeśli go brakuje, doda go darmowe rozszerzenie Microsoftu ze sklepu, a VLC ma własny. LibreCodec dodaje AV1 bez użycia sklepu, razem z HEVC i DTS.",
+    "check_link": "Sprawdź, czy film MP4 lub MOV używa AV1 czy HEVC",
+    "body": """
+<h2>Czy to na pewno AV1?</h2>
+<p>Rozszerzenie pliku tego nie mówi. Plik <code>.mp4</code>, <code>.mkv</code> lub <code>.webm</code> może zawierać AV1, HEVC, VP9 albo H.264. <a href="{check}">Narzędzie do rozpoznawania formatu</a> odczytuje w przeglądarce pliki MP4 i MOV. Pliki MKV i WebM otwórz w programie <a href="https://mediaarea.net/en/MediaInfo">MediaInfo</a> i sprawdź pole <em>Format</em> w sekcji <em>Wideo</em>.</p>
+
+<h2>Porównanie trzech rozwiązań</h2>
+<div class="table" role="region" aria-label="Filmy AV1" tabindex="0"><table>
+<thead><tr><th scope="col">Funkcja</th><th scope="col">Rozszerzenie Microsoftu</th><th scope="col">VLC</th><th scope="col">LibreCodec</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cena</th><td>Bezpłatnie</td><td>Bezpłatnie</td><td>Bezpłatnie</td></tr>
+<tr><th scope="row">Odtwarzacz i Zdjęcia</th><td>Tak</td><td>Tylko w VLC</td><td>Tak</td></tr>
+<tr><th scope="row">Miniatury w Eksploratorze</th><td>Tak</td><td>Nie</td><td>Tak</td></tr>
+<tr><th scope="row">Instalacja bez Microsoft Store</th><td>Nie</td><td>Tak</td><td>Tak</td></tr>
+<tr><th scope="row">HEVC, DTS, ProRes i inne</th><td>Nie</td><td>W VLC</td><td>Tak</td></tr>
+<tr><th scope="row">Podpis wydawcy</th><td>Tak</td><td>Tak</td><td>Jeszcze nie</td></tr>
+</tbody></table></div>
+<p>Jeśli brakuje Ci tylko AV1, zacznij od <a href="https://apps.microsoft.com/detail/9mvzqvxjbq9v">AV1 Video Extension</a>. Do jednego filmu wystarczy <a href="https://www.videolan.org/vlc/">VLC</a>.</p>
+
+<h2>Jak dodać AV1 do Windows za pomocą LibreCodec</h2>
+{install}
+<p>Zamknij Odtwarzacz multimedialny i otwórz film ponownie.</p>
+
+<h2 id="graphics-card">Które karty graficzne dekodują AV1</h2>
+<p>Z jedną z nich film nie obciąża procesora:</p>
+<ul>
+<li><strong>Intel:</strong> grafika zintegrowana procesorów Core od 11. generacji oraz karty Arc.</li>
+<li><strong>NVIDIA:</strong> GeForce RTX serii 30 i nowsze.</li>
+<li><strong>AMD:</strong> Radeon RX serii 6000 i nowsze, z wyjątkiem RX 6400 i RX 6500 XT.</li>
+</ul>
+<p>LibreCodec pokaże też, co potrafi Twój komputer. W folderze instalacji otwórz terminal, wpisz <code>.\\lcctl.exe status</code> i poszukaj <code>av1</code> w sekcji <strong>GPU DECODING</strong>.</p>
+
+<h2>Gdy film się zacina</h2>
+<p>Bez odpowiedniej karty pracuje procesor. Film 4K z 60 klatkami na sekundę może być za trudny dla starszego modelu: poszukaj wersji 1080p. Jeśli karta jest odpowiednia, najpierw zaktualizuj jej sterownik.</p>
+""",
+    "faq": [
+        ("Czy AV1 i AVIF to to samo?", "To spokrewnione formaty. AV1 kompresuje wideo, a AVIF to format obrazów oparty na tej samej metodzie. LibreCodec otwiera oba."),
+        ("Czy LibreCodec pomaga przy AV1 na stronach internetowych?", "W Firefoksie tak: jeśli karta graficzna zna AV1, to ona pracuje zamiast procesora. Chrome ma własny dekoder."),
+        ("Czy można przekonwertować film?", "Tak. Darmowy HandBrake zapisze go w H.264. Zajmuje to czas i nieco obniża jakość, więc zachowaj oryginał."),
+    ],
+    "sources": [
+        ("Microsoft: kodeki obsługiwane przez Windows (po angielsku)", "https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/supported-codecs"),
+        ("Microsoft: dodatkowe kodeki ze sklepu (po angielsku)", "https://support.microsoft.com/en-us/windows/apps/windowsmediaplayer/troubleshoot-windows-media-player-errors"),
+        ("Intel: AV1 od 11. generacji (po angielsku)", "https://www.intel.com/content/www/us/en/support/articles/000092831/graphics.html"),
+        ("NVIDIA: AV1 w GeForce RTX 30 (po angielsku)", "https://www.nvidia.com/en-us/geforce/news/rtx-30-series-av1-decoding/"),
+        ("AMD: Radeon RX 6500 XT, bez dekodowania AV1 (po angielsku)", "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6500-xt.html"),
+    ],
 }
 
 CHECK = {

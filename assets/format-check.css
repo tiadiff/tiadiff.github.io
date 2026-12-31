@@ -68,7 +68,7 @@
 .file-detail dd { margin: 0; font-weight: 700; }
 .file-detail code { font-weight: 600; white-space: nowrap; }
 #reading { color: var(--soft); margin: 1.15rem 0 0; }
-.next-step a { display: inline-block; margin-top: .75rem; font-weight: 700; }
+.next-step a { display: inline-block; margin: .75rem 1.4rem 0 0; font-weight: 700; }
 #examples { border-top: 1px solid var(--line); padding: 1.1rem var(--gutter) 1.3rem; }
 #examples p { font-size: .92rem; margin-bottom: .5rem; font-weight: 600; }
 .sample-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }

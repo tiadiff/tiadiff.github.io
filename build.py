@@ -29,9 +29,10 @@ BASE = "https://tiadiff.github.io"
 SITE_ID = BASE + "/#website"
 COMMAND = "irm https://raw.githubusercontent.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/main/install.ps1 | iex"
 LANGUAGES = ["en", "it", "de", "es", "fr", "pt", "ja", "pl", "ko", "nl"]
-GUIDES = ["hevc", "heic", "sound"]
+GUIDES = ["hevc", "heic", "sound"]  # In the menu at the top of every page
+ALL_GUIDES = [*GUIDES, "jxl", "av1"]
 CHECKED = date(2026, 12, 30)  # When the guides of LibreCodec were last compared with their sources
-SOUND_CHECKED = date(2026, 12, 31)
+CHECKED_LATER = {"sound": date(2026, 12, 31), "jxl": date(2026, 12, 31), "av1": date(2026, 12, 31)}
 HANDBOOK_CHECKED = date(2026, 12, 31)
 AUTHOR = {"@type": "Person", "name": "tiadiff", "url": "https://github.com/tiadiff"}
 
@@ -228,6 +229,7 @@ class Codec:
         self.values = {
             "repo": REPO,
             "home": "/" + self.path("home"),
+            "check": "/" + self.path("check"),
             "version": release["version"],
             "size": megabytes(release["size"], self.code),
             "date": long_date(CHECKED, self.code),
@@ -342,7 +344,7 @@ class Codec:
         return "".join(f"<div><h3>{question}</h3><p>{self.text(answer)}</p></div>" for question, answer in items)
 
     def check_link(self, key=None):
-        name = self.page(key)["check_link"] if key in ("heic", "hevc") else self.module.CHECK["link"]
+        name = self.page(key)["check_link"] if key else self.module.CHECK["link"]
         return (f'<a class="format-link" href="/{self.path("check")}">{html.escape(name)} '
                 '<span aria-hidden="true">→</span></a>')
 
@@ -446,7 +448,7 @@ class Codec:
 </div></section>
 <section class="section tinted"><div class="wrap two">
 <div><h2>{common["questions"]}</h2><div class="questions">{self.questions(home["faq"])}</div></div>
-<div><h2>{common["guides"]}</h2><ul class="more">{"".join(f'<li><a href="/{self.path(key)}">{self.page(key)["h1"]}</a></li>' for key in GUIDES)}</ul></div>
+<div><h2>{common["guides"]}</h2><ul class="more">{"".join(f'<li><a href="/{self.path(key)}">{self.page(key)["h1"]}</a></li>' for key in ALL_GUIDES)}</ul></div>
 </div></section>
 <div class="section"><p class="wrap"><a href="{REPO}"><span aria-hidden="true">☆</span> {catalog.BOOKMARK[self.code]}</a></p></div>
 </main>{self.bottom("home", siblings)}"""
@@ -455,7 +457,7 @@ class Codec:
     def make_guide(self, key, siblings):
         guide, common = self.page(key), self.common
         picture = f"guide-{key}.png"
-        reviewed = SOUND_CHECKED if key == "sound" else CHECKED
+        reviewed = CHECKED_LATER.get(key, CHECKED)
         if key in self.extra:
             reviewed = HANDBOOK_CHECKED
         data = [
@@ -476,7 +478,7 @@ class Codec:
             question_data([(question, self.text(answer)) for question, answer in guide["faq"]]),
         ]
         alternates = self.alternates(key, siblings)
-        related = handbook.RELATED.get(key, GUIDES)
+        related = handbook.RELATED.get(key, ALL_GUIDES)
         others = "".join(f'<li><a href="/{self.path(name)}">{self.page(name)["h1"]}</a></li>' for name in related if name != key)
         shortcut = ""
         if key == "sound":
@@ -518,7 +520,7 @@ def make_librecodec(output, release):
         if codec.code == "fr":
             checker = french_spaces(checker)
         write(output, codec.path("check"), checker, max(changed, shared_check), alternates)
-        for key in ["home", *GUIDES, *codec.extra]:
+        for key in ["home", *ALL_GUIDES, *codec.extra]:
             page, alternates = codec.make_home(family) if key == "home" else codec.make_guide(key, family)
             modified = max(changed, handbook_date, release["date"])
             if key == "home":

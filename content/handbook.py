@@ -24,12 +24,12 @@ LANG = {
 }
 RELATED = {
     "raw": ("proraw", "camera", "heic"),
-    "proraw": ("heic", "raw", "camera"),
+    "proraw": ("heic", "jxl", "raw", "camera"),
     "camera": ("raw", "proraw", "cad"),
     "office": ("cad", "camera"),
     "cad": ("office", "camera"),
     "midi": ("sound", "av2"),
-    "av2": ("hevc", "sound", "midi"),
+    "av2": ("av1", "hevc", "sound", "midi"),
 }
 BADGES = {
     "raw": "RAW", "proraw": "DNG", "camera": "CR3 · NEF · ARW", "office": "DOCX · XLSX · PPTX",

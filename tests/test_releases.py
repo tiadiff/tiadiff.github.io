@@ -121,7 +121,7 @@ class Languages(unittest.TestCase):
                 self.assertEqual(module.LANGUAGE["code"], code)
                 self.assertEqual(module.LANGUAGE["html"][:2], code)
                 self.assertEqual(module.LANGUAGE["slugs"].keys(), example.LANGUAGE["slugs"].keys())
-                for field in ("COMMON", "HOME", "CHECK", "HEVC", "HEIC", "SOUND", "WORKSHOP"):
+                for field in ("COMMON", "HOME", "CHECK", "HEVC", "HEIC", "SOUND", "JXL", "AV1", "WORKSHOP"):
                     localized = getattr(module, field)
                     self.assertEqual(localized.keys(), getattr(example, field).keys(), field)
                     self.assertTrue(all(localized.values()), field)

@@ -11,7 +11,9 @@ LANGUAGE = {
         "check": "file-format-check",
         "hevc": "hevc-windows-11",
         "heic": "heic-windows-11",
-        "sound": "mkv-dts-dolby-audio"
+        "sound": "mkv-dts-dolby-audio",
+        "jxl": "jxl-windows-11",
+        "av1": "av1-windows-11",
     }
 }
 
@@ -349,6 +351,109 @@ SOUND = {
 <p>LibreCodec のインストール先でターミナルを開き、<code>.\\lcctl.exe status</code> を実行します。AUDIO の該当行でデコーダーが「-」なら検出されていません。名前があっても再生できるとは限りません。</p>
 <p><code>.\\lcctl.exe probe "C:\\Videos\\film.mkv"</code> のパスを自分のファイルに置き換えて試します。音声がデコードできたらアプリの音量と選択中のトラックを確認します。ブラウザーの判別ツールでは音声を調べられません。</p>
 """
+}
+
+JXL = {
+    "title": "Windows 11・10 で JXL（JPEG XL）ファイルを開く方法",
+    "description": ".jxl の画像が開けないときに、JPEG XL を表示できるブラウザー、Microsoft の無料拡張機能が使える条件、Windows 10 で開く方法を説明します。",
+    "nav": "JXL 画像の表示",
+    "h1": "Windows 11・10 で JXL（JPEG XL）ファイルを開く方法",
+    "answer": "1 枚だけ見るなら、Chrome 155 または Firefox 158 以降のウィンドウにファイルをドラッグします。フォトとエクスプローラーで使う場合、Windows 11 24H2 以降なら Microsoft の無料拡張機能で足ります。この拡張機能は Windows 10 や以前の Windows 11 には入りません。その場合は LibreCodec で JPEG XL を追加します。",
+    "check_link": "画像が JPEG XL、JPEG、HEIC のどれか確認",
+    "body": """
+<h2>3 つの方法の違い</h2>
+<div class="table" role="region" aria-label="JXL 画像の表示" tabindex="0"><table>
+<thead><tr><th scope="col">項目</th><th scope="col">Chrome・Firefox</th><th scope="col">Microsoft の拡張機能</th><th scope="col">LibreCodec</th></tr></thead>
+<tbody>
+<tr><th scope="row">料金</th><td>無料</td><td>無料</td><td>無料</td></tr>
+<tr><th scope="row">Windows 11 24H2 以降</th><td>対応</td><td>対応</td><td>対応</td></tr>
+<tr><th scope="row">Windows 10、Windows 11 23H2 以前</th><td>対応</td><td>非対応</td><td>対応</td></tr>
+<tr><th scope="row">フォトで開く</th><td>ブラウザー内のみ</td><td>対応</td><td>対応</td></tr>
+<tr><th scope="row">エクスプローラーの縮小表示</th><td>非対応</td><td>対応</td><td>対応</td></tr>
+<tr><th scope="row">HEIC、HEVC、DTS も追加</th><td>対象外</td><td>対象外</td><td>対応</td></tr>
+<tr><th scope="row">企業の電子署名</th><td>あり</td><td>あり</td><td>なし</td></tr>
+</tbody></table></div>
+<p>Edge はまだ JPEG XL を表示できません。バージョン 159 では、開かずにダウンロードされます。</p>
+
+<h2>Windows 11 24H2 以降は、まず Microsoft の拡張機能</h2>
+<p><em>Win + R</em> を押し、<code>winver</code> と入力してバージョンを確認します。24H2 以降なら <a href="https://apps.microsoft.com/detail/9mzprth5c0tb">JPEG XL Image Extension</a> を入れ、フォトを終了して開き直します。画像が表示されれば、ほかに必要なものはありません。</p>
+
+<h2>Windows 10 や以前の Windows 11 では LibreCodec を追加</h2>
+{install}
+<p>画像をフォトで開き、エクスプローラーの縮小表示も確認します。自動テストは Windows 11 と Windows Server で行っています。Windows 10 で開けない画像があれば、<a href="{repo}/issues">お知らせください</a>。</p>
+
+<h2>まだ開けないとき</h2>
+<ul>
+<li><strong>拡張子を <code>.jpg</code> に変えないでください。</strong>名前が変わるだけで、中身の形式は変わりません。</li>
+<li><strong>形式を確認します。</strong><a href="{check}">ファイル形式の判別ツール</a>は、画像を送信せずにブラウザー内で JPEG XL を見分けます。</li>
+<li><strong>Windows にサインインし直します。</strong>インストール直後に縮小表示が出ないときに試してください。</li>
+</ul>
+""",
+    "faq": [
+        ("JXL と JPEG は同じものですか？", "違います。JPEG XL は新しい形式です。JPEG を劣化なしで JXL に収めることはできますが、JPEG だけに対応したソフトでは読めません。"),
+        ("JXL を JPEG に変換できますか？", "フォトで開き、「名前を付けて保存」を使います。LibreCodec はファイルを開くだけで、保存はしません。"),
+        ("Microsoft の拡張機能があれば LibreCodec は不要ですか？", "JPEG XL だけなら不要です。HEIC 写真、HEVC 動画、DTS 音声など、その拡張機能に含まれない形式で役立ちます。"),
+    ],
+    "sources": [
+        ("Microsoft Store：JPEG XL Image Extension", "https://apps.microsoft.com/detail/9mzprth5c0tb"),
+        ("Chrome for Developers：Chrome の JPEG XL 対応（英語）", "https://developer.chrome.com/blog/jpeg-xl-in-chrome"),
+        ("Firefox 158：リリースノート（英語）", "https://www.firefox.com/en-US/firefox/158.0/releasenotes/"),
+        ("JPEG XL：Windows、Chrome、Firefox の最新情報（英語）", "https://jpegxl.com/news/"),
+    ],
+}
+
+AV1 = {
+    "title": "Windows 11・10 で AV1 動画を再生する方法",
+    "description": "AV1 動画が再生できないときに、映像形式の確認方法、Microsoft の拡張機能・VLC・LibreCodec の違い、AV1 をデコードできる GPU を説明します。",
+    "nav": "AV1 動画の再生",
+    "h1": "Windows 11・10 で AV1 動画を再生する方法",
+    "answer": "まず動画を開いてみます。AV1 のデコーダーが最初から入っている PC もあります。なければ、Microsoft Store の無料拡張機能で追加できます。VLC は自前のデコーダーで再生します。LibreCodec はストアを使わずに AV1 を追加し、HEVC や DTS にも対応します。",
+    "check_link": "MP4 や MOV の映像が AV1 か HEVC か確認",
+    "body": """
+<h2>本当に AV1 か確認する</h2>
+<p>拡張子だけでは分かりません。<code>.mp4</code>、<code>.mkv</code>、<code>.webm</code> には AV1 のほか、HEVC、VP9、H.264 も入ります。MP4 と MOV は<a href="{check}">ファイル形式の判別ツール</a>をブラウザーで使います。MKV と WebM は <a href="https://mediaarea.net/en/MediaInfo">MediaInfo</a> で開き、「ビデオ」欄で形式を確認します。</p>
+
+<h2>3 つの方法の違い</h2>
+<div class="table" role="region" aria-label="AV1 動画の再生" tabindex="0"><table>
+<thead><tr><th scope="col">項目</th><th scope="col">Microsoft の拡張機能</th><th scope="col">VLC</th><th scope="col">LibreCodec</th></tr></thead>
+<tbody>
+<tr><th scope="row">料金</th><td>無料</td><td>無料</td><td>無料</td></tr>
+<tr><th scope="row">フォトとメディア プレーヤー</th><td>対応</td><td>VLC 内のみ</td><td>対応</td></tr>
+<tr><th scope="row">エクスプローラーの縮小表示</th><td>対応</td><td>非対応</td><td>対応</td></tr>
+<tr><th scope="row">Microsoft Store なしで導入</th><td>不可</td><td>可能</td><td>可能</td></tr>
+<tr><th scope="row">HEVC、DTS、ProRes など</th><td>対象外</td><td>VLC 内で対応</td><td>対応</td></tr>
+<tr><th scope="row">企業の電子署名</th><td>あり</td><td>あり</td><td>なし</td></tr>
+</tbody></table></div>
+<p>AV1 だけが足りないなら、まず <a href="https://apps.microsoft.com/detail/9mvzqvxjbq9v">AV1 Video Extension</a> を試します。動画が 1 本だけなら <a href="https://www.videolan.org/vlc/">VLC</a> で十分です。</p>
+
+<h2>LibreCodec で AV1 を追加</h2>
+{install}
+<p>メディア プレーヤーを終了し、動画を開き直します。</p>
+
+<h2 id="graphics-card">AV1 をデコードできる GPU</h2>
+<p>次の GPU なら、CPU に負担をかけずに再生できます。</p>
+<ul>
+<li><strong>Intel：</strong>第 11 世代以降の Core プロセッサーの内蔵 GPU と Arc</li>
+<li><strong>NVIDIA：</strong>GeForce RTX 30 シリーズ以降</li>
+<li><strong>AMD：</strong>Radeon RX 6000 シリーズ以降（RX 6400 と RX 6500 XT を除く）</li>
+</ul>
+<p>使っている PC の対応状況は LibreCodec で調べられます。インストール先でターミナルを開き、<code>.\\lcctl.exe status</code> を実行して、<strong>GPU DECODING</strong> に <code>av1</code> があるか確認します。</p>
+
+<h2>動画が途切れるとき</h2>
+<p>対応する GPU がなければ CPU がデコードします。古い CPU では 4K・60 fps が重すぎることがあるので、1080p 版を探してください。対応 GPU があるなら、先にドライバーを更新します。</p>
+""",
+    "faq": [
+        ("AV1 と AVIF は同じものですか？", "関連する形式です。AV1 は動画の圧縮方式、AVIF は同じ方式を使う画像形式です。LibreCodec はどちらも開けます。"),
+        ("ウェブページの AV1 にも役立ちますか？", "Firefox では役立ちます。GPU が AV1 に対応していれば、CPU の代わりに GPU がデコードします。Chrome には独自のデコーダーがあります。"),
+        ("動画を変換してもよいですか？", "無料の HandBrake で H.264 に変換できます。時間がかかり、画質も少し下がるので、元の動画を残してください。"),
+    ],
+    "sources": [
+        ("Microsoft：Windows で使用できるコーデック（英語）", "https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/supported-codecs"),
+        ("Microsoft：ストアで追加できるコーデック（英語）", "https://support.microsoft.com/en-us/windows/apps/windowsmediaplayer/troubleshoot-windows-media-player-errors"),
+        ("Intel：第 11 世代以降の AV1 デコード（英語）", "https://www.intel.com/content/www/us/en/support/articles/000092831/graphics.html"),
+        ("NVIDIA：GeForce RTX 30 の AV1 デコード（英語）", "https://www.nvidia.com/en-us/geforce/news/rtx-30-series-av1-decoding/"),
+        ("AMD：Radeon RX 6500 XT（AV1 デコード非対応、英語）", "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6500-xt.html"),
+    ],
 }
 
 CHECK = {
