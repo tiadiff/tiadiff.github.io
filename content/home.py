@@ -10,6 +10,8 @@ TITLE = "Free apps for Windows, Mac and 3D printing | tiadiff"
 DESCRIPTION = "Browse free tools by tiadiff for Windows, macOS and Creality 3D printers. Find the right build, installation steps and source code for each project."
 H1 = "Free tools for everyday tasks"
 GITHUB = "https://github.com/tiadiff/"
+# The same catalog in Italian, on another site. It reads catalog.json and links back here with hreflang.
+ITALIAN = "https://tiadiff.ct.ws/app.php"
 # Single-page projects hosted by their own repositories on this domain.
 # Use their exact GitHub Pages paths.
 STANDALONE_PAGES = {

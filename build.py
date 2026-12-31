@@ -87,6 +87,11 @@ def changed_on(*files):
     return done.stdout.strip() or date.today().isoformat()
 
 
+def absolute(path):
+    """The full address of a page of this site. An address of another site stays as it is."""
+    return urljoin(BASE + "/", path)
+
+
 def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f", extra_styles=(), policy=None, embed=False):
     """Everything between <head> and </head>. With embed, another site can show only the tool of the page, at #embed."""
     identity = ""
@@ -110,7 +115,7 @@ def head(*, language, og, title, description, path, picture, picture_text, style
             page_type = "article"
     if policy:
         lines.insert(4, f'<meta http-equiv="Content-Security-Policy" content="{html.escape(policy)}">')
-    lines += [f'<link rel="alternate" hreflang="{code}" href="{BASE}/{other}">' for code, other in alternates]
+    lines += [f'<link rel="alternate" hreflang="{code}" href="{absolute(other)}">' for code, other in alternates]
     lines += [
         f'<meta name="theme-color" content="{theme}">',
         '<meta name="referrer" content="strict-origin-when-cross-origin">',
@@ -672,12 +677,13 @@ def size_label(size):
 
 def masthead(detail=False):
     back = f'<a href="/">{icon("back")} All projects</a>' if detail else ""
+    italian = "" if detail else f'<a lang="it" hreflang="it" href="{catalog.ITALIAN}">Italiano</a>'
     return f"""
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><nav class="wrap" aria-label="Main">
 <a class="brand" href="/"><img src="/assets/tiadiff.svg" alt="" width="34" height="34">tiadiff</a>
-{back}<a class="profile" href="{AUTHOR['url']}">GitHub {icon("outside")}</a>
+{back}<a class="profile" href="{AUTHOR['url']}">GitHub {icon("outside")}</a>{italian}
 </nav></header>"""
 
 
@@ -745,10 +751,11 @@ def make_home(output, release):
         },
         {"@type": "ItemList", "@id": BASE + "/#projects", "numberOfItems": len(items), "itemListElement": items},
     ]
+    languages = [("en", ""), ("it", catalog.ITALIAN), ("x-default", "")]
     page = head(
         language="en", og="en_US", title=catalog.TITLE, description=catalog.DESCRIPTION,
         path="", picture="home.png", picture_text=catalog.H1, theme="#103044",
-        styles=["home.css", "tiadiff.svg"], scripts=["home.js", "release.js"], data=data)
+        styles=["home.css", "tiadiff.svg"], scripts=["home.js", "release.js"], data=data, alternates=languages)
     tabs = "".join(
         f'<button type="button" data-filter="{key}" aria-pressed="{str(key == "all").lower()}">{html.escape(name)}</button>'
         for key, name in catalog.FILTERS)
@@ -768,7 +775,7 @@ def make_home(output, release):
 <button type="button" class="button" id="clear">Show all projects</button></div>
 <p class="save">{icon('star')} <span>Want to find a project again? Open its GitHub link and select <strong>Star</strong>.</span></p>
 </main>""" + site_footer()
-    write(output, "", page, max(changed_on("content/home.py"), release["date"]))
+    write(output, "", page, max(changed_on("content/home.py"), release["date"]), languages)
     tools = {tool.repo: tool for tool in catalog.TOOLS}
     for repo, app in APPS.items():
         make_app(output, tools[repo], app, tools)
@@ -789,7 +796,7 @@ def catalog_record(tool, release):
     return {
         "name": tool.name, "repo": tool.repo, "platform": tool.platform, "groups": tool.filters.split(),
         "summary": tool.summary, "terms": tool.terms, "language": tool.language, "action": tool.action,
-        "url": urljoin(BASE + "/", destination(tool)), "note": note, "version": version,
+        "url": absolute(destination(tool)), "note": note, "version": version,
         "files": [{"label": label, "url": url, "bytes": size} for label, url, size in files],
     }
 
@@ -878,7 +885,7 @@ def make_files(output):
 
     entries = []
     for path, changed, alternates in PAGES:
-        links = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{BASE}/{other}"/>' for code, other in alternates)
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{absolute(other)}"/>' for code, other in alternates)
         entries.append(f"<url><loc>{BASE}/{path}</loc><lastmod>{changed}</lastmod>{links}</url>")
     # This repository does not know when another project's page last changed.
     for path in catalog.STANDALONE_PAGES.values():

@@ -21,7 +21,7 @@ The source of **[tiadiff's software catalog](https://tiadiff.github.io/)**. Find
 | [Fast System Equalizer](https://tiadiff.github.io/fast-system-equalizer/) | Preview all ten presets without changing the computer’s audio |
 | [GBZ](https://tiadiff.github.io/gbz/) | Check Xbox button mappings and the limitations of the current release |
 | [SPARKX i7 CAD](https://tiadiff.github.io/sparkx-i7-cad/) | Compare two static reference models, with and without CFS Nano, and select a FreeCAD or STL file |
-| [All the programs](https://tiadiff.github.io/) | Search by task or filter by platform. Every project is also linked without JavaScript. |
+| [All the programs](https://tiadiff.github.io/) | Search by task or filter by platform. Every project is also linked without JavaScript. [Italiano](https://tiadiff.ct.ws/app.php) |
 
 The pages are plain HTML. They set no cookies, track nobody and load nothing from other sites, except for one request without cookies to the GitHub releases API on pages that offer LibreCodec. No search terms or file information go with it.
 
@@ -61,7 +61,7 @@ The catalog homepage defines the `WebSite` for this subdomain. LibreCodec transl
 
 WindowSFix and Remove Shortcut Suffix are served by their own repositories. The root sitemap lists their canonical URLs without guessing a modification date. Keep the case of `/WindowSFix/`; do not copy their files here. The root robots file points to this single sitemap. If a project goes offline, remove its catalog entry and all links to its pages, including any suggestions on the 404 page.
 
-The build also writes the catalog as data, in [`catalog.json`](https://tiadiff.github.io/catalog.json), for another site that shows the same projects in its own style. `check.py` compares its projects, addresses and reviewed files with the pages.
+The Italian version of the catalog is [on another site](https://tiadiff.ct.ws/app.php), with its own style and descriptions. It reads [`catalog.json`](https://tiadiff.github.io/catalog.json), written by the build from the same projects, addresses and reviewed files as the pages. The two catalogs point to each other with `hreflang`. `check.py` compares the data with the pages here; it does not open the other site.
 
 `python check.py` also checks that all generated pages can be reached by following HTML links from the homepage, that each has one canonical URL, and that the language families in the sitemap and the HTML agree. These local checks do not establish Google indexing or search positions. Use the [Search Console Performance report](https://support.google.com/webmasters/answer/7576553) and [URL Inspection](https://support.google.com/webmasters/answer/9012289) for Google's own data.
 

@@ -22,7 +22,7 @@ from build import BASE, LANGUAGES, REPO, ROOT, destination
 from content import format_check, guide_extras, handbook, sparkx
 from content.apps import APPS
 from content.releases import megabytes, validated
-from content.home import FILTERS, GITHUB, STANDALONE_PAGES, TOOLS
+from content.home import FILTERS, GITHUB, ITALIAN, STANDALONE_PAGES, TOOLS
 
 SITE = ROOT / "_site"
 WEIGHTS = {"400", "600", "700", "800", "normal", "bold", "inherit"}
@@ -142,6 +142,8 @@ def check(page, pages):
             yield f"{link} leads to a place that does not exist"
 
     for language, address in page.alternates.items():
+        if (page.address, language, address) == ("/", "it", ITALIAN):
+            continue  # Another site makes this page, and points back to the catalog from there
         other = pages.get(address.removeprefix(BASE))
         if other is None:
             yield f"the {language} version {address} does not exist"
