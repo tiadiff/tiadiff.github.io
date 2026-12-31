@@ -69,7 +69,7 @@ APPS = {
                 ('Speed', 'About 17 ms to turn 640 × 360 into 1080p on a GeForce RTX 4070, with 580 MB of video memory'),
                 ('On a slower card', 'Choose a smaller input in the panel'),
                 ('Two graphics cards', 'It takes the faster one, also when Windows is set to save power'),
-                ('Network', 'The server listens only on your own PC, and nothing goes to a cloud'),
+                ('Network', 'The server listens only on your own PC and does not answer web pages. Nothing goes to a cloud'),
             ],
         },
         'alt': 'Panel of the add-on with frame rates and sliders for shadows, sharpness and AI intensity.',
@@ -78,9 +78,9 @@ APPS = {
         'related': ['creality-sparkx-widgety', 'awesome-sparkx-i7'],
         'slug': 'creality-print-vision-ai',
         'dimensions': (308, 470),
-        'tag': 'v1.1.5',
+        'tag': 'v1.1.6',
         'files': [
-            ('Download for Windows', 'Creality-Print-VisionAI-v1.1.5.zip', 2784738),
+            ('Download for Windows', 'Creality-Print-VisionAI-v1.1.6.zip', 2788195),
         ],
     },
 
