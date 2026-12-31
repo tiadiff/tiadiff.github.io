@@ -300,3 +300,125 @@ CHECK = {
         ]
     ]
 }
+
+WORKSHOP = {
+    "index": "Guides by file type",
+    "version": "Requires LibreCodec 0.16.0 or later",
+    "how": "Try it on your PC",
+    "gallery": "LibreCodec test gallery",
+    "pair": [
+        "Before: generic icons for the Canon and Fujifilm files",
+        "After: photo thumbnails in the same folder"
+    ],
+    "articles": {
+        "raw": {
+            "slug": "open-raw-photos-windows-11",
+            "nav": "RAW photos",
+            "title": "How to open RAW photos in Windows 11 Photos",
+            "description": "View Canon, Nikon, Sony and Fujifilm RAW photos on Windows 11. Check the original file and learn when you still need a RAW editor.",
+            "answer": "You can view a RAW photo without converting it. Photos can display the finished image the camera put in the file. This is different from developing the sensor data.",
+            "steps": [
+                "Copy an original CR3, NEF, ARW, RAF, ORF or RW2 file to the PC. Keep any sidecar files with it.",
+                "Right-click the picture and choose Open with → Photos. If it already opens, keep the working setup.",
+                "If Photos does not recognize it, install LibreCodec, close Photos and try the same shot again. Microsoft’s Raw Image Extension keeps priority for formats it handles."
+            ],
+            "question": "Why do colors look different in my editor?",
+            "reply": "The camera made the preview using its own settings. A RAW editor can apply a different profile. Use the original RAW for white balance and exposure adjustments.",
+            "caption": "Project test: Photos opens a CR3 file from a Canon EOS R3.",
+            "alt": "A gray robot in the Canon EOS R3.cr3 photo in Windows Photos."
+        },
+        "proraw": {
+            "slug": "open-apple-proraw-dng-windows",
+            "nav": "Apple ProRAW",
+            "title": "Open iPhone Apple ProRAW and DNG files on Windows 11",
+            "description": "Can’t open an iPhone ProRAW photo on your PC? Transfer the original DNG and check why JPEG XL inside a newer DNG can make a difference.",
+            "answer": "Apple ProRAW uses .dng, but not every DNG is ProRAW. Some iPhones store JPEG XL inside DNG 1.7. A reader for older DNG files may not be enough.",
+            "steps": [
+                "Transfer the unmodified original from the iPhone or iCloud. Let it finish downloading before you open Photos.",
+                "In File Explorer choose View → Show → File name extensions. If you see .jpg or .heic, get the original instead of renaming the copy.",
+                "Open the DNG in Photos with LibreCodec installed. If only an older DNG works, compare the new file in a ProRAW editor."
+            ],
+            "question": "Does a thumbnail prove that the file is ProRAW?",
+            "reply": "No. Other phones also produce DNGs. Check the format in Photos on the iPhone. To adjust ProRAW data, use a compatible editor.",
+            "caption": "The folder contains an iPhone 12 Pro DNG, a Nexus 5X DNG and a separate DNG 1.7 sample.",
+            "alt": "The iPhone landscape and the Nexus keyboard in the middle row are both DNG files."
+        },
+        "camera": {
+            "slug": "cr3-nef-arw-thumbnails-file-explorer",
+            "nav": "RAW thumbnails",
+            "title": "Show CR3, NEF and ARW thumbnails in Windows 11 File Explorer",
+            "description": "Seeing icons instead of Canon, Nikon or Sony photos? Use a JPEG to tell a File Explorer setting from a RAW format problem.",
+            "answer": "Put a JPEG and a RAW file in the same local folder. If both are missing thumbnails, check the view first. If only the RAW is missing, check camera support.",
+            "steps": [
+                "Choose View → Large icons in File Explorer. The preview pane is a separate feature.",
+                "Under Folder Options → View, turn off Always show icons, never thumbnails. Make sure the files are available offline.",
+                "Try the CR3, NEF or ARW in Photos. After installing LibreCodec, reopen the folder and compare it with the previous view."
+            ],
+            "question": "Why does just one camera have missing thumbnails?",
+            "reply": "The same extension can cover different camera data. Compare two originals and note the camera model and shooting mode. Do not delete the photos to refresh thumbnails.",
+            "caption": "Before and after in the same test folder. The Canon and Fujifilm files change; the iPhone DNG already had a thumbnail. Select either image to enlarge it."
+        },
+        "office": {
+            "slug": "word-excel-powerpoint-thumbnails-without-office",
+            "nav": "Office thumbnails",
+            "title": "Word, Excel and PowerPoint thumbnails without Office on Windows",
+            "description": "See DOCX, XLSX and PPTX thumbnails in Windows 11 File Explorer without installing Office. Find out why some documents still show an icon.",
+            "answer": "LibreCodec can show the start of a document in place of the generic icon. You do not need Word, Excel or PowerPoint to identify it in a folder.",
+            "steps": [
+                "Choose an unprotected local DOCX, XLSX or PPTX. Put it next to a photo that already has a thumbnail.",
+                "Switch File Explorer to Extra large icons. Look for the first page, cells or slide, not the preview pane.",
+                "If you still see an icon, compare another document of the same type. A password or damage to the file may prevent a thumbnail."
+            ],
+            "question": "Can I read and edit the entire document?",
+            "reply": "No. Thumbnails help you pick a file. Open it in a compatible application to check formulas, layout or later pages.",
+            "caption": "Actual cells from the test workbook, not a screenshot. The first four rows show how to recognize the table."
+        },
+        "cad": {
+            "slug": "cad-3d-thumbnails-step-stl-3mf",
+            "nav": "CAD and 3D",
+            "title": "CAD and 3D thumbnails for STEP, STL and 3MF in File Explorer",
+            "description": "Identify parts and assemblies on Windows 11. Learn when LibreCodec renders a model and when it needs a preview saved by the CAD program.",
+            "answer": "A STEP or STL view can come from the geometry. Some native formats, such as FreeCAD’s FCStd, need a picture stored in the document instead.",
+            "steps": [
+                "Download the model and any linked parts. Switch File Explorer to Extra large icons. Compare a .step or .stp with an .stl or .3mf.",
+                "If the export has a thumbnail but the source does not, check the CAD program’s preference for saving previews.",
+                "In FreeCAD enable saving a thumbnail and save a test copy. Refresh the folder and compare the two files."
+            ],
+            "question": "Does the thumbnail tell me the part is printable?",
+            "reply": "No. Check units, dimensions, walls and mesh integrity in your CAD program or slicer. An embedded picture can also be out of date.",
+            "caption": "Embedded previews of components and assemblies from the test set. These are not STEP renders.",
+            "alt": "A grid of mechanical parts including a lever and an enclosure."
+        },
+        "midi": {
+            "slug": "play-midi-kar-karaoke-windows",
+            "nav": "MIDI and karaoke",
+            "title": "Play MIDI and KAR karaoke files with lyrics on Windows 11",
+            "description": "Open MID, MIDI, RMI and KAR files in Media Player. Learn why some songs display timed lyrics while others play only the music.",
+            "answer": "A MIDI file contains notes and instructions, not a recorded voice. LibreCodec uses Windows instruments and displays timed words if the file includes them.",
+            "steps": [
+                "Copy a .mid, .midi, .rmi or .kar file to the PC. Choose Open with → Media Player.",
+                "For karaoke, start with a KAR file that has timed lyrics. Watch the highlighted line and the one that follows.",
+                "Seek to another verse. If you hear music but see no words, compare the file with a KAR song known to have lyrics."
+            ],
+            "question": "Can I get lyrics from an MP3 this way?",
+            "reply": "No. This reads text events in MIDI files. It does not transcribe audio or remove a singer’s voice.",
+            "caption": "The Fra Martino test song: the current line is highlighted and the next lines are visible.",
+            "alt": "Media Player shows “Fra Martino” in yellow above “campanaro”."
+        },
+        "av2": {
+            "slug": "play-av2-video-windows-11",
+            "nav": "AV2 video",
+            "title": "How to play AV2 video on Windows 11 and tell it from AV1",
+            "description": "Check the video codec in an MP4, MKV or WebM, play AV2 with LibreCodec and find out why high resolution or 10-bit video may stutter.",
+            "answer": "AV2 and AV1 are different codecs. The .mp4 extension tells you the container, not the video codec. LibreCodec uses dav2d to decode AV2 on the CPU.",
+            "steps": [
+                "Open the file in MediaInfo. Under Video, check for AV2 and note the resolution, frame rate and bit depth.",
+                "After installing LibreCodec, open a local copy in Media Player. Besides MP4, MKV and WebM, you may see IVF, OBU or .av2 files.",
+                "For choppy playback, compare a smaller AV2 sample and watch CPU use. High resolutions and 10-bit video can take longer per frame."
+            ],
+            "question": "Is an AV1 extension enough for AV2?",
+            "reply": "No. You need an AV2 decoder. If the picture is smooth but silent, check the audio track separately.",
+            "caption": "Project sample: MP4 is the container and AV2 is the video stream. The 30 frames are not a benchmark of your PC."
+        }
+    }
+}

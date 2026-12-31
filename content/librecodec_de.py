@@ -300,3 +300,125 @@ CHECK = {
         ]
     ]
 }
+
+WORKSHOP = {
+    "index": "Anleitungen nach Dateityp",
+    "version": "Ab LibreCodec 0.16.0",
+    "how": "Auf dem eigenen PC ausprobieren",
+    "gallery": "Testbilder von LibreCodec",
+    "pair": [
+        "Vorher: Symbole für die Dateien von Canon und Fujifilm",
+        "Nachher: Vorschaubilder im selben Ordner"
+    ],
+    "articles": {
+        "raw": {
+            "slug": "raw-fotos-oeffnen-windows-11",
+            "nav": "RAW-Fotos",
+            "title": "RAW-Fotos unter Windows 11 in der Fotos-App öffnen",
+            "description": "RAW-Dateien von Canon, Nikon, Sony und Fujifilm in der Fotos-App ansehen. So prüfen Sie die Originaldatei und erkennen, wann Sie einen RAW-Konverter brauchen.",
+            "answer": "Sie müssen ein RAW-Foto zum Ansehen nicht umwandeln. Die Fotos-App kann das fertige Bild anzeigen, das die Kamera in der Datei abgelegt hat. Dabei werden die Sensordaten nicht neu entwickelt.",
+            "steps": [
+                "Kopieren Sie eine Originaldatei wie CR3, NEF, ARW, RAF, ORF oder RW2 auf den PC. Bewahren Sie Begleitdateien auf.",
+                "Klicken Sie mit der rechten Maustaste auf das Foto und wählen Sie Öffnen mit → Fotos. Wenn es sich öffnet, müssen Sie nichts ändern.",
+                "Erkennt die App das Format nicht, installieren Sie LibreCodec, schließen Sie Fotos und öffnen Sie dieselbe Aufnahme erneut. Die RAW-Erweiterung von Microsoft hat bei unterstützten Formaten Vorrang."
+            ],
+            "question": "Warum sehen die Farben im Bildbearbeitungsprogramm anders aus?",
+            "reply": "Das Vorschaubild nutzt die Einstellungen der Kamera. Ein RAW-Konverter kann ein anderes Profil verwenden. Ändern Sie Belichtung und Weißabgleich am Original.",
+            "caption": "Im Test öffnet die Fotos-App eine CR3-Datei aus einer Canon EOS R3.",
+            "alt": "Die Fotos-App zeigt einen grauen Roboter in der Aufnahme Canon EOS R3.cr3."
+        },
+        "proraw": {
+            "slug": "apple-proraw-dng-windows-oeffnen",
+            "nav": "Apple ProRAW",
+            "title": "Apple ProRAW und DNG vom iPhone unter Windows 11 öffnen",
+            "description": "Das iPhone-Foto lässt sich am PC nicht öffnen? Übertragen Sie das DNG-Original und prüfen Sie, welche Rolle JPEG XL bei neueren DNG-Dateien spielt.",
+            "answer": "Apple ProRAW hat die Endung .dng. Nicht jedes DNG ist aber ProRAW. Einige iPhones speichern JPEG XL in einer DNG-Datei der Version 1.7. Ältere Programme können damit überfordert sein.",
+            "steps": [
+                "Übertragen Sie das unbearbeitete Original vom iPhone oder aus iCloud. Warten Sie, bis die Datei vollständig heruntergeladen ist.",
+                "Wählen Sie im Explorer Ansicht → Anzeigen → Dateinamenerweiterungen. Bei .jpg oder .heic brauchen Sie das Original. Umbenennen hilft nicht.",
+                "Öffnen Sie das DNG nach der Installation von LibreCodec in Fotos. Funktionieren nur ältere Dateien, prüfen Sie das neue Original in einem ProRAW-Editor."
+            ],
+            "question": "Erkenne ich ProRAW am Vorschaubild?",
+            "reply": "Nein. Auch andere Telefone speichern DNG. Prüfen Sie das Format auf dem iPhone in Fotos. Zum Bearbeiten brauchen Sie ein Programm für ProRAW.",
+            "caption": "Im Testordner liegen ein DNG vom iPhone 12 Pro, eines vom Nexus 5X und eine separate DNG-1.7-Testdatei.",
+            "alt": "In der mittleren Reihe sind die Landschaft vom iPhone und die Tastatur vom Nexus als DNG zu sehen."
+        },
+        "camera": {
+            "slug": "cr3-nef-arw-miniaturansichten-explorer",
+            "nav": "RAW-Miniaturen",
+            "title": "CR3-, NEF- und ARW-Miniaturansichten im Windows-11-Explorer",
+            "description": "Nur Symbole für Fotos von Canon, Nikon oder Sony? Ein JPEG hilft, eine Explorer-Einstellung von einem RAW-Problem zu unterscheiden.",
+            "answer": "Legen Sie ein JPEG und eine RAW-Datei im selben lokalen Ordner ab. Fehlen beide Miniaturen, prüfen Sie zuerst die Ansicht. Fehlt nur das RAW-Foto, prüfen Sie die Kameraunterstützung.",
+            "steps": [
+                "Wählen Sie Ansicht → Große Symbole. Das Vorschaufenster ist davon unabhängig.",
+                "Deaktivieren Sie in den Ordneroptionen unter Ansicht die Option Immer Symbole statt Miniaturansichten anzeigen. Laden Sie Cloud-Dateien vollständig herunter.",
+                "Öffnen Sie die CR3-, NEF- oder ARW-Datei in Fotos. Öffnen Sie den Ordner nach der Installation von LibreCodec erneut und vergleichen Sie die Ansichten."
+            ],
+            "question": "Warum betrifft das nur eine Kamera?",
+            "reply": "Trotz gleicher Endung können die Bilddaten je nach Modell abweichen. Vergleichen Sie zwei Originale und notieren Sie Modell und Aufnahmemodus. Löschen Sie keine Fotos.",
+            "caption": "Derselbe Ordner vor und nach dem Test. Die Bilder von Canon und Fujifilm kommen hinzu, das iPhone-DNG hatte bereits eine Miniatur. Zum Vergrößern ein Bild auswählen."
+        },
+        "office": {
+            "slug": "word-excel-powerpoint-miniaturen-ohne-office",
+            "nav": "Office-Miniaturen",
+            "title": "Miniaturansichten für Word, Excel und PowerPoint ohne Office",
+            "description": "DOCX, XLSX und PPTX im Explorer von Windows 11 ohne Office erkennen. Warum einige Dokumente trotz großer Symbole keine Vorschau zeigen.",
+            "answer": "LibreCodec kann den Dokumentanfang statt eines allgemeinen Symbols anzeigen. Um eine Datei im Ordner zu erkennen, brauchen Sie weder Word noch Excel oder PowerPoint.",
+            "steps": [
+                "Legen Sie eine lokale DOCX-, XLSX- oder PPTX-Datei ohne Kennwort neben ein Foto mit Miniaturansicht.",
+                "Wählen Sie im Explorer Extragroße Symbole. Achten Sie auf die erste Seite, die ersten Zellen oder die erste Folie, nicht auf das Vorschaufenster.",
+                "Fehlt das Bild, vergleichen Sie ein zweites Dokument desselben Typs. Beschädigte oder kennwortgeschützte Dateien können ohne Miniatur bleiben."
+            ],
+            "question": "Kann ich alle Seiten lesen und bearbeiten?",
+            "reply": "Nein. Die Miniatur hilft bei der Auswahl. Prüfen Sie Formeln, Layout und weitere Seiten in einem geeigneten Programm.",
+            "caption": "Die Zellen A1:D4 der Testdatei im Original, keine Bildschirmaufnahme. An den ersten Zeilen lässt sich die Tabelle erkennen."
+        },
+        "cad": {
+            "slug": "cad-3d-miniaturen-step-stl-3mf",
+            "nav": "CAD und 3D",
+            "title": "CAD- und 3D-Miniaturen für STEP, STL und 3MF im Explorer",
+            "description": "Bauteile und Baugruppen unter Windows 11 erkennen. Wann LibreCodec das Modell berechnet und wann das CAD-Programm eine Vorschau speichern muss.",
+            "answer": "Bei STEP und STL lässt sich eine Ansicht aus der Geometrie erzeugen. Manche programmeigenen Formate wie FCStd von FreeCAD benötigen dagegen ein eingebettetes Bild.",
+            "steps": [
+                "Laden Sie das Modell und verknüpfte Bauteile herunter. Vergleichen Sie im Explorer mit extragroßen Symbolen eine .step oder .stp mit einer .stl oder .3mf.",
+                "Hat nur die exportierte Datei eine Miniatur, prüfen Sie die Einstellung zum Speichern einer Vorschau im CAD-Programm.",
+                "Aktivieren Sie das Speichern von Miniaturen in FreeCAD. Speichern Sie eine Kopie, aktualisieren Sie den Ordner und vergleichen Sie die Dateien."
+            ],
+            "question": "Zeigt mir die Miniatur, ob das Teil druckbar ist?",
+            "reply": "Nein. Prüfen Sie Einheiten, Maße, Wände und Netz im CAD-Programm oder Slicer. Eingebettete Bilder können veraltet sein.",
+            "caption": "Eingebettete Bilder von Bauteilen und Baugruppen aus dem Test, keine gerenderten STEP-Dateien.",
+            "alt": "Miniaturen mechanischer Teile, darunter ein Hebel und ein Gehäuse."
+        },
+        "midi": {
+            "slug": "midi-kar-karaoke-windows-abspielen",
+            "nav": "MIDI und Karaoke",
+            "title": "MIDI und KAR mit Karaoke-Text unter Windows 11 abspielen",
+            "description": "MID, MIDI, RMI und KAR in der Medienwiedergabe öffnen. Warum bei manchen Liedern der Text mitläuft und bei anderen nur die Musik zu hören ist.",
+            "answer": "Eine MIDI-Datei enthält Noten und Anweisungen, keine Gesangsaufnahme. LibreCodec nutzt die Instrumente von Windows und zeigt den Text an, wenn er mit Zeitangaben hinterlegt ist.",
+            "steps": [
+                "Kopieren Sie eine .mid-, .midi-, .rmi- oder .kar-Datei auf den PC. Wählen Sie Öffnen mit → Medienwiedergabe.",
+                "Testen Sie Karaoke mit einer KAR-Datei mit synchronem Text. Achten Sie auf die hervorgehobene und die folgende Zeile.",
+                "Springen Sie zu einer anderen Strophe. Hören Sie nur Musik, vergleichen Sie das Stück mit einer KAR-Datei, die sicher Text enthält."
+            ],
+            "question": "Funktioniert das auch mit einem MP3-Lied?",
+            "reply": "Nein. Gelesen werden Textereignisse in MIDI-Dateien. Die Funktion schreibt keinen Gesang mit und entfernt keine Stimmen.",
+            "caption": "Beim Testlied Fra Martino ist die aktuelle Zeile hervorgehoben, die nächsten bleiben sichtbar.",
+            "alt": "„Fra Martino“ erscheint gelb über „campanaro“ in der Medienwiedergabe."
+        },
+        "av2": {
+            "slug": "av2-video-windows-11-abspielen",
+            "nav": "AV2-Video",
+            "title": "AV2-Videos unter Windows 11 abspielen: Unterschied zu AV1",
+            "description": "Videocodec in MP4, MKV oder WebM prüfen, AV2 mit LibreCodec abspielen und ruckelnde Wiedergabe bei 10 Bit oder hoher Auflösung eingrenzen.",
+            "answer": "AV2 ist ein anderer Codec als AV1. Die Endung .mp4 verrät den Container, nicht den Videocodec. LibreCodec dekodiert AV2 mit dav2d auf der CPU.",
+            "steps": [
+                "Öffnen Sie die Datei in MediaInfo. Prüfen Sie unter Video, ob AV2 angegeben ist. Notieren Sie Auflösung, Bildrate und Farbtiefe.",
+                "Öffnen Sie nach der Installation von LibreCodec eine lokale Kopie in der Medienwiedergabe. Neben MP4, MKV und WebM gibt es IVF, OBU und .av2.",
+                "Ruckelt das Bild, vergleichen Sie ein kleineres AV2-Video und beobachten Sie die CPU-Last. Hohe Auflösungen und 10 Bit können mehr Zeit pro Bild erfordern."
+            ],
+            "question": "Reicht die AV1-Erweiterung auch für AV2?",
+            "reply": "Nein, Sie brauchen einen AV2-Decoder. Läuft das Bild flüssig, aber ohne Ton, prüfen Sie die Audiospur getrennt.",
+            "caption": "Testdatei des Projekts: Der Container ist MP4, der Videostream AV2. Die 30 Bilder messen nicht die Leistung Ihres PCs."
+        }
+    }
+}

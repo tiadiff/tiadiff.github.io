@@ -10,30 +10,28 @@ The texts are in content, one file for each language. Styles, scripts and pictur
 import argparse
 import html
 import json
-import os
 import re
 import shutil
 import subprocess
-import urllib.request
 from datetime import date
 from importlib import import_module
 from pathlib import Path
 
 from content import home as catalog
-from content import format_check, guide_extras, sparkx
+from content import format_check, guide_extras, handbook, sparkx
+from content.releases import REPO, find_release
 from content.apps import APPS
 from content.icons import icon
 
 ROOT = Path(__file__).resolve().parent
 BASE = "https://tiadiff.github.io"
 SITE_ID = BASE + "/#website"
-REPO = "https://github.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS"
-LATEST = "https://api.github.com/repos/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/releases/latest"
 COMMAND = "irm https://raw.githubusercontent.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/main/install.ps1 | iex"
 LANGUAGES = ["en", "it", "de", "es", "fr", "pt"]
 GUIDES = ["hevc", "heic", "sound"]
 CHECKED = date(2026, 12, 30)  # When the guides of LibreCodec were last compared with their sources
 SOUND_CHECKED = date(2026, 12, 31)
+HANDBOOK_CHECKED = date(2026, 12, 31)
 AUTHOR = {"@type": "Person", "name": "tiadiff", "url": "https://github.com/tiadiff"}
 
 MONTHS = {
@@ -80,29 +78,6 @@ def changed_on(*files):
     """The day of the last commit that has touched one of the files."""
     done = subprocess.run(["git", "log", "-1", "--format=%cs", "--", *files], cwd=ROOT, capture_output=True, text=True)
     return done.stdout.strip() or date.today().isoformat()
-
-
-def find_release(offline):
-    """The latest version of LibreCodec. The one in release.json is used when GitHub does not answer."""
-    known = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))
-    if offline:
-        return known
-    request = urllib.request.Request(LATEST, headers={"Accept": "application/vnd.github+json", "User-Agent": "tiadiff.github.io"})
-    if os.environ.get("GITHUB_TOKEN"):
-        request.add_header("Authorization", f"Bearer {os.environ['GITHUB_TOKEN']}")
-    try:
-        with urllib.request.urlopen(request, timeout=20) as answer:
-            release = json.load(answer)
-        archive = next(item for item in release["assets"] if re.fullmatch(r"HEVC-HEIC-and-More-LibreCodec-[\d.]+\.zip", item["name"]))
-        return {
-            "version": release["tag_name"].removeprefix("v"),
-            "date": release["published_at"][:10],
-            "url": archive["browser_download_url"],
-            "size": archive["size"],
-        }
-    except Exception as problem:
-        print(f"GitHub does not answer ({problem}): using version {known['version']}")
-        return known
 
 
 def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f", extra_styles=(), policy=None):
@@ -229,6 +204,7 @@ class Codec:
         self.release = release
         self.code = module.LANGUAGE["code"]
         self.common = module.COMMON
+        self.extra = handbook.guides(module, release)
         self.values = {
             "repo": REPO,
             "home": "/" + self.path("home"),
@@ -236,17 +212,20 @@ class Codec:
             "size": round(release["size"] / 1_000_000),
             "date": long_date(CHECKED, self.code),
         }
-        self.values["install"] = self.get_button("get") + module.INSTALL.strip()
+        self.values["download"] = self.get_button("get")
+        self.values["install"] = self.values["download"] + module.INSTALL.strip()
 
     def path(self, key):
         folder = "librecodec/" if self.code == "en" else f"librecodec/{self.code}/"
-        slug = self.module.LANGUAGE["slugs"][key]
+        slug = self.extra[key]["slug"] if key in self.extra else self.module.LANGUAGE["slugs"][key]
         return folder + (f"{slug}/" if slug else "")
 
     def text(self, value):
         return fill(value, **self.values)
 
     def page(self, key):
+        if key in self.extra:
+            return self.extra[key]
         return self.module.HOME if key == "home" else getattr(self.module, key.upper())
 
     def get_button(self, style="actions"):
@@ -426,6 +405,7 @@ class Codec:
 <dl class="formats">{formats}</dl>
 <p><a href="/{self.path('sound')}#ac3">{home["sound_link"]}</a></p>
 </div></section>
+{handbook.contents(self)}
 <section class="section tinted"><div class="wrap">
 <h2>{home["proof_title"]}</h2>
 <p class="small">{home["proof_text"]}</p>
@@ -450,6 +430,8 @@ class Codec:
     def make_guide(self, key, siblings):
         guide, common = self.page(key), self.common
         reviewed = SOUND_CHECKED if key == "sound" else CHECKED
+        if key in self.extra:
+            reviewed = HANDBOOK_CHECKED
         data = [
             {
                 "@type": "TechArticle",
@@ -468,12 +450,15 @@ class Codec:
             question_data([(question, self.text(answer)) for question, answer in guide["faq"]]),
         ]
         alternates = self.alternates(key, siblings)
-        others = "".join(f'<li><a href="/{self.path(name)}">{self.page(name)["h1"]}</a></li>' for name in GUIDES if name != key)
+        related = handbook.RELATED.get(key, GUIDES)
+        others = "".join(f'<li><a href="/{self.path(name)}">{self.page(name)["h1"]}</a></li>' for name in related if name != key)
         shortcut = ""
         if key == "sound":
             others += f"<li>{self.check_link()}</li>"
-        else:
+        elif key not in self.extra:
             shortcut = self.check_link(key)
+        if self.extra:
+            others += f'<li><a href="/{self.path("home")}#file-guides">{self.module.WORKSHOP["index"]}</a></li>'
         sources = "".join(f'<li><a href="{address}">{name}</a></li>' for name, address in guide["sources"])
         page = head(
             language=self.module.LANGUAGE["html"], og=self.module.LANGUAGE["og"], title=guide["title"], description=guide["description"],
@@ -497,6 +482,9 @@ class Codec:
 
 def make_librecodec(output, release):
     family = [Codec(import_module(f"content.librecodec_{code}"), release) for code in LANGUAGES]
+    if handbook.enabled(release):
+        handbook.copy_examples(output)
+    handbook_date = changed_on("content/handbook.py", "content/examples") if handbook.enabled(release) else ""
     shared_check = changed_on("content/format_check.py", "assets/format-check.js", "assets/format-check.css")
     for codec in family:
         changed = changed_on(f"content/librecodec_{codec.code}.py")
@@ -504,9 +492,9 @@ def make_librecodec(output, release):
         if codec.code == "fr":
             checker = french_spaces(checker)
         write(output, codec.path("check"), checker, max(changed, shared_check), alternates)
-        for key in ["home", *GUIDES]:
+        for key in ["home", *GUIDES, *codec.extra]:
             page, alternates = codec.make_home(family) if key == "home" else codec.make_guide(key, family)
-            modified = max(changed, release["date"])
+            modified = max(changed, handbook_date, release["date"])
             if key == "home":
                 modified = max(modified, changed_on("content/home.py"))
             write(output, codec.path(key), french_spaces(page) if codec.code == "fr" else page, modified, alternates)
@@ -861,13 +849,15 @@ def make_files(output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output", type=Path, default=ROOT / "_site")
-    parser.add_argument("--offline", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--offline", action="store_true")
+    mode.add_argument("--require-release", action="store_true", help="fail instead of publishing an offline snapshot")
     options = parser.parse_args()
 
+    release = find_release(options.offline, required=options.require_release)
     output = options.output.resolve()
     shutil.rmtree(output, ignore_errors=True)
     output.mkdir(parents=True)
-    release = find_release(options.offline)
     make_home(output, release)
     make_librecodec(output, release)
     make_rider(output)

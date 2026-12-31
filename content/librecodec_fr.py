@@ -300,3 +300,125 @@ CHECK = {
         ]
     ]
 }
+
+WORKSHOP = {
+    "index": "Guides par type de fichier",
+    "version": "À partir de LibreCodec 0.16.0",
+    "how": "Essai sur votre PC",
+    "gallery": "Galerie de tests de LibreCodec",
+    "pair": [
+        "Avant : icônes génériques pour les fichiers Canon et Fujifilm",
+        "Après : miniatures des photos dans le même dossier"
+    ],
+    "articles": {
+        "raw": {
+            "slug": "ouvrir-photos-raw-windows-11",
+            "nav": "Photos RAW",
+            "title": "Ouvrir des images RAW dans Photos sous Windows 11",
+            "description": "Affichez les photos RAW de Canon, Nikon, Sony et Fujifilm sous Windows 11. Vérifiez le fichier original et voyez quand utiliser un logiciel de développement.",
+            "answer": "Vous pouvez afficher un RAW sans le convertir. Photos peut montrer l’image que l’appareil a enregistrée dans le fichier. Ce n’est pas un développement des données du capteur.",
+            "steps": [
+                "Copiez un original CR3, NEF, ARW, RAF, ORF ou RW2 sur le PC. Conservez les fichiers annexes.",
+                "Cliquez avec le bouton droit sur l’image et choisissez Ouvrir avec → Photos. Si elle s’ouvre, ne changez rien.",
+                "Si le format est inconnu, installez LibreCodec, fermez Photos et rouvrez le même cliché. L’extension RAW de Microsoft reste prioritaire pour les formats qu’elle prend en charge."
+            ],
+            "question": "Pourquoi les couleurs changent-elles dans mon éditeur ?",
+            "reply": "L’aperçu reprend les réglages de l’appareil. Le logiciel de développement peut appliquer un autre profil. Réglez la balance des blancs et l’exposition sur le RAW d’origine.",
+            "caption": "Essai du projet : un fichier CR3 issu d’un Canon EOS R3 ouvert dans Photos.",
+            "alt": "Photos affiche un robot gris dans le cliché Canon EOS R3.cr3."
+        },
+        "proraw": {
+            "slug": "ouvrir-apple-proraw-dng-windows",
+            "nav": "Apple ProRAW",
+            "title": "Ouvrir les photos Apple ProRAW et DNG d’un iPhone sous Windows 11",
+            "description": "Une photo ProRAW ne s’ouvre pas sur le PC ? Transférez le DNG d’origine et vérifiez le rôle de JPEG XL dans les fichiers DNG récents.",
+            "answer": "Apple ProRAW utilise l’extension .dng, mais tous les DNG ne sont pas des ProRAW. Certains iPhone enregistrent du JPEG XL dans un DNG 1.7. Un lecteur plus ancien peut échouer.",
+            "steps": [
+                "Transférez l’original non modifié depuis l’iPhone ou iCloud. Attendez la fin du téléchargement avant d’ouvrir Photos.",
+                "Dans l’Explorateur, choisissez Afficher → Afficher → Extensions de noms de fichiers. Si le fichier finit par .jpg ou .heic, récupérez l’original au lieu de le renommer.",
+                "Ouvrez le DNG dans Photos après avoir installé LibreCodec. Si seul un ancien DNG s’ouvre, essayez le nouveau dans un éditeur compatible ProRAW."
+            ],
+            "question": "La miniature prouve-t-elle qu’il s’agit d’un ProRAW ?",
+            "reply": "Non. D’autres téléphones créent des DNG. Vérifiez le format dans Photos sur l’iPhone. Pour retoucher les données ProRAW, utilisez un éditeur compatible.",
+            "caption": "Le dossier contient un DNG d’iPhone 12 Pro, un DNG de Nexus 5X et un exemple DNG 1.7 distinct.",
+            "alt": "Au milieu, le paysage de l’iPhone et le clavier du Nexus sont deux DNG."
+        },
+        "camera": {
+            "slug": "miniatures-cr3-nef-arw-explorateur",
+            "nav": "Miniatures RAW",
+            "title": "Miniatures CR3, NEF et ARW dans l’Explorateur de Windows 11",
+            "description": "Des icônes au lieu des photos Canon, Nikon ou Sony ? Un JPEG permet de distinguer un réglage d’affichage d’un problème de format RAW.",
+            "answer": "Placez un JPEG et un RAW dans le même dossier local. Si les deux miniatures manquent, vérifiez l’affichage. Si seul le RAW manque, vérifiez la prise en charge de l’appareil.",
+            "steps": [
+                "Dans l’Explorateur, choisissez Afficher → Grandes icônes. Le volet de visualisation est une autre fonction.",
+                "Dans Options des dossiers → Affichage, décochez l’option qui affiche toujours les icônes et jamais les miniatures. Téléchargez les fichiers si nécessaire.",
+                "Essayez le CR3, NEF ou ARW dans Photos. Après l’installation de LibreCodec, ouvrez de nouveau le dossier et comparez."
+            ],
+            "question": "Pourquoi un seul appareil est-il concerné ?",
+            "reply": "Pour une même extension, les données varient selon le modèle. Comparez deux originaux et notez le modèle et le mode de prise de vue. Ne supprimez pas les fichiers.",
+            "caption": "Même dossier avant et après le test. Les images Canon et Fujifilm apparaissent, le DNG de l’iPhone avait déjà sa miniature. Sélectionnez une capture pour l’agrandir."
+        },
+        "office": {
+            "slug": "miniatures-word-excel-powerpoint-sans-office",
+            "nav": "Miniatures Office",
+            "title": "Miniatures Word, Excel et PowerPoint sans installer Office",
+            "description": "Affichez les miniatures DOCX, XLSX et PPTX dans l’Explorateur de Windows 11 sans Office et identifiez les documents qui restent sous forme d’icônes.",
+            "answer": "LibreCodec peut afficher le début d’un document à la place de l’icône. Pas besoin de Word, Excel ou PowerPoint pour reconnaître le fichier dans un dossier.",
+            "steps": [
+                "Choisissez un DOCX, XLSX ou PPTX local sans mot de passe. Comparez-le à une photo dont la miniature apparaît déjà.",
+                "Activez les très grandes icônes. Cherchez la première page, les premières cellules ou la première diapositive, et non le volet de visualisation.",
+                "Si l’icône persiste, essayez un autre document du même type. Un fichier endommagé ou protégé peut rester sans miniature."
+            ],
+            "question": "Puis-je lire et modifier toutes les pages ?",
+            "reply": "Non. La miniature aide à choisir. Pour vérifier les formules, la mise en page et les autres pages, ouvrez le fichier dans une application compatible.",
+            "caption": "Cellules A1:D4 du classeur de test, et non une capture d’écran. Les premières lignes permettent de reconnaître le tableau."
+        },
+        "cad": {
+            "slug": "miniatures-cao-3d-step-stl-3mf",
+            "nav": "CAO et 3D",
+            "title": "Miniatures CAO et 3D pour STEP, STL et 3MF dans l’Explorateur",
+            "description": "Repérez les pièces et assemblages sous Windows 11. Quand LibreCodec dessine-t-il le modèle et quand faut-il un aperçu enregistré par le logiciel de CAO ?",
+            "answer": "Pour STEP et STL, la géométrie permet de produire une vue. Certains formats natifs, comme FCStd de FreeCAD, nécessitent une image intégrée au document.",
+            "steps": [
+                "Téléchargez le modèle et les pièces liées. Avec de très grandes icônes dans l’Explorateur, comparez un .step ou .stp à un .stl ou .3mf.",
+                "Si seul l’export a une miniature, vérifiez si le logiciel de CAO enregistre un aperçu dans le document.",
+                "Dans FreeCAD, activez l’enregistrement de la miniature et enregistrez une copie. Actualisez le dossier et comparez les fichiers."
+            ],
+            "question": "La miniature indique-t-elle si la pièce est imprimable ?",
+            "reply": "Non. Vérifiez unités, cotes, parois et maillage dans le logiciel de CAO ou le trancheur. Une image intégrée peut être ancienne.",
+            "caption": "Aperçus intégrés de pièces et d’assemblages du jeu de test. Il ne s’agit pas de rendus STEP.",
+            "alt": "Grille de pièces mécaniques avec un levier et un boîtier."
+        },
+        "midi": {
+            "slug": "lire-midi-karaoke-kar-windows",
+            "nav": "MIDI et karaoké",
+            "title": "Lire les fichiers MIDI et KAR avec paroles sous Windows 11",
+            "description": "Ouvrez les fichiers MID, MIDI, RMI et KAR dans le Lecteur multimédia. Découvrez pourquoi seules certaines chansons affichent les paroles en rythme.",
+            "answer": "Un MIDI contient des notes et des instructions, pas une voix enregistrée. LibreCodec joue les instruments de Windows et affiche les paroles synchronisées si le fichier en contient.",
+            "steps": [
+                "Copiez un fichier .mid, .midi, .rmi ou .kar sur le PC. Choisissez Ouvrir avec → Lecteur multimédia.",
+                "Essayez un KAR avec des paroles synchronisées. Observez la ligne en surbrillance et celle qui suit.",
+                "Passez à un autre couplet. S’il n’y a que la musique, comparez avec un KAR dont vous connaissez les paroles intégrées."
+            ],
+            "question": "Puis-je obtenir les paroles d’un MP3 ?",
+            "reply": "Non. Cette fonction lit les événements de texte du MIDI. Elle ne transcrit pas le son et n’isole pas la voix.",
+            "caption": "Essai avec Fra Martino : la ligne en cours ressort et les suivantes restent visibles.",
+            "alt": "Le Lecteur multimédia affiche « Fra Martino » en jaune au-dessus de « campanaro »."
+        },
+        "av2": {
+            "slug": "lire-video-av2-windows-11",
+            "nav": "Vidéo AV2",
+            "title": "Lire une vidéo AV2 sous Windows 11 et la distinguer de l’AV1",
+            "description": "Identifiez le codec d’un MP4, MKV ou WebM, lisez une vidéo AV2 avec LibreCodec et recherchez la cause des saccades en haute définition ou en 10 bits.",
+            "answer": "AV2 et AV1 sont des codecs différents. L’extension .mp4 indique le conteneur, pas le codec vidéo. LibreCodec décode l’AV2 sur le processeur avec dav2d.",
+            "steps": [
+                "Ouvrez le fichier dans MediaInfo. Dans Vidéo, vérifiez la mention AV2 et relevez la définition, la cadence et la profondeur de couleur.",
+                "Après avoir installé LibreCodec, ouvrez une copie locale dans le Lecteur multimédia. Outre MP4, MKV et WebM, on trouve aussi IVF, OBU et .av2.",
+                "En cas de saccades, comparez avec une vidéo AV2 plus petite et surveillez le processeur. La haute définition et les 10 bits peuvent demander plus de temps par image."
+            ],
+            "question": "L’extension AV1 suffit-elle pour l’AV2 ?",
+            "reply": "Non. Il faut un décodeur AV2. Si l’image est fluide mais muette, vérifiez séparément la piste audio.",
+            "caption": "Exemple du projet : MP4 est le conteneur et AV2 le flux vidéo. Ces 30 images ne mesurent pas les performances du PC."
+        }
+    }
+}

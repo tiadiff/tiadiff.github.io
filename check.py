@@ -14,11 +14,12 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
+from importlib import import_module
 from pathlib import Path
 from urllib.parse import urldefrag, urljoin
 
 from build import BASE, LANGUAGES, REPO, ROOT, destination
-from content import format_check, guide_extras, sparkx
+from content import format_check, guide_extras, handbook, sparkx
 from content.apps import APPS
 from content.home import FILTERS, GITHUB, STANDALONE_PAGES, TOOLS
 
@@ -336,8 +337,55 @@ def check_sound_guides(pages):
             yield f"{path}: missing Windows support reference"
 
 
+def check_handbook(pages):
+    """A complete family or no family, according to the static release on the download page."""
+    home = pages["/librecodec/"]
+    versions = [item.get("softwareVersion") for text in home.data for item in json.loads(text)["@graph"]
+                if item.get("@type") == "SoftwareApplication" and item.get("name") == "LibreCodec"]
+    if len(versions) != 1:
+        yield "cannot determine the LibreCodec version"
+        return
+    enabled = handbook.enabled({"version": versions[0]})
+    expected = set()
+    for code in LANGUAGES:
+        folder = home.alternates[code].removeprefix(BASE)
+        start = pages[folder]
+        articles = import_module(f"content.librecodec_{code}").WORKSHOP["articles"]
+        if articles.keys() != handbook.RELATED.keys():
+            yield f"{code}: incomplete guide texts"
+        if ("file-guides" in start.ids) != enabled:
+            yield f"{folder}: guide index and release do not match"
+        for key, item in articles.items():
+            path = folder + item["slug"] + "/"
+            if not enabled:
+                if path in pages or path in start.links:
+                    yield f"guide visible before stable release: {path}"
+                continue
+            expected.add(path)
+            article = pages.get(path)
+            if not article or start.links.count(path) != 1:
+                yield f"{path}: expected one direct guide link"
+                continue
+            if folder + "#install" not in article.links or folder + "#file-guides" not in article.links:
+                yield f"{path}: missing local instructions or guide index"
+            if REPO + "/releases/tag/v0.16.0" not in article.links or "0.16.0" not in article.words:
+                yield f"{path}: missing version or reference"
+            pictures = [img for img in article.images if img["src"].startswith("/assets/examples/")]
+            if len(pictures) != len(handbook.MEDIA.get(key, ())) or any(not img.get("alt") or not img.get("height") for img in pictures):
+                yield f"{path}: missing example or image description"
+            if key == "office" and "samples.xlsx" not in article.words:
+                yield f"{path}: missing workbook example"
+            if key == "av2" and "av2-main10.mp4" not in article.words:
+                yield f"{path}: missing video example"
+    actual = {p.address for p in pages.values() if "file-example" in p.ids}
+    if actual != expected or len(actual) != (len(LANGUAGES) * len(handbook.RELATED) if enabled else 0):
+        yield "incomplete set of file guides"
+    if (SITE / "assets/examples").exists() != enabled:
+        yield "examples and release do not match"
+
+
 def check_font_weights(pages):
-    """Windows draws every weight of its system fonts as 400, 600, 700 or 800, but loads the font again for each other value."""
+    """Keep the four type weights tested in Edge on Windows."""
     sources = {f"/assets/{path.name}": path.read_text(encoding="utf-8") for path in sorted((SITE / "assets").glob("*.css"))}
     sources.update({address: page.source for address, page in pages.items()})
     for address, source in sources.items():
@@ -368,8 +416,9 @@ def check_format_tools(pages):
         apps = [item for text in tool.data for item in json.loads(text)["@graph"] if item["@type"] == "WebApplication"]
         if len(apps) != 1 or apps[0].get("url") != tool.canonical or apps[0].get("inLanguage") != tool.language:
             yield f"{tool.address}: application description does not match page"
-        related = [p for path, p in pages.items() if path.startswith("/librecodec/") and p != tool and p.language[:2] == code]
-        if not related or any(tool.address not in p.links or p.address not in tool.links for p in related):
+        related = [p for path, p in pages.items() if path.startswith("/librecodec/") and p != tool
+                   and p.language[:2] == code and "file-example" not in p.ids]
+        if len(related) != 4 or any(tool.address not in p.links or p.address not in tool.links for p in related):
             yield f"{tool.address}: missing a link from or to the product or a guide"
 
 
@@ -449,6 +498,7 @@ def main():
     problems += list(check_format_tools(pages))
     problems += list(check_font_weights(pages))
     problems += list(check_sound_guides(pages))
+    problems += list(check_handbook(pages))
     if "--downloads" in sys.argv or "--links" in sys.argv:
         problems += list(check_downloads(pages))
         problems += list(check_model_files())

@@ -43,13 +43,17 @@ The [catalog](content/home.py) links each project to a guide, release or README 
 
 Run `python build.py` followed by `python check.py --downloads` to compare the links and byte counts with GitHub's public release metadata. This does not request any archive, change the download counters or test the binaries. For an offline check, use `python build.py --offline` and `python check.py`.
 
+The [file guides](content/handbook.py) for RAW photos, iPhone ProRAW, camera thumbnails, Office, CAD, MIDI and AV2 are generated together only for a verified stable LibreCodec release from 0.16.0 onward. Their localised `WORKSHOP` entries include the captions. The original screenshots are from the [project gallery](https://github.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/tree/536a87c3666edfc67ab5b10cd5ab40f187994d7d/images); only these five WebP files are copied, and only when the guides are enabled. The workbook cells and AV2 stream information come from the test fixtures linked in the articles, not a simulated application window. No new file types are claimed for the local checker.
+
+Run `python -m unittest discover -s tests` to exercise the release gate in every language. The release parser rejects drafts, prereleases, partial uploads, symbol archives and mismatched names or URLs. `python build.py --require-release` stops if the public release cannot be verified; `--offline` uses the recorded snapshot.
+
 The [SPARKX model guide](content/sparkx.py) links to four files at one reviewed Git revision. Keep the revision, byte counts, triangle counts, dimensions and source notices together. The download check only reads GitHub's Git tree for these models. No model is distributed as part of this site.
 
 The [guide previews](content/guide_extras.py) use the GBZ v1.0.0 controls, the Easy Video Trimmer v1.0.1 time fields and the Fast System Equalizer v1.0.1 preset values. Compare them with the source when upgrading. The clip calculator and preset chart run locally; no device input or files are read.
 
 ## Fonts
 
-The pages use the fonts that are already on the device. Give text the weight 400, 600, 700 or 800 only. Windows draws every other weight with one of these four, but the browser loads the font again for each extra value, and that makes the first layout slower. `python check.py` reports any other weight.
+The pages use the fonts that are already on the device. Give text the weight 400, 600, 700 or 800 only. These four weights preserved the layout in the Windows/Edge comparison and reduced the number of font instances on that test PC. `python check.py` reports any other weight.
 
 ## Search and navigation checks
 

@@ -225,3 +225,41 @@ tbody th { font-weight: 600; }
   .top .languages { margin-left: auto; }
   .top .languages ul { left: auto; right: 0; }
 }
+
+/* File guides use the same grid on the product page and ordinary HTML links without JavaScript. */
+.file-guides {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: .9rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.file-guides a {
+  height: 100%;
+  display: block;
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: var(--wash);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.file-guides a:hover { border-color: var(--link); }
+.file-guides span { display: block; margin-bottom: .5rem; font-size: .83rem; font-weight: 700; color: var(--good); }
+.file-requirement { color: var(--soft); font-size: .98rem; }
+.file-steps { padding-inline-start: 1.5em; display: grid; gap: .75rem; }
+.file-steps li { padding-inline-start: .4em; }
+.file-steps li::marker { color: var(--good); font-weight: 700; }
+.file-example { margin: 1.6rem 0 2rem; }
+.file-example img { display: block; width: 100%; height: auto; border-radius: .8rem; border: 1px solid var(--line); }
+.file-example a { display: block; }
+.file-example figcaption { font-size: .96rem; line-height: 1.5; margin-top: .8rem; color: var(--soft); }
+.compare-raw { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .9rem; }
+.sample-table { overflow-x: auto; }
+.sample-table table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.sample-table caption { text-align: start; padding-bottom: .65rem; font-weight: 700; }
+.sample-table th, .sample-table td { white-space: nowrap; padding: .6rem .8rem; text-align: left; border: 1px solid var(--line); }
+.sample-table thead, .sample-table tr:nth-child(even) { background: var(--wash); }
+.stream-sample { border-radius: 1rem; background: var(--wash); padding: 1.4rem; }
+.stream-sample div { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
+.stream-sample b { background: var(--button); color: var(--button-ink); padding: .35rem .75rem; border-radius: .4rem; }
