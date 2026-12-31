@@ -12,7 +12,10 @@ H1 = "Free tools for everyday tasks"
 GITHUB = "https://github.com/tiadiff/"
 # Single-page projects hosted by their own repositories on this domain.
 # Use their exact GitHub Pages paths. Dread Light has its own sitemap.
-STANDALONE_PAGES = {"WindowSFix": "/WindowSFix/"}
+STANDALONE_PAGES = {
+    "WindowSFix": "/WindowSFix/",
+    "remove-shortcut-suffix": "/remove-shortcut-suffix/",
+}
 FILTERS = [
     ("all", "All"), ("windows", "Windows"), ("mac", "Mac"),
     ("browser", "Web & browser"), ("printing", "3D printing"), ("games", "Games"),
@@ -59,6 +62,10 @@ TOOLS = [
          "Keep new windows on one monitor when two displays use different DPI scaling.",
          "dual monitor multi-monitor mixed dpi screen portable system tray window placement",
          STANDALONE_PAGES["WindowSFix"], "Setup & downloads"),
+    Tool("Remove Shortcut Suffix", "remove-shortcut-suffix", "Windows", "windows", "cut",
+         "Keep “- Shortcut” out of the names of new Windows shortcuts. Numbers like (2) stay.",
+         "shortcut name extension text rename label desktop icon lnk registry tweak file explorer batch script collegamento",
+         STANDALONE_PAGES["remove-shortcut-suffix"], "Setup & download"),
     Tool("Dread Light", "dread-light", "Windows · Games", "games windows", "game",
          "Play a retro first-person shooter or explore its C# engine and level editors.",
          "fps raycaster direct3d engine", "/dread-light/", "Game & manual"),
