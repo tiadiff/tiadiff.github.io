@@ -263,3 +263,11 @@ tbody th { font-weight: 600; }
 .stream-sample { border-radius: 1rem; background: var(--wash); padding: 1.4rem; }
 .stream-sample div { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
 .stream-sample b { background: var(--button); color: var(--button-ink); padding: .35rem .75rem; border-radius: .4rem; }
+
+/* Ten language choices, including on small screens and at high zoom. */
+.languages ul { max-height: min(29rem, 60vh); overflow-y: auto; overscroll-behavior: contain; }
+.languages a:focus-visible { outline-offset: -3px; }
+:lang(ja) :is(h1, h2, h3, p, li, dd, .lead) { line-break: strict; }
+html:lang(ja) :is(h1, h2, h3), html:lang(ko) :is(h1, h2, h3) { line-height: 1.35; letter-spacing: 0; }
+html:lang(ko) :is(h1, h2, h3, p, li, dd, .lead) { word-break: keep-all; overflow-wrap: anywhere; }
+html:lang(ja) .article, html:lang(ko) .article { line-height: 1.8; }

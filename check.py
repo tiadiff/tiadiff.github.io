@@ -106,9 +106,11 @@ def check(page, pages):
     """The mistakes of a page."""
     if page.headings["h1"] != 1:
         yield f"{page.headings['h1']} first headings"
-    if not 20 <= len(page.title) <= 70:
+    # Japanese and Korean convey the same information in fewer code points. Do not pad the snippets.
+    compact = page.language in ("ja", "ko")
+    if not (16 if compact else 20) <= len(page.title) <= 70:
         yield f"title of {len(page.title)} characters"
-    if not 80 <= len(page.meta.get("description", "")) <= 165:
+    if not (40 if compact else 80) <= len(page.meta.get("description", "")) <= 165:
         yield f"description of {len(page.meta.get('description', ''))} characters"
     if page.canonical != BASE + page.address:
         yield f"canonical address {page.canonical}"
@@ -369,6 +371,48 @@ def check_release_data(pages):
                 yield f"{path}: LibreCodec structured data differ from the release"
 
 
+def check_translations(pages):
+    """A language switch must keep the topic, not just link to a page in the right language."""
+    records = {code: import_module(f"content.librecodec_{code}") for code in LANGUAGES}
+    available = "file-guides" in pages["/librecodec/"].ids
+    if ("/librecodec/#file-guides" in pages["/"].links) != available:
+        yield "the catalog link to the file guides must follow their release gate"
+    groups = {}
+    for code, module in records.items():
+        lang = module.LANGUAGE
+        home = "/librecodec/" if code == "en" else f"/librecodec/{code}/"
+        paths = dict(lang["slugs"])
+        if available:
+            paths.update({key: item["slug"] for key, item in module.WORKSHOP["articles"].items()})
+        for key, slug in paths.items():
+            path = home + (slug + "/" if slug else "")
+            groups.setdefault(key, {})[code] = BASE + path
+            page = pages.get(path)
+            if not page or page.language != lang["html"] or page.meta.get("og:locale") != lang["og"]:
+                yield f"{path}: missing translation or incorrect locale"
+                continue
+            # The French typography pass uses non-breaking spaces in visible text, not in attributes.
+            share_title = page.meta.get("og:title", "").replace("\u00a0", " ")
+            if page.meta.get("og:url") != page.canonical or share_title != page.title.replace("\u00a0", " "):
+                yield f"{path}: inconsistent sharing metadata"
+            if "max-image-preview:large" not in page.meta.get("robots", ""):
+                yield f"{path}: check image preview permissions"
+            if key not in ("home", "check"):
+                expected_image = f"{BASE}/assets/og/guide-{key}.png"
+                articles = [item for data in page.data for item in json.loads(data)["@graph"] if item["@type"] == "TechArticle"]
+                if (page.meta.get("og:type") != "article" or page.meta.get("og:image") != expected_image or
+                        len(articles) != 1 or articles[0].get("image") != expected_image):
+                    yield f"{path}: article and sharing image must match the guide topic"
+    for key, links in groups.items():
+        expected = {**links, "x-default": links["en"]}
+        for address in links.values():
+            page = pages.get(address.removeprefix(BASE))
+            if page is None or page.alternates != expected:
+                yield f"{address}: language switch must point to the same {key} topic"
+    if sum(path.startswith("/librecodec/") for path in pages) != len(LANGUAGES) * len(groups):
+        yield "unexpected number of translated pages"
+
+
 def check_handbook(pages):
     """A complete family or no family, according to the static release on the download page."""
     home = pages["/librecodec/"]
@@ -414,6 +458,9 @@ def check_handbook(pages):
         yield "incomplete set of file guides"
     if (SITE / "assets/examples").exists() != enabled:
         yield "examples and release do not match"
+    for key in handbook.RELATED:
+        if (SITE / "assets/og" / f"guide-{key}.png").exists() != enabled:
+            yield f"{key}: sharing picture and release do not match"
 
 
 def check_font_weights(pages):
@@ -532,6 +579,7 @@ def main():
     problems += list(check_sound_guides(pages))
     problems += list(check_handbook(pages))
     problems += list(check_release_data(pages))
+    problems += list(check_translations(pages))
     if "--downloads" in sys.argv or "--links" in sys.argv:
         problems += list(check_downloads(pages))
         problems += list(check_model_files())

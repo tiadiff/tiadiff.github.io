@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent
 BASE = "https://tiadiff.github.io"
 SITE_ID = BASE + "/#website"
 COMMAND = "irm https://raw.githubusercontent.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/main/install.ps1 | iex"
-LANGUAGES = ["en", "it", "de", "es", "fr", "pt"]
+LANGUAGES = ["en", "it", "de", "es", "fr", "pt", "ja", "pl", "ko", "nl"]
 GUIDES = ["hevc", "heic", "sound"]
 CHECKED = date(2026, 12, 30)  # When the guides of LibreCodec were last compared with their sources
 SOUND_CHECKED = date(2026, 12, 31)
@@ -41,6 +41,8 @@ MONTHS = {
     "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",
     "fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
     "pt": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro",
+    "pl": "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia",
+    "nl": "januari februari maart april mei juni juli augustus september oktober november december",
 }
 
 PAGES = []  # What goes in the sitemap
@@ -48,6 +50,10 @@ PAGES = []  # What goes in the sitemap
 
 def long_date(day, language):
     """A date as it is written in a language."""
+    if language == "ja":
+        return f"{day.year}年{day.month}月{day.day}日"
+    if language == "ko":
+        return f"{day.year}년 {day.month}월 {day.day}일"
     month = MONTHS[language].split()[day.month - 1]
     pattern = {"de": "{0}. {1} {2}", "es": "{0} de {1} de {2}", "pt": "{0} de {1} de {2}"}.get(language, "{0} {1} {2}")
     return pattern.format(day.day, month, day.year)
@@ -93,13 +99,18 @@ def head(*, language, og, title, description, path, picture, picture_text, style
         f'<meta name="description" content="{html.escape(description)}">',
         f'<link rel="canonical" href="{address}">',
     ]
+    page_type = "website"
+    if path.startswith("librecodec/"):
+        lines.append('<meta name="robots" content="max-image-preview:large">')
+        if any(item.get("@type") == "TechArticle" for item in data):
+            page_type = "article"
     if policy:
         lines.insert(4, f'<meta http-equiv="Content-Security-Policy" content="{html.escape(policy)}">')
     lines += [f'<link rel="alternate" hreflang="{code}" href="{BASE}/{other}">' for code, other in alternates]
     lines += [
         f'<meta name="theme-color" content="{theme}">',
         '<meta name="referrer" content="strict-origin-when-cross-origin">',
-        '<meta property="og:type" content="website">',
+        f'<meta property="og:type" content="{page_type}">',
         f'<meta property="og:locale" content="{og}">',
         '<meta property="og:site_name" content="tiadiff">',
         f'<meta property="og:title" content="{html.escape(title)}">',
@@ -239,7 +250,7 @@ class Codec:
         note = fill(common["download_note"], size=size)
         return (
             f'<div class="{style}"><a class="button" data-download="{self.release["version"]}" data-bytes="{self.release["size"]}" href="{self.release["url"]}">{icon} {common["download"]}</a>'
-            f'<p class="under-button"><span data-version="{version}">{fill(common["version"], version=self.release["version"])}</span>. {note}</p></div>'
+            f'<p class="under-button"><span data-version="{version}">{fill(common["version"], version=self.release["version"])}</span> · {note}</p></div>'
         )
 
     def route(self, key):
@@ -364,7 +375,11 @@ class Codec:
         )
         formats = "".join(f"<div><dt>{name}</dt><dd>{what}</dd></div>" for name, what in home["formats"])
         limits = "".join(f"<li>{item}</li>" for item in home["limits"])
-        numbers = {"en": ("985", "3,875"), "de": ("985", "3.875"), "it": ("985", "3.875"), "es": ("985", "3875"), "fr": ("985", "3\u202f875"), "pt": ("985", "3.875")}
+        numbers = {
+            "en": ("985", "3,875"), "de": ("985", "3.875"), "it": ("985", "3.875"), "es": ("985", "3875"),
+            "fr": ("985", "3\u202f875"), "pt": ("985", "3.875"), "ja": ("985", "3,875"), "pl": ("985", "3875"),
+            "ko": ("985", "3,875"), "nl": ("985", "3.875"),
+        }
         alone, together = numbers[self.code]
         data = [
             self.software_data(),
@@ -430,6 +445,7 @@ class Codec:
 
     def make_guide(self, key, siblings):
         guide, common = self.page(key), self.common
+        picture = f"guide-{key}.png"
         reviewed = SOUND_CHECKED if key == "sound" else CHECKED
         if key in self.extra:
             reviewed = HANDBOOK_CHECKED
@@ -442,7 +458,7 @@ class Codec:
                 "inLanguage": self.module.LANGUAGE["html"],
                 "dateModified": reviewed.isoformat(),
                 "author": AUTHOR,
-                "image": f"{BASE}/assets/og/librecodec-{self.code}.png",
+                "image": f"{BASE}/assets/og/{picture}",
                 "mainEntityOfPage": f"{BASE}/{self.path(key)}", "isPartOf": {"@id": SITE_ID},
                 "about": {"@id": f"{BASE}/librecodec/#program", "name": "LibreCodec", "url": f"{BASE}/{self.path('home')}"},
                 "citation": [address for _, address in guide["sources"]],
@@ -463,7 +479,7 @@ class Codec:
         sources = "".join(f'<li><a href="{address}">{name}</a></li>' for name, address in guide["sources"])
         page = head(
             language=self.module.LANGUAGE["html"], og=self.module.LANGUAGE["og"], title=guide["title"], description=guide["description"],
-            path=self.path(key), picture=f"librecodec-{self.code}.png", picture_text=self.module.HOME["h1"], styles=["librecodec.css", "librecodec.svg"],
+            path=self.path(key), picture=picture, picture_text=f"LibreCodec · {guide['h1']}", styles=["librecodec.css", "librecodec.svg"],
             scripts=["librecodec.js", "release.js"], data=data, alternates=alternates)
         page += f"""
 <body>{self.top(key, siblings)}
@@ -476,7 +492,7 @@ class Codec:
 <div class="questions">{self.questions(guide["faq"])}</div>
 <h2>{common["more_guides"]}</h2>
 <ul class="more">{others}</ul>
-<div class="sources"><p>{common["sources"]}. {fill(common["checked"], date=long_date(reviewed, self.code))}.</p><ul>{sources}</ul></div>
+<div class="sources"><p>{common["sources"]} · {fill(common["checked"], date=long_date(reviewed, self.code))}</p><ul>{sources}</ul></div>
 </article></main>{self.bottom(key, siblings)}"""
         return page, alternates
 
@@ -675,9 +691,13 @@ def catalog_card(tool, release):
     featured = source == REPO
     mark = '<img src="/assets/librecodec.svg" width="38" height="38" alt="">' if featured else icon(tool.icon)
     extra, art, local_check = "", "", ""
+    terms = tool.terms
     if featured:
         slug = import_module("content.librecodec_en").LANGUAGE["slugs"]["check"]
         local_check = f'<a href="/librecodec/{slug}/">Check a photo or video {icon("arrow")}</a>'
+        if handbook.enabled(release):
+            local_check += f'<a href="/librecodec/#file-guides">Guides by file type {icon("arrow")}</a>'
+            terms += " raw photos proraw dng cr3 nef arw thumbnails word excel powerpoint docx xlsx pptx cad step stl 3mf midi karaoke kar av2"
         if not release["url"].startswith(REPO + "/releases/download/"):
             raise ValueError("Expected a LibreCodec release on GitHub")
         extra = f"""<div class="primary-action">
@@ -693,7 +713,7 @@ def catalog_card(tool, release):
     arrow = icon("arrow" if tool.path.startswith("/") else "outside")
     return f"""
 <li class="card{' feature' if featured else ''}" lang="{tool.language}" data-repo="{tool.repo}"
-    data-groups="{tool.filters}" data-terms="{esc(tool.terms)}">
+    data-groups="{tool.filters}" data-terms="{esc(terms)}">
 <div class="platform"><span class="tile {tool.icon}">{mark}</span>{esc(tool.platform)}</div>
 <h2><a href="{esc(url)}">{esc(tool.name)}</a></h2><p>{esc(tool.summary)}</p>
 {art}{extra}

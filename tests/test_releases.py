@@ -2,10 +2,11 @@
 
 import unittest
 from copy import deepcopy
+from datetime import date
 from importlib import import_module
 from unittest.mock import patch
 
-from build import BASE, LANGUAGES
+from build import BASE, LANGUAGES, long_date
 from refresh import decide
 from indexnow import targets
 from content import handbook
@@ -109,3 +110,35 @@ class Refresh(unittest.TestCase):
         ]]
         self.assertEqual(targets(pages, release=True, today=False), pages[:3])
         self.assertEqual(targets(pages, today=True), [])
+
+
+class Languages(unittest.TestCase):
+    def test_ui_and_guide_fields_in_every_language(self):
+        example = import_module("content.librecodec_en")
+        for code in LANGUAGES:
+            module = import_module(f"content.librecodec_{code}")
+            with self.subTest(code=code):
+                self.assertEqual(module.LANGUAGE["code"], code)
+                self.assertEqual(module.LANGUAGE["html"][:2], code)
+                self.assertEqual(module.LANGUAGE["slugs"].keys(), example.LANGUAGE["slugs"].keys())
+                for field in ("COMMON", "HOME", "CHECK", "HEVC", "HEIC", "SOUND", "WORKSHOP"):
+                    localized = getattr(module, field)
+                    self.assertEqual(localized.keys(), getattr(example, field).keys(), field)
+                    self.assertTrue(all(localized.values()), field)
+                self.assertEqual(module.CHECK["advice"].keys(), example.CHECK["advice"].keys())
+                self.assertTrue(all(module.CHECK["advice"].values()))
+                self.assertIn("{size}", module.COMMON["download_note"])
+                self.assertIn("{version}", module.COMMON["version"])
+                self.assertIn("{date}", module.COMMON["checked"])
+                for key, article in module.WORKSHOP["articles"].items():
+                    self.assertEqual(article.keys(), example.WORKSHOP["articles"][key].keys(), key)
+                    self.assertEqual(len(article["steps"]), 3)
+                    self.assertTrue(all(article.values()) and all(article["steps"]))
+                    if code != "en":
+                        self.assertNotEqual(article["answer"], example.WORKSHOP["articles"][key]["answer"])
+
+    def test_calendar_order_and_inflection(self):
+        day = date(2026, 12, 31)
+        for code, expected in {"ja": "2026年12月31日", "ko": "2026년 12월 31일",
+                               "pl": "31 grudnia 2026", "nl": "31 december 2026"}.items():
+            self.assertEqual(long_date(day, code), expected)

@@ -35,7 +35,7 @@ class Tool(NamedTuple):
 TOOLS = [
     Tool("LibreCodec", "librecodecs-HEVC_HEIC_AV1_MPEG2_DTS", "Windows 10 (1809+) & 11 · 64-bit", "windows", "play",
          "Open HEVC videos, HEIC photos and AV1 files in the Windows apps you already use.",
-         "h265 h.265 codec pack avif dts jpeg xl prores audio video media player photos explorer check file format mov mp4 jpg h.264 photo identify",
+         "h265 h.265 codec pack avif dts dolby digital plus ac3 ac-3 eac3 e-ac-3 mkv jpeg xl prores audio video media player photos explorer check file format mov mp4 jpg h.264 photo identify",
          "/librecodec/", "Installation & guides"),
     Tool("MacTorrent", "MacTorrent", "macOS 15+", "mac", "download",
          "Manage BitTorrent downloads in a small SwiftUI window powered by Transmission.",
@@ -143,4 +143,8 @@ BOOKMARK = {
     "es": "Para volver a encontrar LibreCodec, dale una estrella en GitHub.",
     "fr": "Pour retrouver LibreCodec, ajoutez-le à vos favoris avec une étoile sur GitHub.",
     "pt": "Para encontrar o LibreCodec de novo, dê uma estrela ao projeto no GitHub.",
+    "ja": "後で見つけやすいように、GitHub で LibreCodec にスターを付けられます。",
+    "pl": "Aby łatwo wrócić do LibreCodec, dodaj gwiazdkę na GitHubie.",
+    "ko": "나중에 쉽게 찾을 수 있도록 GitHub에서 LibreCodec에 별표를 표시해 두세요.",
+    "nl": "Geef LibreCodec een ster op GitHub om het later terug te vinden.",
 }

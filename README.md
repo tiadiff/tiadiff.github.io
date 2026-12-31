@@ -6,7 +6,7 @@ The source of **[tiadiff's software catalog](https://tiadiff.github.io/)**. Find
 
 | Page | What it is for |
 | --- | --- |
-| [LibreCodec](https://tiadiff.github.io/librecodec/) | HEVC, HEIC, AV1 and DTS in Windows: download and guides in English, [Italian](https://tiadiff.github.io/librecodec/it/), [German](https://tiadiff.github.io/librecodec/de/), [Spanish](https://tiadiff.github.io/librecodec/es/), [French](https://tiadiff.github.io/librecodec/fr/) and [Portuguese](https://tiadiff.github.io/librecodec/pt/) |
+| [LibreCodec](https://tiadiff.github.io/librecodec/) | HEVC, HEIC, AV1 and DTS in Windows: download and guides in English, [Italian](https://tiadiff.github.io/librecodec/it/), [German](https://tiadiff.github.io/librecodec/de/), [Spanish](https://tiadiff.github.io/librecodec/es/), [French](https://tiadiff.github.io/librecodec/fr/), [Portuguese](https://tiadiff.github.io/librecodec/pt/), [Japanese](https://tiadiff.github.io/librecodec/ja/), [Polish](https://tiadiff.github.io/librecodec/pl/), [Korean](https://tiadiff.github.io/librecodec/ko/) and [Dutch](https://tiadiff.github.io/librecodec/nl/) |
 | [Photo and video format checker](https://tiadiff.github.io/librecodec/check-file-format/) | Identify HEIC, JPEG, AVIF and the first video codec in MP4 or MOV, locally in your browser. [Italiano](https://tiadiff.github.io/librecodec/it/riconosci-formato/) |
 | [Quanto resta a un rider](https://tiadiff.github.io/calcolo-tasse-rider/) | A calculator, in Italian, for food delivery riders: net income, INPS and taxes with a [partita IVA](https://tiadiff.github.io/calcolo-tasse-rider/) or [prestazione occasionale](https://tiadiff.github.io/calcolo-tasse-rider/prestazione-occasionale/) |
 | [MacTorrent](https://tiadiff.github.io/mactorrent/) | Apple Silicon or Intel, Transmission requirements and a sample transfer |
@@ -29,13 +29,13 @@ The pages are plain HTML. They set no cookies, track nobody and load nothing fro
 
 The [file checker](assets/format-check.js) reads up to 8 KiB from a single selected file using small slices. It checks image signatures and registered HEIF/AVIF brands. For MP4 and MOV it follows the first video track to its first sample description, even if the movie metadata comes after the media data. It does not decode pictures or audio, test playback, or inspect the computer's codecs. Inconclusive headers are not evidence of damage.
 
-No file name, file content or result is sent or saved by the page. The checker runs independently of the version lookup, with connections and form submission disabled. Localisation lives in the six LibreCodec language modules. Use `python pictures.py format-check-it` to regenerate the Italian sharing image, for example.
+No file name, file content or result is sent or saved by the page. The checker runs independently of the version lookup, with connections and form submission disabled. Localisation lives in the ten LibreCodec language modules. Use `python pictures.py format-check-it` to regenerate the Italian sharing image, for example.
 
 ## Correct a text or a translation
 
 The texts are in [`content`](content), one file for each language. Open the file, click the pencil and send the change: no program is needed.
 
-The German, Spanish, French and Portuguese pages have not been read by a native speaker yet. Corrections are very welcome, also as an [issue](https://github.com/tiadiff/tiadiff.github.io/issues).
+The German, Spanish, French, Portuguese, Japanese, Polish, Korean and Dutch translations still need native-speaker review. Corrections are very welcome, also as an [issue](https://github.com/tiadiff/tiadiff.github.io/issues).
 
 ## Update a download
 
@@ -43,9 +43,9 @@ The [catalog](content/home.py) links each project to a guide, release or README 
 
 Run `python build.py` followed by `python check.py --downloads` to compare the links and byte counts with GitHub's public release metadata. This does not request any archive, change the download counters or test the binaries. For an offline check, use `python build.py --offline` and `python check.py`.
 
-The [file guides](content/handbook.py) for RAW photos, iPhone ProRAW, camera thumbnails, Office, CAD, MIDI and AV2 are generated together only for a verified stable LibreCodec release from 0.16.0 onward. Their localised `WORKSHOP` entries include the captions. The original screenshots are from the [project gallery](https://github.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/tree/536a87c3666edfc67ab5b10cd5ab40f187994d7d/images); only these five WebP files are copied, and only when the guides are enabled. The workbook cells and AV2 stream information come from the test fixtures linked in the articles, not a simulated application window. No new file types are claimed for the local checker.
+The [file guides](content/handbook.py) for RAW photos, iPhone ProRAW, camera thumbnails, Office, CAD, MIDI and AV2 are generated together only for a verified stable LibreCodec release from 0.16.0 onward. Their localised `WORKSHOP` entries include the captions. The original screenshots are from the [project gallery](https://github.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/tree/536a87c3666edfc67ab5b10cd5ab40f187994d7d/images); the five WebP examples and seven topic-specific sharing images are copied only when the guides are enabled. The workbook cells and AV2 stream information come from the test fixtures linked in the articles, not a simulated application window. No new file types are claimed for the local checker.
 
-Run `python -m unittest discover -s tests` to exercise the release gate in every language. The release parser rejects drafts, prereleases, partial uploads, symbol archives and mismatched names or URLs. `python build.py --require-release` stops if the public release cannot be verified; `--offline` uses the recorded snapshot.
+Run `python -m unittest discover -s tests` to exercise the release gate and check translation coverage in every language. `check.py` verifies that each language switch stays on the same topic. The ten languages each have five core pages, then seven more when the stable release is available. The release parser rejects drafts, prereleases, partial uploads, symbol archives and mismatched names or URLs. `python build.py --require-release` stops if the public release cannot be verified; `--offline` uses the recorded snapshot.
 
 The [SPARKX model guide](content/sparkx.py) links to four files at one reviewed Git revision. Keep the revision, byte counts, triangle counts, dimensions and source notices together. The download check only reads GitHub's Git tree for these models. No model is distributed as part of this site.
 
@@ -82,8 +82,10 @@ Then open <http://localhost:8000>.
 | [`tests/rider.test.js`](tests/rider.test.js) | Tests the formulas of the calculators: `node --test tests/rider.test.js` |
 | [`tests/guide-tools.test.js`](tests/guide-tools.test.js) | Tests the clip planner, validation and gain scale: `node --test tests/guide-tools.test.js` |
 | [`tests/format-check.test.js`](tests/format-check.test.js) | Tests image signatures, track selection and bounded file reads: `node --test tests/format-check.test.js` |
-| [`pictures.py`](pictures.py) | Makes the pictures shown beside a link in chats and social networks |
+| [`pictures.py`](pictures.py) | Makes link previews. Install Japanese and Korean system fonts to render those scripts; the site does not download fonts. |
 | [`indexnow.py`](indexnow.py) | Tells Bing and the other engines of IndexNow which pages have changed |
+
+Use `python pictures.py guide-sound` to regenerate one topic cover. Each of the ten guide topics has a 1280 × 640 cover for social cards and article metadata. LibreCodec pages allow large image previews; the search engine decides whether to show them.
 
 ### Publishing LibreCodec
 

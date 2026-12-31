@@ -19,6 +19,7 @@ from pathlib import Path
 from PIL import Image
 
 from build import LANGUAGES, PICTURES, ROOT
+from content import handbook
 
 BROWSERS = [
     os.environ.get("CHROME", ""),
@@ -36,6 +37,10 @@ PROMISE = {
     "es": "Gratis y de código abierto, para Windows 11 y 10",
     "fr": "Gratuit et open source, pour Windows 11 et 10",
     "pt": "Grátis e de código aberto, para Windows 11 e 10",
+    "ja": "Windows 11・10 対応、無料のオープンソースソフトウェア",
+    "pl": "Bezpłatny program z otwartym kodem dla Windows 11 i 10",
+    "ko": "Windows 11 및 10용 무료 오픈 소스 프로그램",
+    "nl": "Gratis en open source voor Windows 11 en 10",
 }
 
 BASIC = """
@@ -103,10 +108,15 @@ def format_image(code):
         f'<div class="sample"><svg viewBox="0 0 160 120">{PICTURES[number]}</svg>'
         f'<div><span>{html.escape(labels["demo"])}</span><h2>{kind}</h2><p>{codec}</p></div></div>'
         for number, (kind, codec) in enumerate([("HEIC", "HEVC (H.265)"), ("MP4", "H.264 (AVC)")]))
-    heading = html.escape(labels["h1"]).replace("? ", "?<br>", 1)
+    heading = html.escape(labels["h1"]).replace("? ", "?<br>", 1).replace("？ ", "？<br>", 1)
+    privacy = html.escape(labels["private"])
+    if code == "ja":
+        privacy = privacy.replace("。", "。<br>", 1)
+    elif code == "ko":
+        privacy = privacy.replace(". ", ".<br>", 1)
     return FORMAT_CHECK, f"""
 <div class="words"><p class="brand"><img src="{(ROOT / 'assets/librecodec.svg').as_uri()}">LibreCodec</p>
-<h1>{heading}</h1><p class="promise">{html.escape(labels['private'])}</p></div>
+<h1>{heading}</h1><p class="promise">{privacy}</p></div>
 <div class="samples">{samples}</div>"""
 
 
@@ -115,9 +125,12 @@ def librecodec(code):
     files = "".join(
         f'<div class="file"><svg viewBox="0 0 160 120">{picture}</svg><p class="name">{name}</p><p class="state">{after}</p></div>'
         for picture, (name, _, _, after) in list(zip(PICTURES, texts.HOME["demo"], strict=True))[:4])
+    headline = html.escape(texts.HOME["h1"])
+    if code == "ja":
+        headline = headline.replace(" HEVC", "<br>HEVC", 1)
     return LIBRECODEC, f"""
 <div class="words"><p class="brand"><img src="{(ROOT / "assets/librecodec.svg").as_uri()}">LibreCodec</p>
-<h1>{html.escape(texts.HOME["h1"])}</h1><p class="promise">{PROMISE[code]}</p></div>
+<h1>{headline}</h1><p class="promise">{PROMISE[code]}</p></div>
 <div class="files">{files}</div>"""
 
 
@@ -142,10 +155,109 @@ def home():
     return HOME, f'<div><p class="who">tiadiff</p><h1>{texts.H1}</h1></div><ul>{"".join(f"<li>{name}</li>" for name in names)}</ul>'
 
 
+GUIDE_LABELS = {
+    "hevc": ("HEVC", "H.265 · MP4 · MOV"),
+    "heic": ("HEIC", "HEIF · iPhone"),
+    "sound": ("MKV", "DTS · AC-3 · E-AC-3"),
+    "raw": ("RAW", "CR3 · NEF · ARW · RAF"),
+    "proraw": ("Apple<br>ProRAW", "iPhone · DNG"),
+    "camera": ("CR3 · NEF<br>ARW", "Canon · Nikon · Sony"),
+    "office": ("Office", "DOCX · XLSX · PPTX"),
+    "cad": ("CAD + 3D", "STEP · STL · 3MF"),
+    "midi": ("MIDI", "KAR · MID · RMI"),
+    "av2": ("AV2", "MP4 · MKV · WebM"),
+}
+
+GUIDE_STYLE = """
+body { background: #113551; color: white; display: grid; grid-template-columns: 618px 662px; }
+.intro { display: grid; grid-template-rows: 64px 1fr 36px; padding: 61px 24px 54px 66px; }
+.brand { display: flex; align-items: center; gap: 16px; font-size: 35px; font-weight: 700; }
+.brand img { width: 62px; height: 62px; }
+.topic { align-self: center; }
+h1 { font-size: 108px; font-weight: 750; line-height: 1.02; letter-spacing: -.045em; }
+.formats { color: #8cf0d6; font-size: 38px; font-weight: 600; margin-top: 24px; }
+.platform { font-size: 26px; color: #c7deef; }
+.example { background: #e7f1f3; color: #123551; display: grid; align-content: center; justify-items: center; }
+.panel { width: 568px; border-radius: 22px; box-shadow: 0 8px 27px #12355123; background: white; overflow: hidden; }
+.panel img { display: block; width: 100%; }
+.cut { overflow: hidden; position: relative; margin: auto; }
+.cut img { max-width: none; position: absolute; }
+.arrow { text-align: center; font-size: 52px; line-height: 76px; font-weight: 600; color: #0a725d; }
+.document { padding: 32px; font-size: 25px; }
+.document caption { margin-bottom: 24px; font-size: 30px; font-weight: 700; text-align: left; }
+table { border-collapse: collapse; font-size: 21px; width: 100%; }
+th, td { text-align: left; padding: 14px 10px; border: 1px solid #cddce3; white-space: nowrap; }
+thead { background: #096957; color: white; }
+tbody tr:nth-child(even) { background: #edf5f4; }
+.clip { background: #164b77; color: white; padding: 28px 34px; font-size: 29px; text-align: center; }
+.clip svg { display: block; margin: 24px auto 20px; width: 320px; height: 180px; }
+.clip b { color: #8cf0d6; }
+.file-card { width: 430px; }
+.file-card svg { display: block; width: 100%; }
+.file-card p { padding: 24px; text-align: center; font-weight: 600; font-size: 32px; }
+.sound-card h2 { font-size: 37px; margin-bottom: 22px; }
+.sound-card p { font-size: 24px; padding: 19px 0; border-top: 1px solid #b1ced6; }
+.sound-card b { color: #096957; display: inline-block; width: 125px; }
+"""
+
+
+def file_guide(key):
+    """Language-neutral links: crops of the same gallery images and the same data as the article."""
+    title, formats = GUIDE_LABELS[key]
+
+    def photo(number, crop=None):
+        filename, width, _ = handbook.PHOTOS[number]
+        url = (ROOT / "content/examples" / filename).as_uri()
+        if crop is None:
+            return f'<div class="panel"><img src="{url}"></div>'
+        x, y, w, h = crop
+        return (f'<div class="panel" style="width:{w}px"><div class="cut" style="width:{w}px;height:{h}px">'
+                f'<img src="{url}" style="width:{width}px;left:-{x}px;top:-{y}px"></div></div>')
+
+    if key in ("hevc", "heic"):
+        number = 1 if key == "hevc" else 0
+        name = import_module("content.librecodec_en").HOME["demo"][number][0]
+        content = (f'<div class="panel file-card"><svg viewBox="0 0 160 120">{PICTURES[number]}</svg>'
+                   f'<p>{html.escape(name)}</p></div>')
+    elif key == "sound":
+        content = """<div class="panel document sound-card"><h2>film.mkv</h2>
+<p><b>AC-3</b> Dolby Digital</p><p><b>E-AC-3</b> Dolby Digital Plus</p><p><b>DTS</b> DTS-HD</p></div>"""
+    elif key == "raw":
+        content = photo(1, (228, 158, 568, 421))
+    elif key == "camera":
+        content = photo(7, (296, 209, 594, 203)) + '<div class="arrow">↓</div>' + photo(8, (296, 209, 594, 162))
+    elif key == "proraw":
+        content = photo(8, (296, 209, 594, 357))
+    elif key == "office":
+        content = f'<div class="panel document">{handbook.SHEET}</div>'
+    elif key == "av2":
+        content = """<div class="panel clip">av2-main10.mp4
+<svg viewBox="0 0 320 180"><rect x="2" y="2" width="316" height="176" rx="16" fill="#113551" stroke="#8cf0d6" stroke-width="4"/>
+<path d="M136 51 L203 90 L136 129Z" fill="#8cf0d6"/></svg><b>320 × 180</b> · 30 fps</div>"""
+    else:
+        content = photo(handbook.MEDIA[key][0])
+    return GUIDE_STYLE, f"""
+<div class="intro"><p class="brand"><img src="{(ROOT / 'assets/librecodec.svg').as_uri()}">LibreCodec</p>
+<div class="topic"><h1>{title}</h1><p class="formats">{formats}</p></div>
+<p class="platform">Windows 11</p></div><div class="example">{content}</div>"""
+
+
+def markup(name, style, body):
+    code = name.rpartition("-")[2]
+    lang = code if code in LANGUAGES else ("it" if name == "rider" else "en")
+    if lang in ("ja", "ko"):
+        style += "h1 { font-size: 49px; line-height: 1.28; letter-spacing: 0; word-break: keep-all; }"
+        if lang == "ja":
+            style += "h1 { font-size: 45px; word-break: normal; line-break: strict; }"
+    return f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><style>{BASIC}{style}</style><body>{body}</body></html>'
+
+
 def take(name, style, body, browser, folder):
     page = Path(folder) / f"{name}.html"
-    page.write_text(f'<!doctype html><meta charset="utf-8"><style>{BASIC}{style}</style><body>{body}</body>', encoding="utf-8")
-    target = ROOT / "assets/og" / f"{name}.png"
+    page.write_text(markup(name, style, body), encoding="utf-8")
+    pending = name.startswith("guide-") and name.removeprefix("guide-") in handbook.RELATED
+    location = "content/examples/og" if pending else "assets/og"
+    target = ROOT / location / f"{name}.png"
     target.parent.mkdir(parents=True, exist_ok=True)
     # The window has a frame, even when it is not shown: it is larger than the picture, which is cut out of it.
     subprocess.run(
@@ -164,6 +276,7 @@ def main():
         sys.exit("Chrome was not found. Write its path in the variable CHROME.")
     makers = {f"librecodec-{code}": (lambda code=code: librecodec(code)) for code in LANGUAGES} | {"rider": rider, "home": home}
     makers.update({f"format-check-{code}": (lambda code=code: format_image(code)) for code in LANGUAGES})
+    makers.update({f"guide-{key}": (lambda key=key: file_guide(key)) for key in GUIDE_LABELS})
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         for name in sys.argv[1:] or makers:
             style, body = makers[name]()

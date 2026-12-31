@@ -18,7 +18,10 @@ PHOTOS = {
 }
 MEDIA = {"raw": (1,), "proraw": (8,), "camera": (7, 8), "cad": (56,), "midi": (29,)}
 SAMPLES = f"{REPO}/blob/9e2eac3572e84cb1effc94015a4643ae667352e0/tests/media/"
-LANG = {"en": "en-us", "it": "it-it", "de": "de-de", "es": "es-es", "fr": "fr-fr", "pt": "pt-br"}
+LANG = {
+    "en": "en-us", "it": "it-it", "de": "de-de", "es": "es-es", "fr": "fr-fr", "pt": "pt-br",
+    "ja": "ja-jp", "pl": "pl-pl", "ko": "ko-kr", "nl": "nl-nl",
+}
 RELATED = {
     "raw": ("proraw", "camera", "heic"),
     "proraw": ("heic", "raw", "camera"),
@@ -44,6 +47,11 @@ def copy_examples(output):
     target.mkdir(parents=True, exist_ok=True)
     for filename, _, _ in PHOTOS.values():
         shutil.copyfile(folder / filename, target / filename)
+    sharing = output / "assets/og"
+    sharing.mkdir(parents=True, exist_ok=True)
+    for key in RELATED:
+        filename = f"guide-{key}.png"
+        shutil.copyfile(folder / "og" / filename, sharing / filename)
 
 
 def contents(codec):
@@ -67,16 +75,18 @@ def photo(number, alt):
     )
 
 
-def example(key, article, labels):
-    caption = html.escape(article["caption"])
-    if key == "office":
-        # Cells A1:D4 of the project's samples.xlsx, including the original Italian headings.
-        content = """<div class="sample-table" tabindex="0" role="region" aria-label="samples.xlsx">
-<table lang="it"><caption>samples.xlsx · A1:D4</caption>
+# Cells A1:D4 of the project’s samples.xlsx, with the original Italian headings.
+SHEET = """<table lang="it"><caption>samples.xlsx · A1:D4</caption>
 <thead><tr><th scope="col">Sorgente</th><th scope="col">Durata</th><th scope="col">Canali</th><th scope="col">Frequenza</th></tr></thead>
 <tbody><tr><th scope="row">Voce</th><td>30 s</td><td>1</td><td>48 kHz</td></tr>
 <tr><th scope="row">Pianoforte</th><td>2 min</td><td>2</td><td>44,1 kHz</td></tr>
-<tr><th scope="row">Orchestra</th><td>5 min</td><td>6</td><td>96 kHz</td></tr></tbody></table></div>"""
+<tr><th scope="row">Orchestra</th><td>5 min</td><td>6</td><td>96 kHz</td></tr></tbody></table>"""
+
+
+def example(key, article, labels):
+    caption = html.escape(article["caption"])
+    if key == "office":
+        content = f'<div class="sample-table" tabindex="0" role="region" aria-label="samples.xlsx">{SHEET}</div>'
     elif key == "av2":
         # Stream dimensions and 30 frames from the project's av2-main10.mp4 reference output.
         content = (
