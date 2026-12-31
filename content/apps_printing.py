@@ -51,7 +51,7 @@ APPS = {
         'platform': 'Windows 10 or 11 · Creality Print 7.3',
         'category': 'UtilitiesApplication',
         'note': 'It can miss a defect or raise a false alarm, so still look at the printer from time to time. The installer needs administrator rights. It adds a script to a page of Creality Print and keeps a copy of the original.',
-        'choice': 'Install it from the code',
+        'choice': 'Get the add-on',
         'hint': 'You need Python 3.12 or later, 64-bit, and Creality Print 7.3 in its default folder. The upscaler also needs a DirectX 12 graphics card. The AI model is in the ZIP.',
         'requirements': [('Python for Windows', 'https://www.python.org/downloads/windows/')],
         'steps': [
@@ -68,6 +68,7 @@ APPS = {
                 ('Printer', 'Made on a Creality SparkX i7, and meant for the K1 and K1 Max too'),
                 ('Speed', 'About 17 ms to turn 640 × 360 into 1080p on a GeForce RTX 4070, with 580 MB of video memory'),
                 ('On a slower card', 'Choose a smaller input in the panel'),
+                ('Two graphics cards', 'If the picture is slow, set Python to High performance in Settings > System > Display > Graphics'),
                 ('Network', 'The server listens only on your own PC, and nothing goes to a cloud'),
             ],
         },
@@ -77,8 +78,10 @@ APPS = {
         'related': ['creality-sparkx-widgety', 'awesome-sparkx-i7'],
         'slug': 'creality-print-vision-ai',
         'dimensions': (308, 470),
-        'branch': 'main',
-        'button': 'Download the add-on',
+        'tag': 'v1.1.4',
+        'files': [
+            ('Download for Windows', 'Creality-Print-VisionAI-v1.1.4.zip', 2783717),
+        ],
     },
 
     'Creality-PrintMelody': {
