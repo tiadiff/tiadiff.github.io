@@ -25,7 +25,7 @@ APPS = {
             'rows': [
                 ('Languages', 'English, Italian, Spanish, French and German'),
                 ('Spoilers', 'Every request asks Gemini to leave out what happens later'),
-                ('Your limits', 'The panel shows how much of your Gemini allowance you have used'),
+                ('Your limits', 'The panel and the icon of the extension show how much of your Gemini allowance you have used'),
                 ('Access to the sites', 'It runs on every page, to find the video. Settings and statistics stay in the browser'),
                 ('If it stops working', 'It depends on the website of Gemini. When Google changes it, the extension may need an update'),
             ],
@@ -36,9 +36,9 @@ APPS = {
         'related': ['Text-To-Speech-Opera-GX-Extension', 'YouTube-mp3-4-Downloader'],
         'slug': 'scene-explainer',
         'dimensions': (640, 811),
-        'tag': 'v1.2.3',
+        'tag': 'v1.2.4',
         'files': [
-            ('Download for Opera GX, Chrome, Edge', 'Scene-Explainer-v1.2.3.zip', 53114),
+            ('Download for Opera GX, Chrome, Edge', 'Scene-Explainer-v1.2.4.zip', 54738),
         ],
     },
 
