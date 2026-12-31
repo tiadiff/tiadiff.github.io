@@ -19,8 +19,8 @@ from pathlib import Path
 from urllib.parse import urldefrag, urljoin
 
 from build import BASE, LANGUAGES, REPO, ROOT, destination
-from content import format_check, guide_extras, handbook, sparkx
-from content.apps import APPS
+from content import format_check, guide_extras, handbook, sparkx, sparkx_i7
+from content.guides import APPS
 from content.releases import megabytes, validated
 from content.home import FILTERS, GITHUB, ITALIAN, STANDALONE_PAGES, TOOLS
 
@@ -275,13 +275,21 @@ def check_catalog(pages):
             yield f"{repo}: missing catalog entry or guide {path}"
             continue
         guide = pages[path]
-        files = {f"{GITHUB}{repo}/releases/download/{app['tag']}/{name}": size for _, name, size in app["files"]}
-        downloads = [link for link in guide.links if "/releases/download/" in link]
-        if not files or len(files) != len(app["files"]) or downloads != list(files) or files != guide.sizes:
+        if guide.language != tools[repo].language:
+            yield f"{repo}: the guide and its card are in different languages"
+        if ("files" in app) == ("branch" in app):
+            yield f"{repo}: offer the files of a release or the code of a branch"
+            continue
+        listed = app.get("files", [])
+        files = {f"{GITHUB}{repo}/releases/download/{app['tag']}/{name}": size for _, name, size in listed}
+        expected = list(files) if listed else [f"{GITHUB}{repo}/archive/refs/heads/{app['branch']}.zip"]
+        downloads = [link for link in guide.links if "/releases/download/" in link or "/archive/refs/" in link]
+        if len(files) != len(listed) or downloads != expected or files != guide.sizes:
             yield f"{repo}: the published files do not match the reviewed list"
-        if GITHUB + repo + "/releases/latest" not in guide.links:
+        if listed and GITHUB + repo + "/releases/latest" not in guide.links:
             yield f"{repo}: missing link to newer releases"
-        apps = [item for text in guide.data for item in json.loads(text)["@graph"] if item["@type"] == "SoftwareApplication"]
+        apps = [item for text in guide.data for item in json.loads(text)["@graph"]
+                if item["@type"] in ("SoftwareApplication", "WebApplication")]
         if len(apps) != 1 or apps[0].get("downloadUrl") != downloads:
             yield f"{repo}: download links disagree with the structured data"
 
@@ -303,6 +311,28 @@ def check_catalog_data(pages):
             yield f"{repo}: the address in catalog.json is not on its card"
         if files != (pages[path].sizes if path in pages else {}):
             yield f"{repo}: the files in catalog.json differ from the guide"
+
+
+def check_printer_hub(pages):
+    """The page of the SPARKX i7 leads to every other 3D printing project of the catalog."""
+    path = "/" + sparkx_i7.PATH
+    tools = {tool.repo: tool for tool in TOOLS}
+    if path not in pages or destination(tools[sparkx_i7.REPO]) != path:
+        yield "missing SPARKX i7 page or catalog entry"
+        return
+    printing = {destination(tool) for tool in TOOLS if "printing" in tool.filters.split()} - {path}
+    named = {destination(tools[repo]) for _, repo in sparkx_i7.TASKS}
+    if named != printing or not printing <= set(pages[path].links):
+        yield f"{path}: the tasks and the 3D printing projects of the catalog differ"
+
+
+def check_fingerprint(pages):
+    """The page that reads the device cannot send anything, and has no other script."""
+    page = pages.get("/browser-fingerprint/")
+    if page is None or not {"fingerprint", "show-id", "signals", "short-id", "whole-id"}.issubset(page.ids):
+        yield "missing browser fingerprint test"
+    elif page.policy != format_check.POLICY or page.scripts != ["/assets/fingerprint.js"]:
+        yield f"{page.address}: keep the test without connections and other scripts"
 
 
 def check_guides(pages):
@@ -614,6 +644,8 @@ def main():
     problems += list(check_catalog(pages))
     problems += list(check_catalog_data(pages))
     problems += list(check_guides(pages))
+    problems += list(check_printer_hub(pages))
+    problems += list(check_fingerprint(pages))
     problems += list(check_format_tools(pages))
     problems += list(check_embeds(pages))
     problems += list(check_font_weights(pages))

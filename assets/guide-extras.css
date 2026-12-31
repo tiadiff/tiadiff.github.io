@@ -1,4 +1,4 @@
-/* Additional styles for the four reference and preview pages only. */
+/* Tables, commands and previews of the setup guides. */
 .dependencies { display:flex; flex-wrap:wrap; gap:.5rem 1.1rem; font-size:.92rem; margin-top:.85rem; }
 .dependencies a { text-decoration:underline; text-underline-offset:.24em; }
 .mini-guide, .model-photo { width:100%; min-width:0; }
@@ -42,6 +42,37 @@
 #gains th:first-child { position:sticky; left:0; text-align:left; background:var(--paper); }
 #gains thead th { color:var(--soft); }
 
+/* Commands to type, and the table that is different in every guide. */
+pre { margin:.8rem 0 0; padding:.85rem 1rem; white-space:pre-wrap; overflow-wrap:anywhere; border-radius:.75rem; background:#14364b; color:#eaf6fa; font-size:.88rem; line-height:1.6; }
+code { font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.facts { margin-top:clamp(2rem,5vw,3.45rem); border-top:1px solid var(--line); padding-top:clamp(1.75rem,4vw,2.8rem); }
+.facts-table { width:100%; border-collapse:collapse; margin-top:.4rem; line-height:1.45; }
+.facts-table :is(th,td) { padding:.68rem 1rem .68rem 0; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; overflow-wrap:break-word; }
+.facts-table :is(th,td):last-child { padding-right:0; }
+.facts-table thead th { color:var(--soft); font-size:.9rem; }
+.facts-table tbody th { width:36%; }
+.facts-table td { color:var(--soft); }
+.facts p { margin-top:1.1rem; max-width:46rem; }
+.facts h2 + p { margin:0 0 .9rem; }
+.from { font-size:.9rem; margin-top:.9rem; }
+
+/* What this browser tells: filled in only after the button is pressed. */
+#fingerprint .button { margin-top:.9rem; cursor:pointer; }
+#reading { margin-top:1.2rem; }
+.id-start b { color:var(--ink); font:700 1.5rem ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.whole-id { margin-top:.9rem; font-size:.8rem; overflow-wrap:anywhere; }
+#signals dd { text-align:right; overflow-wrap:anywhere; }
+
+/* The tools of one printer, from what somebody wants to do. */
+.tasks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(2rem,5vw,4.5rem); margin-top:1.6rem; }
+.tasks li { padding:1.15rem 0; border-top:1px solid var(--line); }
+.tasks p:first-child { font-size:.92rem; font-weight:600; }
+.tasks h3 { margin:.25rem 0 .35rem; }
+.tasks a { font-size:1.2rem; }
+.hub .also .button { font-size:1rem; margin-top:1.1rem; }
+.hub .also > p { max-width:46rem; }
+.hub .also > p a { font-size:inherit; }
+
 /* The controller map is a reference, not a connected gamepad or a game. */
 .game-pad img { max-height:14rem; width:auto; }
 .controller { margin:.7rem 0 0; text-align:left; }
@@ -77,6 +108,14 @@
   .model-choices { margin-top:1.15rem; }
   .model-photo img { max-height:22rem; }
   .choices a { min-width:0; }
+}
+@media (max-width:46rem) {
+  .tasks { grid-template-columns:minmax(0,1fr); }
+  .facts-table { font-size:.94rem; }
+  .facts-table :is(th,td) { padding-right:.7rem; }
+}
+@media (max-width:23rem) {
+  .facts-table tbody th { overflow-wrap:anywhere; }
 }
 @media (max-width:30rem) {
   .time-fields { gap:.6rem; }

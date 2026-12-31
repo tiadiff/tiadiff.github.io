@@ -19,9 +19,9 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 from content import home as catalog
-from content import format_check, guide_extras, handbook, sparkx
+from content import format_check, guide_extras, handbook, sparkx, sparkx_i7
 from content.releases import REPO, find_release, megabytes
-from content.apps import APPS
+from content.guides import APPS, SOURCES, WORDS
 from content.icons import icon
 
 ROOT = Path(__file__).resolve().parent
@@ -675,22 +675,24 @@ def size_label(size):
     return f"{size / 1_000_000:.1f} MB"
 
 
-def masthead(detail=False):
-    back = f'<a href="/">{icon("back")} All projects</a>' if detail else ""
+def masthead(detail=False, language="en"):
+    words = WORDS[language]
+    back = f'<a href="/">{icon("back")} {words["all"]}</a>' if detail else ""
     italian = "" if detail else f'<a lang="it" hreflang="it" href="{catalog.ITALIAN}">Italiano</a>'
     return f"""
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="bar"><nav class="wrap" aria-label="Main">
+<a class="skip" href="#main">{words["skip"]}</a>
+<header class="bar"><nav class="wrap" aria-label="{words["menu"]}">
 <a class="brand" href="/"><img src="/assets/tiadiff.svg" alt="" width="34" height="34">tiadiff</a>
 {back}<a class="profile" href="{AUTHOR['url']}">GitHub {icon("outside")}</a>{italian}
 </nav></header>"""
 
 
-def site_footer():
+def site_footer(language="en"):
+    words = WORDS[language]
     return f"""
-<footer class="wrap"><a href="/">tiadiff · All projects</a>
-<a href="{catalog.GITHUB}tiadiff.github.io">Site source {icon("outside")}</a></footer>
+<footer class="wrap"><a href="/">tiadiff · {words["all"]}</a>
+<a href="{catalog.GITHUB}tiadiff.github.io">{words["site"]} {icon("outside")}</a></footer>
 </body>
 </html>"""
 
@@ -780,6 +782,7 @@ def make_home(output, release):
     for repo, app in APPS.items():
         make_app(output, tools[repo], app, tools)
     make_model_guide(output)
+    make_printer_hub(output, tools)
 
 
 def catalog_record(tool, release):
@@ -791,8 +794,9 @@ def catalog_record(tool, release):
         files = [("Download for Windows", release["url"], release["size"])]
     elif tool.repo in APPS:
         app = APPS[tool.repo]
-        note, version = app["note"], app["tag"]
-        files = [(label, f"{source}/releases/download/{version}/{name}", size) for label, name, size in app["files"]]
+        note = app["note"] if tool.repo in catalog.ITALIAN_NOTES else ""
+        version = app.get("tag", "")
+        files = [(label, f"{source}/releases/download/{version}/{name}", size) for label, name, size in app.get("files", [])]
     return {
         "name": tool.name, "repo": tool.repo, "icon": tool.icon, "platform": tool.platform, "groups": tool.filters.split(),
         "summary": tool.summary, "terms": tool.terms, "language": tool.language, "action": tool.action,
@@ -818,64 +822,91 @@ def make_model_guide(output):
     write(output, sparkx.PATH, page, changed_on("content/sparkx.py", sparkx.PREVIEW.lstrip("/")))
 
 
+def make_printer_hub(output, tools):
+    addresses = [(tools[repo].name, absolute(destination(tools[repo]))) for _, repo in sparkx_i7.TASKS]
+    data = [path_data(("All projects", ""), (sparkx_i7.LIST, sparkx_i7.PATH)), sparkx_i7.hub_data(BASE, AUTHOR, addresses)]
+    page = head(
+        language="en", og="en_US", title=sparkx_i7.TITLE, description=sparkx_i7.DESCRIPTION, path=sparkx_i7.PATH,
+        picture="sparkx-i7.png", picture_text=sparkx_i7.LIST + ": tools, models, guides and fixes",
+        styles=["home.css", "tiadiff.svg"], extra_styles=["guide-extras.css"], scripts=[], data=data, theme="#103044")
+    page += masthead(True) + sparkx_i7.body(tools, destination, icon, guide_extras.table) + site_footer()
+    write(output, sparkx_i7.PATH, page, changed_on("content/sparkx_i7.py"))
+
+
+def download_button(url, text, detail, size=None):
+    count = f' data-bytes="{size}"' if size else ""
+    return (f'<a class="button" href="{html.escape(url)}"{count}>{icon("download")}<span>{html.escape(text)}'
+            f"<small>{html.escape(detail)}</small></span></a>")
+
+
 def make_app(output, tool, app, tools):
     """Keep the download links and structured data tied to the same reviewed files."""
     esc = html.escape
     repo = catalog.GITHUB + tool.repo
-    path = app["slug"] + "/"
+    slug, path, words = app["slug"], app["slug"] + "/", WORDS[tool.language]
     urls, buttons = [], []
-    for label, filename, size in app["files"]:
-        url = f"{repo}/releases/download/{app['tag']}/{filename}"
-        urls.append(url)
-        text = label if label.startswith("Download") else "Download · " + label
-        kind = filename.rsplit(".", 1)[1].upper()
-        buttons.append(f'<a class="button" href="{esc(url)}" data-bytes="{size}">{icon("download")}<span>{esc(text)}'
-                       f'<small>{esc(kind)} · {size_label(size)}</small></span></a>')
-    image = f"/assets/apps/{app['slug']}.webp"
+    if "files" in app:
+        for label, filename, size in app["files"]:
+            url = f"{repo}/releases/download/{app['tag']}/{filename}"
+            urls.append(url)
+            text = label if label.startswith("Download") else "Download · " + label
+            kind = filename.rsplit(".", 1)[1].upper()
+            buttons.append(download_button(url, text, f"{kind} · {size_label(size)}", size))
+        about = f"""<a href="{repo}/releases/tag/{esc(app['tag'])}">{words["release"]} {esc(app['tag'])}</a>
+<a href="{repo}/releases/latest">{words["latest"]} {icon('outside')}</a>"""
+    else:
+        # No release to offer: the code of the branch is what has to be installed.
+        urls.append(f"{repo}/archive/refs/heads/{app['branch']}.zip")
+        buttons.append(download_button(urls[0], app["button"], "ZIP · GitHub"))
+        about = f"""<a href="{repo}">{words["code"]} {icon('outside')}</a>"""
+    image = f"/assets/apps/{slug}.webp" if "dimensions" in app else f"/assets/og/{slug}.png"
+    program = {
+        "@type": app.get("kind", "SoftwareApplication"), "name": tool.name, "url": BASE + "/" + path,
+        "description": tool.summary, "applicationCategory": app["category"], "author": AUTHOR,
+        "operatingSystem": app["platform"], "softwareVersion": app.get("tag"), "downloadUrl": urls,
+        "image": BASE + image, "sameAs": repo, "isAccessibleForFree": True,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+    }
     data = [
-        path_data(("All projects", ""), (tool.name, path)),
-        {
-            "@type": "SoftwareApplication", "name": tool.name, "url": BASE + "/" + path,
-            "description": tool.summary, "applicationCategory": app["category"], "author": AUTHOR,
-            "operatingSystem": app["platform"], "softwareVersion": app["tag"], "downloadUrl": urls,
-            "image": BASE + image, "sameAs": repo, "isAccessibleForFree": True,
-            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-        },
+        path_data((words["all"], ""), (tool.name, path)),
+        {key: value for key, value in program.items() if value is not None},
     ]
-    slug = app["slug"]
-    extras = ["guide-extras.css"] if slug in guide_extras.REQUIREMENTS else []
-    scripts = ["guide-tools.js"] if slug in ("easy-video-trimmer", "fast-system-equalizer") else []
+    extras = ["guide-extras.css"] if guide_extras.required(app) or "facts" in app else []
     page = head(
-        language="en", og="en_US", title=app["title"], description=app["description"], path=path,
-        picture=app["slug"] + ".png", picture_text=tool.name + " · " + app["subtitle"],
-        styles=["home.css", "tiadiff.svg"], extra_styles=extras, scripts=scripts, data=data, theme="#103044")
-    steps = "".join(f'<li><h3>{esc(label)}</h3><p>{esc(body)}</p></li>' for label, body in app["steps"])
+        language=tool.language, og=words["locale"], title=app["title"], description=app["description"], path=path,
+        picture=slug + ".png", picture_text=tool.name + " · " + app["subtitle"],
+        styles=["home.css", "tiadiff.svg"], extra_styles=extras, scripts=guide_extras.SCRIPTS.get(slug, []),
+        data=data, theme="#103044", policy=guide_extras.POLICIES.get(slug))
+    steps = "".join(
+        f'<li><h3>{esc(label)}</h3><p>{esc(body)}</p>{"".join(map(guide_extras.commands, typed))}</li>'
+        for label, body, *typed in app["steps"])
     question, answer = app["tip"]
     help_label, help_suffix = app["help"]
+    others = [
+        (tools[other].name, destination(tools[other]), tools[other].summary) if isinstance(other, str) else other
+        for other in app["related"]]
     related = "".join(
-        f'<li><a href="{esc(destination(tools[other]))}">{esc(tools[other].name)} {icon("arrow")}</a>'
-        f'<p>{esc(tools[other].summary)}</p></li>' for other in app["related"])
-    page += masthead(True) + f"""
+        f'<li><a href="{esc(url)}">{esc(name)} {icon("arrow")}</a><p>{esc(text)}</p></li>' for name, url, text in others)
+    page += masthead(True, tool.language) + f"""
 <main id="main" class="wrap app">
 <div class="overview">
-<div><p class="platform"><span class="tile {tool.icon}">{icon(tool.icon)}</span>{esc(app['platform'])} · {esc(app.get('availability', 'Free'))}</p>
+<div><p class="platform"><span class="tile {tool.icon}">{icon(tool.icon)}</span>{esc(app['platform'])} · {esc(app.get('availability', words["free"]))}</p>
 <h1>{esc(tool.name)}</h1><p class="tagline">{esc(app['subtitle'])}</p><p>{esc(app['intro'])}</p>{guide_extras.shortcut(slug)}</div>
 {guide_extras.media(app, image)}
 <section class="download-panel" aria-labelledby="choose">
-<p class="note"><strong>Before you download:</strong> {esc(app['note'])}</p>
-<h2 id="choose">{esc(app['choice'])}</h2><p>{esc(app['hint'])}</p>{guide_extras.requirements(slug)}
+<p class="note"><strong>{app.get("before", words["before"])}</strong> {esc(app['note'])}</p>
+<h2 id="choose">{esc(app['choice'])}</h2><p>{esc(app['hint'])}</p>{guide_extras.requirements(app)}
 <div class="choices">{''.join(buttons)}</div>
-<p class="release"><a href="{repo}/releases/tag/{esc(app['tag'])}">Release {esc(app['tag'])}</a>
-<a href="{repo}/releases/latest">Check latest release {icon('outside')}</a></p>
+<p class="release">{about}</p>
 </section></div>
-<div class="guidance"><section><h2>First steps</h2><ol>{steps}</ol>
+<div class="guidance"><section><h2>{words["steps"]}</h2><ol>{steps}</ol>
 <a href="{esc(repo + help_suffix)}">{esc(help_label)} {icon('outside')}</a></section>
 <aside><h2>{esc(question)}</h2><p>{esc(answer)}</p>
-<nav aria-label="Project"><a href="{repo}">{icon('star')} Star {esc(tool.name)} on GitHub</a>
-<a href="{repo}">Source code</a><a href="{repo}/issues">Report an issue</a></nav></aside></div>
-<section class="also"><h2>Other projects</h2><ul>{related}</ul></section>
-</main>""" + site_footer()
-    write(output, path, page, changed_on("content/apps.py", image.lstrip("/")))
+<nav aria-label="{words["project"]}"><a href="{repo}">{icon('star')} {fill(words["star"], name=esc(tool.name))}</a>
+<a href="{repo}">{words["source"]}</a><a href="{repo}/issues">{words["issue"]}</a></nav></aside></div>{guide_extras.facts(app, words["from"])}
+<section class="also"><h2>{words["others"]}</h2><ul>{related}</ul></section>
+</main>""" + site_footer(tool.language)
+    write(output, path, page, changed_on(SOURCES[tool.repo], image.lstrip("/")))
 
 
 def make_files(output):

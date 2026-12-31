@@ -20,6 +20,17 @@ The source of **[tiadiff's software catalog](https://tiadiff.github.io/)**. Find
 | [Easy Video Trimmer](https://tiadiff.github.io/easy-video-trimmer/) | Calculate a clip length and find the Italian start and end controls |
 | [Fast System Equalizer](https://tiadiff.github.io/fast-system-equalizer/) | Preview all ten presets without changing the computer’s audio |
 | [GBZ](https://tiadiff.github.io/gbz/) | Check Xbox button mappings and the limitations of the current release |
+| [DSZ](https://tiadiff.github.io/dsz/) | Check the Xbox controller map and when the original BIOS files are needed |
+| [Two-player relay](https://tiadiff.github.io/websocket-relay/) | Run a WebSocket relay for games and read its protocol |
+| [FreePDF](https://tiadiff.github.io/freepdf/) | See what it can add to a PDF, and what it cannot change |
+| [A10a Print Studio](https://tiadiff.github.io/a10a-print-studio/) | Check the hardware ID of a thermal printer and line up narrow rolls |
+| Crono-Copy for [Windows](https://tiadiff.github.io/crono-copy-windows/) and [Mac](https://tiadiff.github.io/crono-copy-mac/) | Compare the two versions, and the clipboard history built into Windows |
+| [LiveSub Ultra](https://tiadiff.github.io/livesub-ultra/) | Install live Italian subtitles and choose a model. In Italian |
+| [PL2303Term](https://tiadiff.github.io/pl2303term/) | Choose between this terminal and the official Prolific driver on a Mac |
+| [Scene Explainer](https://tiadiff.github.io/scene-explainer/), [VoxFlow](https://tiadiff.github.io/voxflow/) and [YouTube MP3 and MP4 downloader](https://tiadiff.github.io/youtube-mp3-mp4-downloader/) | Load a browser extension, and see where its data goes |
+| [Browser fingerprint test](https://tiadiff.github.io/browser-fingerprint/) | Read what every site can learn about a device and turn it into an ID, locally in your browser |
+| [Tools for the SPARKX i7](https://tiadiff.github.io/sparkx-i7/) | Pick a tool by what you want to do, with the ports of the printer and a way into [Awesome SparkX i7](https://github.com/tiadiff/awesome-sparkx-i7) |
+| [Vision AI](https://tiadiff.github.io/creality-print-vision-ai/), [tray widget](https://tiadiff.github.io/sparkx-i7-tray-widget/), [Creality Print Optimizer](https://tiadiff.github.io/creality-print-optimizer/), [Melody Studio](https://tiadiff.github.io/sparkx-i7-melody-studio/) and [Pen Plotter Studio](https://tiadiff.github.io/sparkx-i7-pen-plotter/) | Requirements, first steps and limits of each tool for Creality printers |
 | [SPARKX i7 CAD](https://tiadiff.github.io/sparkx-i7-cad/) | Compare two static reference models, with and without CFS Nano, and select a FreeCAD or STL file |
 | [All the programs](https://tiadiff.github.io/) | Search by task or filter by platform. Every project is also linked without JavaScript. [Italiano](https://tiadiff.ct.ws/app.php) |
 
@@ -39,7 +50,9 @@ The German, Spanish, French, Portuguese, Japanese, Polish, Korean and Dutch tran
 
 ## Update a download
 
-The [catalog](content/home.py) links each project to a guide, release or README section. Search runs in the browser and sends no requests. The [setup guides](content/apps.py) list reviewed release tags, filenames and sizes in bytes. Update those together and check the system requirements and screenshots. An older guide always links to the current release as well. LibreCodec has its own automatic release check.
+The [catalog](content/home.py) links each project to its guide. Search runs in the browser and sends no requests. The setup guides list reviewed release tags, filenames and sizes in bytes. Update those together and check the system requirements and screenshots. An older guide always links to the current release as well. LibreCodec has its own automatic release check.
+
+The texts of the guides are in four files: [the first ones](content/apps.py), [Windows and Mac](content/apps_desktop.py), [3D printing](content/apps_printing.py) and [browser](content/apps_browser.py). [guides.py](content/guides.py) joins them and explains the fields. A project without a release to offer has a `branch` instead of a tag and files: its page offers the code of that branch. The commands come from the README of each project, and the names of buttons and settings from its source: check them again when a project changes.
 
 Run `python build.py` followed by `python check.py --downloads` to compare the links and byte counts with GitHub's public release metadata. This does not request any archive, change the download counters or test the binaries. For an offline check, use `python build.py --offline` and `python check.py`.
 
@@ -48,6 +61,10 @@ The [file guides](content/handbook.py) for RAW photos, iPhone ProRAW, camera thu
 Run `python -m unittest discover -s tests` to exercise the release gate and check translation coverage in every language. `check.py` verifies that each language switch stays on the same topic. The ten languages each have five core pages, then seven more when the stable release is available. The release parser rejects drafts, prereleases, partial uploads, symbol archives and mismatched names or URLs. `python build.py --require-release` stops if the public release cannot be verified; `--offline` uses the recorded snapshot.
 
 The [SPARKX model guide](content/sparkx.py) links to four files at one reviewed Git revision. Keep the revision, byte counts, triangle counts, dimensions and source notices together. The download check only reads GitHub's Git tree for these models. No model is distributed as part of this site.
+
+The [SPARKX i7 page](content/sparkx_i7.py) names every 3D printing project of the catalog, and `check.py` reports a missing one. Its figures come from the pages of Creality linked there and from the community list, where the names of the sections are the headings of the README.
+
+The [browser fingerprint test](assets/fingerprint.js) makes the same ID as [PrivacyPrint Inspector](https://github.com/tiadiff/UserFingerPrint). It reads nothing before the button is pressed. The page has the same rules as the file checker, so it cannot connect to anything. If the way the project makes the ID changes, change the script and the expected values in its test together.
 
 The [guide previews](content/guide_extras.py) use the GBZ v1.0.0 controls, the Easy Video Trimmer v1.0.1 time fields and the Fast System Equalizer v1.0.1 preset values. Compare them with the source when upgrading. The clip calculator and preset chart run locally; no device input or files are read.
 
@@ -83,11 +100,12 @@ Then open <http://localhost:8000>.
 | [`check.py`](check.py) | Looks for broken links, languages that do not point to each other and wrong data |
 | [`tests/rider.test.js`](tests/rider.test.js) | Tests the formulas of the calculators: `node --test tests/rider.test.js` |
 | [`tests/guide-tools.test.js`](tests/guide-tools.test.js) | Tests the clip planner, validation and gain scale: `node --test tests/guide-tools.test.js` |
+| [`tests/fingerprint.test.js`](tests/fingerprint.test.js) | Compares the browser ID with the one of PrivacyPrint Inspector: `node --test tests/fingerprint.test.js` |
 | [`tests/format-check.test.js`](tests/format-check.test.js) | Tests image signatures, track selection and bounded file reads: `node --test tests/format-check.test.js` |
 | [`pictures.py`](pictures.py) | Makes link previews. Install Japanese and Korean system fonts to render those scripts; the site does not download fonts. |
 | [`indexnow.py`](indexnow.py) | Tells Bing and the other engines of IndexNow which pages have changed |
 
-Use `python pictures.py guide-sound` to regenerate one topic cover. Each of the ten guide topics has a 1280 × 640 cover for social cards and article metadata. LibreCodec pages allow large image previews; the search engine decides whether to show them.
+The cover of a setup guide is the social preview of its project on GitHub. Use `python pictures.py guide-sound` to regenerate one topic cover. Each of the ten guide topics has a 1280 × 640 cover for social cards and article metadata. LibreCodec pages allow large image previews; the search engine decides whether to show them.
 
 ### Publishing LibreCodec
 

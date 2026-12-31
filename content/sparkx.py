@@ -96,5 +96,5 @@ Both models share the same origin. The second model is {extra_x:.1f} mm wider, {
 <a href="{URL}/tree/{REVISION}">Exact file revision</a><a href="{URL}/issues">Report an issue</a></nav></aside></div>
 <section class="also"><h2>More for the SPARKX i7</h2><ul>
 <li><a href="/cronoprint/">CronoPrint {icon('arrow')}</a><p>Review print costs, filament usage and print history, or try the demo without a printer.</p></li>
-<li><a href="https://github.com/tiadiff/awesome-sparkx-i7#contents">Awesome SparkX i7 {icon('outside')}</a><p>Community tools, profiles and guides for the printer.</p></li>
+<li><a href="/sparkx-i7/">Tools for the SPARKX i7 {icon('arrow')}</a><p>Pick a tool by what you want to do, with the ports of the printer and the community list.</p></li>
 </ul></section></main>"""

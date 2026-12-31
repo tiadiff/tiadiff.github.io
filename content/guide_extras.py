@@ -2,6 +2,8 @@
 
 from html import escape
 
+from content import format_check
+
 # Transcribed from Fast-SystemEqualizer v1.0.1, MainWindow.xaml.cs, not EQ recommendations.
 BANDS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
 PRESETS = {
@@ -35,19 +37,73 @@ REQUIREMENTS = {
 }
 
 
+SCRIPTS = {
+    "easy-video-trimmer": ["guide-tools.js"],
+    "fast-system-equalizer": ["guide-tools.js"],
+    "browser-fingerprint": ["fingerprint.js"],
+}
+
+# The test reads the device: the page cannot connect to anything, so what it reads stays there.
+POLICIES = {"browser-fingerprint": format_check.POLICY}
+
+
 def shortcut(slug):
     labels = {"easy-video-trimmer": "Clip length example", "fast-system-equalizer": "Compare all presets",
-              "gbz": "Xbox controller map"}
+              "gbz": "Xbox controller map", "browser-fingerprint": "Try the test"}
     if slug not in labels:
         return ""
     return f'<a class="jump-to-demo" href="#guide-preview">{labels[slug]} ↓</a>'
 
 
-def requirements(slug):
-    if slug not in REQUIREMENTS:
+def required(app):
+    return REQUIREMENTS.get(app["slug"]) or app.get("requirements", [])
+
+
+def requirements(app):
+    if not required(app):
         return ""
-    links = "".join(f'<a href="{escape(url)}">{escape(title)}</a>' for title, url in REQUIREMENTS[slug])
+    links = "".join(f'<a href="{escape(url)}">{escape(title)}</a>' for title, url in required(app))
     return f'<nav class="dependencies" aria-label="Requirements and licences">{links}</nav>'
+
+
+def commands(text):
+    return f'<pre tabindex="0"><code>{escape(text)}</code></pre>'
+
+
+def table(name, head, rows):
+    """Rows with a heading of their own. The first column of the head can be empty."""
+    titles = "".join(f'<th scope="col">{escape(title)}</th>' if title else "<td></td>" for title in head)
+    lines = "".join(
+        f'<tr><th scope="row">{escape(first)}</th>' + "".join(f"<td>{escape(cell)}</td>" for cell in cells) + "</tr>"
+        for first, *cells in rows)
+    top = f"<thead><tr>{titles}</tr></thead>" if head else ""
+    return f'<table class="facts-table" aria-labelledby="{name}">{top}<tbody>{lines}</tbody></table>'
+
+
+def facts(app, label):
+    """The part of a guide that is different for each project, as a table."""
+    content = app.get("facts")
+    if not content:
+        return ""
+    lead, text = (f"<p>{escape(content[name])}</p>" if name in content else "" for name in ("lead", "text"))
+    source = ""
+    if "source" in content:
+        name, url = content["source"]
+        source = f'<p class="from">{escape(label)} <a href="{escape(url)}">{escape(name)}</a></p>'
+    return (f'<section class="facts"><h2 id="facts">{escape(content["title"])}</h2>{lead}'
+            f'{table("facts", content.get("head", ()), content["rows"])}{text}{source}</section>')
+
+
+def fingerprint():
+    """The test of PrivacyPrint Inspector, without React. It reads nothing before the button is pressed."""
+    return """<div id="fingerprint" hidden>
+<h2>What this browser tells</h2>
+<button type="button" class="button" id="show-id">Show my ID</button>
+<div id="reading" hidden aria-live="polite">
+<p class="id-start"><span>Your ID begins with</span> <b id="short-id"></b></p>
+<dl class="controller" id="signals"></dl>
+<p class="whole-id"><code id="whole-id"></code></p></div></div>
+<noscript><p>The test needs JavaScript.</p></noscript>"""
 
 
 def clip_clock():
@@ -89,6 +145,8 @@ def controls():
 
 def media(app, image):
     slug = app["slug"]
+    if slug == "browser-fingerprint":
+        return f'<figure id="guide-preview" class="mini-guide">{fingerprint()}<figcaption>{escape(app["caption"])}</figcaption></figure>'
     width, height = app["dimensions"]
     picture = f'<img src="{image}" width="{width}" height="{height}" alt="{escape(app["alt"])}">'
     caption = f'<figcaption>{escape(app["caption"])}</figcaption>'
