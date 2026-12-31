@@ -2,4 +2,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://tiadiff.github.io/sitemap.xml
-Sitemap: https://tiadiff.github.io/dread-light/sitemap.xml

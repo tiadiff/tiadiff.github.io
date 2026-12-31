@@ -25,7 +25,6 @@ from content.releases import megabytes, validated
 from content.home import FILTERS, GITHUB, STANDALONE_PAGES, TOOLS
 
 SITE = ROOT / "_site"
-ELSEWHERE = ("/dread-light/",)  # Published by other repositories, on the same address
 WEIGHTS = {"400", "600", "700", "800", "normal", "bold", "inherit"}
 
 
@@ -96,7 +95,7 @@ class Page(HTMLParser):
 
 def exists(address):
     """Whether an address of this site leads to a file."""
-    if address.startswith(ELSEWHERE) or address in STANDALONE_PAGES.values():
+    if address in STANDALONE_PAGES.values():
         return True
     target = SITE / address.lstrip("/")
     return target.is_file() or (address.endswith("/") and (target / "index.html").is_file())
@@ -171,7 +170,7 @@ def check_search_routes(pages):
     for location in sorted(expected ^ set(alternates)):
         yield f"not the same in the sitemap: {location}"
     for repo, path in STANDALONE_PAGES.items():
-        if path != f"/{repo}/" or path in pages or path.startswith(ELSEWHERE):
+        if path != f"/{repo}/" or path in pages:
             yield f"{repo}: expected a distinct, case-sensitive project path"
         if path not in pages["/"].links or alternates.get(BASE + path):
             yield f"{repo}: expected a direct catalog link and no alternate languages"
@@ -555,11 +554,18 @@ def open_address(address):
         return problem
 
 
-def missing_sitemaps(robots):
-    """Both sites share this host, so crawlers need both maps in the root robots.txt."""
-    required = {f"{BASE}/sitemap.xml", f"{BASE}/dread-light/sitemap.xml"}
-    listed = set(re.findall(r"^Sitemap:[ \t]*(\S+)", robots, re.IGNORECASE | re.MULTILINE))
-    return sorted(required - listed)
+def check_robots(robots):
+    """Require one live sitemap declaration; duplicates and retired maps are errors."""
+    expected = f"{BASE}/sitemap.xml"
+    declarations = re.findall(r"^[ \t]*sitemap[ \t]*:[ \t]*([^#\r\n]*)", robots, re.I | re.M)
+    listed = Counter(value.strip() for value in declarations)
+    if not listed[expected]:
+        yield f"missing sitemap in robots.txt: {expected}"
+    for url, count in listed.items():
+        if url != expected:
+            yield f"unexpected sitemap in robots.txt: {url}"
+        if count > 1:
+            yield f"duplicate sitemap in robots.txt: {url}"
 
 
 def main():
@@ -569,7 +575,10 @@ def main():
     for name, values in (("title", [page.title for page in pages.values()]), ("description", [page.meta.get("description") for page in pages.values()])):
         problems += [f"the {name} is used more than once: {value}" for value, times in Counter(values).items() if times > 1]
     robots = (SITE / "robots.txt").read_text(encoding="utf-8")
-    problems += [f"missing sitemap in robots.txt: {url}" for url in missing_sitemaps(robots)]
+    problems += list(check_robots(robots))
+    for href in Page(SITE / "404.html").links:
+        if href.startswith("/") and not exists(href.partition("#")[0]):
+            problems.append(f"404 page: broken local link {href}")
 
     problems += list(check_search_routes(pages))
     problems += list(check_catalog(pages))

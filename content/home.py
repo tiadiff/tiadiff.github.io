@@ -11,7 +11,7 @@ DESCRIPTION = "Browse free tools by tiadiff for Windows, macOS and Creality 3D p
 H1 = "Free tools for everyday tasks"
 GITHUB = "https://github.com/tiadiff/"
 # Single-page projects hosted by their own repositories on this domain.
-# Use their exact GitHub Pages paths. Dread Light has its own sitemap.
+# Use their exact GitHub Pages paths.
 STANDALONE_PAGES = {
     "WindowSFix": "/WindowSFix/",
     "remove-shortcut-suffix": "/remove-shortcut-suffix/",
@@ -66,9 +66,6 @@ TOOLS = [
          "Keep “- Shortcut” out of the names of new Windows shortcuts. Numbers like (2) stay.",
          "shortcut name extension text rename label desktop icon lnk registry tweak file explorer batch script collegamento",
          STANDALONE_PAGES["remove-shortcut-suffix"], "Setup & download"),
-    Tool("Dread Light", "dread-light", "Windows · Games", "games windows", "game",
-         "Play a retro first-person shooter or explore its C# engine and level editors.",
-         "fps raycaster direct3d engine", "/dread-light/", "Game & manual"),
     Tool("VB-GBA", "GBA-Emulator-HelpWanted", "Windows · Games", "games windows", "game",
          "Run Game Boy Advance homebrew and step through the CPU in a Visual Basic .NET debugger.",
          "gb gba emulator vb.net development test suite", "/vb-gba/", "Download & tests"),
@@ -137,12 +134,12 @@ TOOLS = [
          "Open Game Boy files in a handheld-style window with an Xbox-compatible controller.",
          "gameboy emulator gbc xinput gamepad", "/gbz/", "Controls & download"),
     Tool("Two-player relay", "3dengine-server", "Node.js · Games", "games", "stream",
-         "Connect two players through a private room in the WebSocket relay used by Dread Light.",
+         "Connect two players in a private room using a Node.js WebSocket relay.",
          "multiplayer game server development", "#run-it", "Run the server"),
 ]
 
 
-# A voluntary bookmark link on the six landing pages, never a step to download.
+# A voluntary bookmark link on the landing pages, never a step to download.
 BOOKMARK = {
     "en": "To find LibreCodec again, give it a star on GitHub.",
     "it": "Per ritrovare LibreCodec, aggiungilo ai preferiti con una stella su GitHub.",

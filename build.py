@@ -862,7 +862,7 @@ def make_files(output):
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>This page does not exist</title>
 <meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/home.css"></head>
 <body><header class="wrap"><p class="who"><a href="/">tiadiff</a></p><h1>This page does not exist</h1>
-<p class="lead">Maybe you were looking for <a href="/librecodec/">LibreCodec</a>, <a href="/dread-light/">Dread Light</a> or the <a lang="it" href="/calcolo-tasse-rider/">calcolatore per i rider</a>.</p></header></body>
+<p class="lead">Maybe you were looking for <a href="/librecodec/">LibreCodec</a>, <a href="/">the software catalog</a> or the <a lang="it" href="/calcolo-tasse-rider/">calcolatore per i rider</a>.</p></header></body>
 </html>
 """, encoding="utf-8", newline="\n")
 
