@@ -33,6 +33,7 @@ COMMAND = "irm https://raw.githubusercontent.com/tiadiff/librecodecs-HEVC_HEIC_A
 LANGUAGES = ["en", "it", "de", "es", "fr", "pt"]
 GUIDES = ["hevc", "heic", "sound"]
 CHECKED = date(2026, 12, 30)  # When the guides of LibreCodec were last compared with their sources
+SOUND_CHECKED = date(2026, 12, 31)
 AUTHOR = {"@type": "Person", "name": "tiadiff", "url": "https://github.com/tiadiff"}
 
 MONTHS = {
@@ -423,6 +424,7 @@ class Codec:
 <section class="section" id="formats"><div class="wrap">
 <h2>{home["formats_title"]}</h2>
 <dl class="formats">{formats}</dl>
+<p><a href="/{self.path('sound')}#ac3">{home["sound_link"]}</a></p>
 </div></section>
 <section class="section tinted"><div class="wrap">
 <h2>{home["proof_title"]}</h2>
@@ -447,6 +449,7 @@ class Codec:
 
     def make_guide(self, key, siblings):
         guide, common = self.page(key), self.common
+        reviewed = SOUND_CHECKED if key == "sound" else CHECKED
         data = [
             {
                 "@type": "TechArticle",
@@ -454,7 +457,7 @@ class Codec:
                 "description": guide["description"],
                 "url": f"{BASE}/{self.path(key)}",
                 "inLanguage": self.module.LANGUAGE["html"],
-                "dateModified": CHECKED.isoformat(),
+                "dateModified": reviewed.isoformat(),
                 "author": AUTHOR,
                 "image": f"{BASE}/assets/og/librecodec-{self.code}.png",
                 "mainEntityOfPage": f"{BASE}/{self.path(key)}", "isPartOf": {"@id": SITE_ID},
@@ -487,7 +490,7 @@ class Codec:
 <div class="questions">{self.questions(guide["faq"])}</div>
 <h2>{common["more_guides"]}</h2>
 <ul class="more">{others}</ul>
-<div class="sources"><p>{common["sources"]}. {self.text(common["checked"])}.</p><ul>{sources}</ul></div>
+<div class="sources"><p>{common["sources"]}. {fill(common["checked"], date=long_date(reviewed, self.code))}.</p><ul>{sources}</ul></div>
 </article></main>{self.bottom(key, siblings)}"""
         return page, alternates
 

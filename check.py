@@ -312,6 +312,30 @@ def check_guides(pages):
             yield f"{path} is missing part of its guide"
 
 
+def check_sound_guides(pages):
+    """Distinguish the two Dolby labels and point to a real diagnostic, in every language."""
+    homes = pages["/librecodec/"].alternates
+    guides = pages["/librecodec/no-sound-dts-dolby/"].alternates
+    for code in LANGUAGES:
+        if not homes.get(code) or not guides.get(code):
+            yield f"{code}: missing audio guide or download page"
+            continue
+        path = guides[code].removeprefix(BASE)
+        page = pages.get(path)
+        home = pages.get(homes[code].removeprefix(BASE))
+        if not page or not home or path + "#ac3" not in home.links:
+            yield f"{code}: missing link to the AC-3 explanation"
+            continue
+        for name, field in [("title", page.title), ("description", page.meta.get("description", ""))]:
+            if not all(term in field for term in ("AC-3", "E-AC-3", "DTS", "Windows 11")):
+                yield f"{path}: missing audio format or system in {name}"
+        for term in ("24H2", "Dolby Digital (AC-3)", "Dolby Digital Plus (E-AC-3)", "lcctl.exe status", "lcctl.exe probe"):
+            if term not in page.words:
+                yield f"{path}: no visible information about {term}"
+        if not any(link.startswith("https://support.microsoft.com/") for link in page.links):
+            yield f"{path}: missing Windows support reference"
+
+
 def check_font_weights(pages):
     """Windows draws every weight of its system fonts as 400, 600, 700 or 800, but loads the font again for each other value."""
     sources = {f"/assets/{path.name}": path.read_text(encoding="utf-8") for path in sorted((SITE / "assets").glob("*.css"))}
@@ -424,6 +448,7 @@ def main():
     problems += list(check_guides(pages))
     problems += list(check_format_tools(pages))
     problems += list(check_font_weights(pages))
+    problems += list(check_sound_guides(pages))
     if "--downloads" in sys.argv or "--links" in sys.argv:
         problems += list(check_downloads(pages))
         problems += list(check_model_files())

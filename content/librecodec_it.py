@@ -70,12 +70,13 @@ HOME = {
     "proof_alone": "Windows da solo",
     "proof_with": "Con LibreCodec 0.15.0",
     "proof_note": "Con i file di un computer normale, Windows da solo va molto meglio di così. <a href=\"{repo}/blob/main/CHANGELOG.md\">Come è stato misurato</a>.",
+    "sound_link": "Controlla la traccia audio se il video è muto",
     "formats_title": "Che cosa apre",
     "formats": [
         ("Video", "HEVC (H.265) e AV1, anche in HDR, VVC, VP9, MPEG-2, VC-1, H.264 a 10 bit"),
         ("Da videocamere e montaggio", "ProRes, DNxHD e DNxHR, CineForm, HEVC e H.264 in 4:2:2, file MXF"),
         ("Foto e immagini", "HEIC, AVIF, JPEG XL, Photoshop, OpenEXR, SVG e altre, con le miniature in Esplora file"),
-        ("Audio", "Dolby Digital, TrueHD, DTS e DTS-HD, Opus e AAC multicanale, Monkey's Audio, DSD"),
+        ("Audio", "Dolby Digital (AC-3), Dolby Digital Plus (E-AC-3), TrueHD, DTS e DTS-HD, Opus e AAC multicanale, Monkey's Audio, DSD"),
         ("Sottotitoli", "Televideo e DVB delle registrazioni TV, compresa la pagina 777 di Rai e Mediaset, Blu-ray, DVD e WebVTT"),
         ("File interrotti e vecchi", "Registrazioni interrotte di OBS Studio, RealMedia, video Flash e circa 280 tipi di file che Windows non conosce"),
     ],
@@ -196,8 +197,8 @@ HEIC = {
 }
 
 SOUND = {
-    "title": "Video senza audio su Windows 11: DTS, Dolby Digital e TrueHD",
-    "description": "Video senza audio su Windows 11? Controlla l’uscita, scegli la traccia e identifica DTS, TrueHD o Dolby Digital prima di installare un codec.",
+    "title": "Video senza audio su Windows 11: AC-3, E-AC-3 e DTS",
+    "description": "Il video MKV o MP4 si vede ma non si sente? Verifica la traccia AC-3, E-AC-3 o DTS e scopri perché Dolby Digital può mancare su Windows 11 24H2.",
     "nav": "Video senza audio",
     "h1": "Il video si vede su Windows 11, ma non si sente",
     "answer": "Se anche la musica è muta, controlla volume e uscita audio. Se succede solo con un filmato, prova un’altra traccia. Un decoder mancante è una possibilità, non l’unica causa.",
@@ -206,15 +207,19 @@ SOUND = {
 <p>Apri il file in <a href="https://mediaarea.net/en/MediaInfo">MediaInfo</a>. Nella sezione <em>Audio</em> leggi il campo <em>Formato</em> della traccia selezionata, non quello della sezione Video. MP4 e MKV indicano il contenitore, non il codec audio.</p>
 
 <h2>Quale audio conosce Windows 11</h2>
-<div class="table"><table>
-<thead><tr><th>Formato</th><th>Dove si trova</th><th>Windows 11 da solo</th><th>Con LibreCodec</th></tr></thead>
+<div class="table" role="region" aria-label="Video senza audio" tabindex="0"><table>
+<thead><tr><th scope="col">Formato</th><th scope="col">Dove si trova</th><th scope="col">Windows 11 da solo</th><th scope="col">Con LibreCodec</th></tr></thead>
 <tbody>
-<tr><th>AAC, MP3, FLAC</th><td>Telefoni, web, musica</td><td>Sì</td><td>Sì</td></tr>
-<tr><th>Dolby Digital (AC-3)</th><td>Registrazioni TV, DVD, film</td><td>Non incluso dalla 24H2</td><td>Sì</td></tr>
-<tr><th>DTS, DTS-HD</th><td>Film da Blu-ray, file <code>.mkv</code></td><td>No</td><td>Sì</td></tr>
-<tr><th>Dolby TrueHD</th><td>Film da Blu-ray</td><td>No</td><td>Sì</td></tr>
+<tr><th scope="row">AAC, MP3, FLAC</th><td>Telefoni, web, musica</td><td>Sì</td><td>Sì</td></tr>
+<tr><th scope="row">Dolby Digital (AC-3)</th><td>Registrazioni TV, DVD, film</td><td>Non di serie dalla 24H2</td><td>Sì</td></tr>
+<tr><th scope="row">Dolby Digital Plus (E-AC-3)</th><td>File MKV e MP4</td><td>Dipende dai decoder installati</td><td>Sì</td></tr>
+<tr><th scope="row">DTS, DTS-HD</th><td>Film da Blu-ray, file <code>.mkv</code></td><td>No</td><td>Sì</td></tr>
+<tr><th scope="row">Dolby TrueHD</th><td>Film da Blu-ray</td><td>No</td><td>Sì</td></tr>
 </tbody></table></div>
-<p>Microsoft spiega che molti produttori di PC aggiungono da soli il decoder per Dolby Digital. Per questo un film può sentirsi su un PC e restare muto su un altro con lo stesso Windows.</p>
+
+<h2 id="ac3">Perché lo stesso video è muto solo su un PC?</h2>
+<p>Da Windows 11 24H2, in un’installazione pulita può mancare il decoder AC-3. L’aggiornamento alla 24H2 lo conserva se era già presente. Anche il produttore del PC può averlo preinstallato.</p>
+<p>Un esempio: un film ha una traccia inglese in AAC e una italiana in AC-3. Se senti quella inglese, gli altoparlanti funzionano. Seleziona quella italiana e controllane il formato prima di cambiare le impostazioni.</p>
 
 <h2>Aggiungi i decoder che mancano</h2>
 {install}
@@ -226,14 +231,20 @@ SOUND = {
 <li><strong>Chiudi del tutto il lettore</strong> e riaprilo. Cerca i nuovi decoder solo in quel momento.</li>
 <li><strong>I film protetti</strong> dei Blu-ray e dei servizi di streaming non funzionano con LibreCodec.</li>
 </ul>
+
+<h2 id="decoder">Controlla il decoder attivo dopo l’installazione</h2>
+<p>Apri il terminale nella cartella di installazione di LibreCodec ed esegui <code>.\\lcctl.exe status</code>. Sotto <strong>AUDIO</strong> cerca la riga della traccia. Un trattino nella colonna del decoder indica che lo strumento non ne ha trovato uno. Un nome, da solo, non garantisce che il file si apra.</p>
+<p>Per provare il file, esegui <code>.\\lcctl.exe probe "C:\\Videos\\film.mkv"</code> sostituendo il percorso con il tuo. Se l’audio viene decodificato, riapri il lettore e verifica la traccia e il volume dell’app. Il riconoscitore nel browser identifica il video, non le tracce audio.</p>
 """,
     "faq": [
-        ("Perché prima di reinstallare Windows si sentiva?", "Da Windows 11 24H2 il decoder AC-3 non è incluso di serie. Il produttore del PC può averlo aggiunto e una nuova installazione può non avere gli stessi decoder. Controlla prima il formato della traccia."),
+        ("AC3 ed EAC3 sono la stessa cosa?", "No. AC3 o AC-3 indica Dolby Digital. EAC3, E-AC-3 o DD+ indica Dolby Digital Plus. LibreCodec decodifica entrambi. L’estensione del file non dice quale traccia hai selezionato."),
         ("Posso convertire l'audio?", "Sì. HandBrake, che è gratuito, può creare una copia del film con l'audio in AAC. Ci vuole tempo per ogni film."),
         ("Funziona anche con le registrazioni TV?", "Sì. LibreCodec ne mostra anche i sottotitoli, televideo compreso, che Windows tralascia."),
     ],
     "sources": [
         ("Microsoft: i codec inclusi in Windows (in inglese)", "https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/supported-codecs"),
+        ("Microsoft: AC-3 e Windows 11 24H2", "https://support.microsoft.com/it-it/windows/apps/windowsmediaplayer/troubleshoot-windows-media-player-errors"),
+        ("LibreCodec: come identificare il decoder attivo (in inglese)", "https://github.com/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/blob/main/docs/troubleshooting.md"),
     ],
 }
 
