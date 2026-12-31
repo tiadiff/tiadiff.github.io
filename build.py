@@ -19,7 +19,7 @@ from pathlib import Path
 
 from content import home as catalog
 from content import format_check, guide_extras, handbook, sparkx
-from content.releases import REPO, find_release
+from content.releases import REPO, find_release, megabytes
 from content.apps import APPS
 from content.icons import icon
 
@@ -209,7 +209,7 @@ class Codec:
             "repo": REPO,
             "home": "/" + self.path("home"),
             "version": release["version"],
-            "size": round(release["size"] / 1_000_000),
+            "size": megabytes(release["size"], self.code),
             "date": long_date(CHECKED, self.code),
         }
         self.values["download"] = self.get_button("get")
@@ -235,9 +235,10 @@ class Codec:
         )
         common = self.common
         version = html.escape(common["version"])
-        note = fill(common["download_note"], size=round(self.release["size"] / 1_000_000))
+        size = f'<span data-release-size>{megabytes(self.release["size"], self.code)}</span>'
+        note = fill(common["download_note"], size=size)
         return (
-            f'<div class="{style}"><a class="button" data-download href="{self.release["url"]}">{icon} {common["download"]}</a>'
+            f'<div class="{style}"><a class="button" data-download="{self.release["version"]}" data-bytes="{self.release["size"]}" href="{self.release["url"]}">{icon} {common["download"]}</a>'
             f'<p class="under-button"><span data-version="{version}">{fill(common["version"], version=self.release["version"])}</span>. {note}</p></div>'
         )
 
@@ -304,7 +305,7 @@ class Codec:
             "softwareVersion": self.release["version"],
             "datePublished": self.release["date"],
             "downloadUrl": self.release["url"],
-            "fileSize": f"{round(self.release['size'] / 1_000_000)} MB",
+            "fileSize": f"{megabytes(self.release['size'])} MB",
             "license": "https://opensource.org/license/mit",
             "isAccessibleForFree": True,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -379,7 +380,7 @@ class Codec:
         page = head(
             language=self.module.LANGUAGE["html"], og=self.module.LANGUAGE["og"], title=home["title"], description=home["description"],
             path=self.path("home"), picture=f"librecodec-{self.code}.png", picture_text=home["h1"], styles=["librecodec.css", "librecodec.svg"],
-            scripts=["librecodec.js"], data=data, alternates=alternates)
+            scripts=["librecodec.js", "release.js"], data=data, alternates=alternates)
         page += f"""
 <body>{self.top("home", siblings)}
 <main id="main">
@@ -463,7 +464,7 @@ class Codec:
         page = head(
             language=self.module.LANGUAGE["html"], og=self.module.LANGUAGE["og"], title=guide["title"], description=guide["description"],
             path=self.path(key), picture=f"librecodec-{self.code}.png", picture_text=self.module.HOME["h1"], styles=["librecodec.css", "librecodec.svg"],
-            scripts=["librecodec.js"], data=data, alternates=alternates)
+            scripts=["librecodec.js", "release.js"], data=data, alternates=alternates)
         page += f"""
 <body>{self.top(key, siblings)}
 <main id="main" class="wrap"><article class="article">
@@ -680,8 +681,8 @@ def catalog_card(tool, release):
         if not release["url"].startswith(REPO + "/releases/download/"):
             raise ValueError("Expected a LibreCodec release on GitHub")
         extra = f"""<div class="primary-action">
-<a class="button" href="{esc(release['url'])}" data-bytes="{release['size']}">{icon('download')} Download for Windows</a>
-<span>v{esc(release['version'])} · ZIP · {size_label(release['size'])}</span></div>"""
+<a class="button" href="{esc(release['url'])}" data-download="{release['version']}" data-bytes="{release['size']}">{icon('download')} Download for Windows</a>
+<span><span data-version="v{{version}}">v{esc(release['version'])}</span> · ZIP · <span data-release-size>{megabytes(release['size'])}</span> MB</span></div>"""
         art = f"""<div class="media-stack" aria-hidden="true">
 <div><svg viewBox="0 0 160 120">{PICTURES[0]}</svg>HEIC</div>
 <div><svg viewBox="0 0 160 120">{PICTURES[1]}</svg>HEVC</div></div>"""
@@ -723,7 +724,7 @@ def make_home(output, release):
     page = head(
         language="en", og="en_US", title=catalog.TITLE, description=catalog.DESCRIPTION,
         path="", picture="home.png", picture_text=catalog.H1, theme="#103044",
-        styles=["home.css", "tiadiff.svg"], scripts=["home.js"], data=data)
+        styles=["home.css", "tiadiff.svg"], scripts=["home.js", "release.js"], data=data)
     tabs = "".join(
         f'<button type="button" data-filter="{key}" aria-pressed="{str(key == "all").lower()}">{html.escape(name)}</button>'
         for key, name in catalog.FILTERS)
@@ -860,6 +861,9 @@ def main():
     output.mkdir(parents=True)
     make_home(output, release)
     make_librecodec(output, release)
+    head_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    manifest = {**release, "revision": head_commit.stdout.strip()}
+    (output / "librecodec/release.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     make_rider(output)
     make_files(output)
     print(f"{len(PAGES)} pages in {output}, LibreCodec {release['version']}")

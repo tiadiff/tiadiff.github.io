@@ -2,6 +2,7 @@
 
     python indexnow.py         the pages of _site whose text has changed today
     python indexnow.py --all   all of them
+    python indexnow.py --release   the catalog and LibreCodec download pages (add --today for other changes)
 
 The file with the key, in static, proves that the request comes from who owns the site.
 """
@@ -14,9 +15,24 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from build import BASE, ROOT
+from importlib import import_module
+
+from build import BASE, LANGUAGES, ROOT
 
 SERVICE = "https://api.indexnow.org/indexnow"
+
+
+def targets(pages, *, release=False, today=True):
+    """A release changes the catalog and downloads, never the isolated format checker."""
+    checkers = set()
+    if release:
+        for code in LANGUAGES:
+            slug = import_module(f"content.librecodec_{code}").LANGUAGE["slugs"]["check"]
+            folder = "" if code == "en" else f"{code}/"
+            checkers.add(f"{BASE}/librecodec/{folder}{slug}/")
+    current = date.today().isoformat()
+    return [(url, changed) for url, changed in pages if (today and changed == current) or
+            (release and (url == BASE + "/" or (url.startswith(BASE + "/librecodec/") and url not in checkers)))]
 
 
 def main():
@@ -24,7 +40,8 @@ def main():
     sitemap = (ROOT / "_site/sitemap.xml").read_text(encoding="utf-8")
     pages = re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", sitemap)
     if "--all" not in sys.argv:
-        pages = [(address, changed) for address, changed in pages if changed == date.today().isoformat()]
+        release = "--release" in sys.argv
+        pages = targets(pages, release=release, today=not release or "--today" in sys.argv)
     if not pages:
         print("No page has changed today")
         return

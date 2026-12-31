@@ -42,21 +42,4 @@
       hint.hidden = false;
     }
   }
-
-  // The page is made once a day. If there is a newer version than it knows, the button gets it.
-  const buttons = document.querySelectorAll('[data-download]');
-  if (buttons.length) {
-    fetch('https://api.github.com/repos/tiadiff/librecodecs-HEVC_HEIC_AV1_MPEG2_DTS/releases/latest')
-      .then((answer) => (answer.ok ? answer.json() : Promise.reject(answer.status)))
-      .then((release) => {
-        const file = release.assets.find((asset) => /^HEVC-HEIC-and-More-LibreCodec-[\d.]+\.zip$/.test(asset.name));
-        if (!file) return;
-        for (const button of buttons) button.href = file.browser_download_url;
-        const version = release.tag_name.replace(/^v/, '');
-        for (const place of document.querySelectorAll('[data-version]')) {
-          place.textContent = place.dataset.version.replace('{version}', version);
-        }
-      })
-      .catch(() => {});
-  }
 })();

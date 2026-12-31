@@ -5,9 +5,11 @@ from copy import deepcopy
 from importlib import import_module
 from unittest.mock import patch
 
-from build import LANGUAGES
+from build import BASE, LANGUAGES
+from refresh import decide
+from indexnow import targets
 from content import handbook
-from content.releases import REPO, find_release, from_github, parts, validated
+from content.releases import REPO, find_release, from_github, megabytes, parts, validated
 
 
 def release(version="0.16.0"):
@@ -76,3 +78,34 @@ class StableRelease(unittest.TestCase):
                         self.assertIn("0.16.0", item["body"])
                         self.assertNotIn(item["slug"], module.LANGUAGE["slugs"].values())
                         self.assertTrue(item["faq"] and item["sources"], key)
+
+
+class Refresh(unittest.TestCase):
+    def test_scheduled_updates_skip_identical_snapshots(self):
+        current = from_github(release())
+        live = dict(current, revision="first")
+        self.assertFalse(decide(current, live, "first", poll=True)["rebuild"])
+        self.assertTrue(decide(current, live, "second", poll=True)["rebuild"])
+        self.assertTrue(decide(current, live, "first", poll=False)["rebuild"])
+        self.assertFalse(decide(current, live, "first", poll=False)["updated"])
+        self.assertTrue(decide(current, None, "first", poll=True)["rebuild"])
+        self.assertTrue(decide(dict(current, size=1234), live, "first", poll=True)["updated"])
+        newer = from_github(release("0.17.0"))
+        self.assertTrue(decide(newer, live, "first", poll=True)["updated"])
+        with self.assertRaises(ValueError):
+            decide(from_github(release("0.15.0")), live, "first", poll=False)
+
+    def test_display_sizes(self):
+        for code in LANGUAGES:
+            decimal = "." if code in ("en", "ja", "ko") else ","
+            self.assertEqual(megabytes(19151025, code), "19" + decimal + "2")
+        self.assertEqual(megabytes(23350000), "23.4")
+        self.assertEqual(megabytes(23349999), "23.3")
+
+    def test_release_notifications_do_not_include_other_projects_or_the_checker(self):
+        pages = [(BASE + path, "2000-01-01") for path in [
+            "/", "/librecodec/", "/librecodec/it/", "/librecodec/check-file-format/",
+            "/librecodec/it/riconosci-formato/", "/dread-light/", "/WindowSFix/",
+        ]]
+        self.assertEqual(targets(pages, release=True, today=False), pages[:3])
+        self.assertEqual(targets(pages, today=True), [])

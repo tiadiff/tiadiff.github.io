@@ -23,7 +23,7 @@ The source of **[tiadiff's software catalog](https://tiadiff.github.io/)**. Find
 | [SPARKX i7 CAD](https://tiadiff.github.io/sparkx-i7-cad/) | Compare two static reference models, with and without CFS Nano, and select a FreeCAD or STL file |
 | [All the programs](https://tiadiff.github.io/) | Search by task or filter by platform. Every project is also linked without JavaScript. |
 
-The pages are plain HTML. They set no cookies, track nobody and load nothing from other sites, except the number of the latest version of LibreCodec, which comes from GitHub.
+The pages are plain HTML. They set no cookies, track nobody and load nothing from other sites, except for one request without cookies to the GitHub releases API on pages that offer LibreCodec. No search terms or file information go with it.
 
 ## Check a photo or a video
 
@@ -39,7 +39,7 @@ The German, Spanish, French and Portuguese pages have not been read by a native 
 
 ## Update a download
 
-The [catalog](content/home.py) links each project to a guide, release or README section. Search runs in the browser and sends no requests. The [setup guides](content/apps.py) list reviewed release tags, filenames and sizes in bytes. Update those together and check the system requirements and screenshots. An older guide always links to the current release as well. LibreCodec is refreshed separately by the daily build.
+The [catalog](content/home.py) links each project to a guide, release or README section. Search runs in the browser and sends no requests. The [setup guides](content/apps.py) list reviewed release tags, filenames and sizes in bytes. Update those together and check the system requirements and screenshots. An older guide always links to the current release as well. LibreCodec has its own automatic release check.
 
 Run `python build.py` followed by `python check.py --downloads` to compare the links and byte counts with GitHub's public release metadata. This does not request any archive, change the download counters or test the binaries. For an offline check, use `python build.py --offline` and `python check.py`.
 
@@ -85,7 +85,13 @@ Then open <http://localhost:8000>.
 | [`pictures.py`](pictures.py) | Makes the pictures shown beside a link in chats and social networks |
 | [`indexnow.py`](indexnow.py) | Tells Bing and the other engines of IndexNow which pages have changed |
 
-GitHub makes and publishes the site at every change, and once a day to show the latest version of LibreCodec.
+### Publishing LibreCodec
+
+On each page load, [release.js](assets/release.js) checks the latest stable release once, without credentials or a referrer. It updates the URL, version, byte count, decimal MB and applicable structured data as one change. If the API fails, the original HTML still works. This script never runs in the file checker. Run `node --test tests/release.test.js` to check the browser rules.
+
+The [Pages workflow](.github/workflows/pages.yml) deploys on pushes to main, manual runs and a daily full build (05:17 UTC). It also [compares](refresh.py) GitHub's latest stable release with the [public manifest](https://tiadiff.github.io/librecodec/release.json) at minutes 07, 22, 37 and 52. Unchanged scheduled checks skip the full build and deployment. A new stable archive, a corrected byte count or a new revision triggers a build. The same verified record feeds the catalog, HTML, structured data, download links, sitemap and post-deployment IndexNow notification. Pull requests use the offline snapshot and do not deploy. Failed release checks and regressions cannot replace the live pages with an older snapshot.
+
+Schedules are not real-time notifications. [GitHub may delay scheduled runs or disable them after 60 days of repository inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). To publish immediately after a release, run the Site workflow on main (`gh workflow run pages.yml --repo tiadiff/tiadiff.github.io --ref main`). No cross-repository write credential is required by the site. Refresh the tracked offline snapshot from the verified manifest when a new release is reviewed; omit its `revision` field.
 
 ## Licence
 

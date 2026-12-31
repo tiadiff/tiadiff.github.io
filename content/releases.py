@@ -78,3 +78,10 @@ def find_release(offline=False, *, required=False):
             raise
         print(f"Cannot confirm the release ({problem}): using version {known['version']}")
         return known
+
+
+def megabytes(size, code="en"):
+    """Decimal MB to one place, with the same half-up rounding as the browser."""
+    value = (size + 50_000) // 100_000
+    separator = "." if code in ("en", "ja", "ko") else ","
+    return f"{value // 10}{separator}{value % 10}"

@@ -6,7 +6,8 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: '17 5 * * *' # The pages show the latest version of LibreCodec
+    - cron: '7,22,37,52 * * * *' # metadata only when the site and release already match
+    - cron: '17 5 * * *' # daily full build
   workflow_dispatch:
 
 permissions:
@@ -17,7 +18,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      rebuild: ${{ steps.probe.outputs.rebuild }}
+      updated: ${{ steps.probe.outputs.updated }}
+      record: ${{ steps.probe.outputs.record }}
+    steps:
+      - name: Read just the release checker and snapshot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /content/releases.py
+            /release.json
+            /refresh.py
+      - name: Verify the latest stable ZIP and compare the public manifest
+        id: probe
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          POLL_ONLY: ${{ github.event.schedule == '7,22,37,52 * * * *' }}
+        run: python3 refresh.py
+
   build:
+    needs: release
+    if: >-
+      !cancelled() && (needs.release.result == 'skipped' ||
+      (needs.release.result == 'success' && needs.release.outputs.rebuild == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -30,12 +60,20 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
-      - name: Test the formulas for riders
-        run: node --test tests/rider.test.js
-      - name: Make the pages
-        run: python build.py
+      - name: Test the release gate, checker, guide tools and calculators
+        run: |
+          python -m unittest discover -s tests
+          node --test tests/*.test.js
+      - name: Make the pages from the verified record (offline snapshot for pull requests)
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          RECORD: ${{ needs.release.outputs.record }}
+          FOR_PUBLICATION: ${{ needs.release.result == 'success' }}
+        run: |
+          if [ "$FOR_PUBLICATION" = true ]; then
+            test -n "$RECORD"
+            printf '%s\n' "$RECORD" > release.json
+          fi
+          python build.py --offline
       - name: Look for mistakes
         run: python check.py
       - name: Upload the pages
@@ -61,8 +99,10 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   announce:
-    if: github.event_name == 'push'
-    needs: deploy
+    needs: [release, deploy]
+    if: >-
+      needs.deploy.result == 'success' &&
+      (github.event_name == 'push' || needs.release.outputs.updated == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -71,7 +111,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Tell the search engines what has changed
+      - name: Notify IndexNow of changed pages from the same snapshot
+        env:
+          RECORD: ${{ needs.release.outputs.record }}
+          UPDATED: ${{ needs.release.outputs.updated }}
         run: |
+          test -n "$RECORD"
+          printf '%s\n' "$RECORD" > release.json
           python3 build.py --offline
-          python3 indexnow.py
+          flags=()
+          if [ "$UPDATED" = true ]; then flags+=(--release); fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then flags+=(--today); fi
+          python3 indexnow.py "${flags[@]}"

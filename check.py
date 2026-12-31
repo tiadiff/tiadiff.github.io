@@ -21,6 +21,7 @@ from urllib.parse import urldefrag, urljoin
 from build import BASE, LANGUAGES, REPO, ROOT, destination
 from content import format_check, guide_extras, handbook, sparkx
 from content.apps import APPS
+from content.releases import megabytes, validated
 from content.home import FILTERS, GITHUB, STANDALONE_PAGES, TOOLS
 
 SITE = ROOT / "_site"
@@ -337,6 +338,37 @@ def check_sound_guides(pages):
             yield f"{path}: missing Windows support reference"
 
 
+def check_release_data(pages):
+    """All download pages must work and agree even if JavaScript and GitHub are unavailable."""
+    try:
+        record = validated(json.loads((SITE / "librecodec/release.json").read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError, TypeError) as problem:
+        yield f"invalid LibreCodec manifest: {problem}"
+        return
+    expected = {
+        "softwareVersion": record["version"], "datePublished": record["date"],
+        "downloadUrl": record["url"], "fileSize": megabytes(record["size"]) + " MB",
+    }
+    homes = set(pages["/librecodec/"].alternates.values())
+    for path, page in pages.items():
+        has_download = path == "/" or (path.startswith("/librecodec/") and "local-file" not in page.ids)
+        if not has_download:
+            if "/assets/release.js" in page.scripts:
+                yield f"{path}: unnecessary version request"
+            continue
+        if page.scripts.count("/assets/release.js") != 1 or page.sizes != {record["url"]: record["size"]}:
+            yield f"{path}: missing release lookup or incorrect ZIP and byte count"
+        size = megabytes(record["size"], page.language[:2])
+        if (f'<span data-release-size>{size}</span>' not in page.source or
+                f'data-download="{record["version"]}"' not in page.source or record["version"] not in page.words):
+            yield f"{path}: version or visible file size differs from manifest"
+        if page.canonical in homes:
+            apps = [item for data in page.data for item in json.loads(data)["@graph"]
+                    if item["@type"] == "SoftwareApplication" and item.get("name") == "LibreCodec"]
+            if len(apps) != 1 or any(apps[0].get(key) != value for key, value in expected.items()):
+                yield f"{path}: LibreCodec structured data differ from the release"
+
+
 def check_handbook(pages):
     """A complete family or no family, according to the static release on the download page."""
     home = pages["/librecodec/"]
@@ -499,6 +531,7 @@ def main():
     problems += list(check_font_weights(pages))
     problems += list(check_sound_guides(pages))
     problems += list(check_handbook(pages))
+    problems += list(check_release_data(pages))
     if "--downloads" in sys.argv or "--links" in sys.argv:
         problems += list(check_downloads(pages))
         problems += list(check_model_files())
