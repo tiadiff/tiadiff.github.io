@@ -68,7 +68,7 @@ APPS = {
                 ('Printer', 'Made on a Creality SparkX i7, and meant for the K1 and K1 Max too'),
                 ('Speed', 'About 17 ms to turn 640 × 360 into 1080p on a GeForce RTX 4070, with 580 MB of video memory'),
                 ('On a slower card', 'Choose a smaller input in the panel'),
-                ('Two graphics cards', 'If the picture is slow, set Python to High performance in Settings > System > Display > Graphics'),
+                ('Two graphics cards', 'It takes the faster one, also when Windows is set to save power'),
                 ('Network', 'The server listens only on your own PC, and nothing goes to a cloud'),
             ],
         },
@@ -78,9 +78,9 @@ APPS = {
         'related': ['creality-sparkx-widgety', 'awesome-sparkx-i7'],
         'slug': 'creality-print-vision-ai',
         'dimensions': (308, 470),
-        'tag': 'v1.1.4',
+        'tag': 'v1.1.5',
         'files': [
-            ('Download for Windows', 'Creality-Print-VisionAI-v1.1.4.zip', 2783717),
+            ('Download for Windows', 'Creality-Print-VisionAI-v1.1.5.zip', 2784738),
         ],
     },
 
