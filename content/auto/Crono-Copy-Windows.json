@@ -1,0 +1,162 @@
+{
+ "tool": {
+  "name": "Crono-Copy for Windows",
+  "repo": "Crono-Copy-Windows",
+  "platform": "Windows · x64",
+  "filters": "windows",
+  "icon": "copy",
+  "summary": "Find a copied paragraph or screenshot without leaving your keyboard.",
+  "terms": "clipboard clipboard history clipboard manager clipboard monitor copy paste csharp dotnet lightweight paste productivity system tray tray app utility windows 11 winforms c#",
+  "path": "/crono-copy-windows/",
+  "action": "Download & setup",
+  "language": "en"
+ },
+ "guide": {
+  "title": "Crono-Copy for Windows: clipboard history near the clock",
+  "description": "Find a copied paragraph or screenshot without leaving your keyboard. Press Ctrl+Shift+V, search the last 200 text and image entries.",
+  "subtitle": "Find a copied paragraph or screenshot without leaving your keyboard",
+  "intro": "Press Ctrl+Shift+V, search the last 200 text and image entries, preview the result and press Enter to put it back on the clipboard.",
+  "platform": "Windows · x64",
+  "category": "UtilitiesApplication",
+  "note": "Requires the .NET 10 Desktop Runtime. Version 2 saves text and images on your PC across restarts. It does not filter passwords, private messages or sensitive screenshots. The download is not digitally signed.",
+  "choice": "Get Crono-Copy for Windows",
+  "steps": [
+   [
+    "Install the Microsoft .NET 10 Desktop Runtime",
+    "Install the Microsoft .NET 10 Desktop Runtime for Windows x64 if it is not already installed."
+   ],
+   [
+    "Exit any older instance from the tray menu",
+    "Download the Windows ZIP from Releases, not the source archive. Extract the entire ZIP into a folder you control."
+   ],
+   [
+    "Open CronoCopy.exe",
+    "Keep icon.ico and the other files beside it. The app runs in the notification area near the clock."
+   ]
+  ],
+  "tip": [
+   "Something not working?",
+   "Look at the open issues on GitHub first. If yours is new, write which version you use and what you expected."
+  ],
+  "table": {
+   "title": "Shortcuts",
+   "head": [
+    "Action",
+    "Shortcut"
+   ],
+   "rows": [
+    [
+     "Open or hide history",
+     "Ctrl+Shift+V or click the tray icon"
+    ],
+    [
+     "Focus search",
+     "Ctrl+F"
+    ],
+    [
+     "Move through results",
+     "↑ / ↓ or Page Up / Page Down"
+    ],
+    [
+     "Copy the selected item again",
+     "Enter or click a row"
+    ],
+    [
+     "Copy one of the first nine results",
+     "Alt+1 through Alt+9"
+    ],
+    [
+     "Pin or unpin",
+     "Ctrl+P or right-click a row"
+    ],
+    [
+     "Open the full viewer",
+     "Ctrl+Enter or Ctrl+click a row"
+    ]
+   ]
+  },
+  "facts": {
+   "title": "At a glance",
+   "rows": [
+    [
+     "Version",
+     "2.0.0, published on 1 January 2027"
+    ],
+    [
+     "Runs on",
+     "Windows · x64"
+    ],
+    [
+     "Download",
+     "ZIP, 130 kB"
+    ],
+    [
+     "Written in",
+     "C#"
+    ],
+    [
+     "Licence",
+     "MIT"
+    ]
+   ],
+   "source": [
+    "Release notes on GitHub",
+    "https://github.com/tiadiff/Crono-Copy-Windows/releases/tag/v2.0.0"
+   ]
+  },
+  "help": [
+   "Read the whole guide",
+   "#readme"
+  ],
+  "related": [
+   "Crono-Copy",
+   "FreePDF"
+  ],
+  "requirements": [
+   [
+    ".NET 10 Desktop Runtime",
+    "https://dotnet.microsoft.com/download/dotnet/10.0"
+   ]
+  ],
+  "slug": "crono-copy-windows",
+  "keywords": [
+   "clipboard",
+   "clipboard-history",
+   "clipboard-manager",
+   "clipboard-monitor",
+   "copy",
+   "copy-paste",
+   "csharp",
+   "dotnet",
+   "lightweight",
+   "paste",
+   "productivity",
+   "system-tray"
+  ],
+  "generated": true,
+  "hint": "Release v2.0.0 of 1 January 2027. The file comes straight from the project on GitHub.",
+  "tag": "v2.0.0",
+  "files": [
+   [
+    "Download for Windows",
+    "Crono-Copy-Windows-2.0.0-win-x64.zip",
+    129698
+   ]
+  ],
+  "published": "2027-01-01",
+  "licence": "MIT",
+  "image": "apps/crono-copy-windows-v2-0-0.webp",
+  "dimensions": [
+   1160,
+   764
+  ],
+  "alt": "Crono-Copy in dark mode: pinned items and recent clips on the left, a selected mountain illustration on the right",
+  "caption": "Crono-Copy in dark mode: pinned items and recent clips on the left, a selected mountain illustration on the right.",
+  "cover": "crono-copy-windows-v2-0-0.png"
+ },
+ "over": "v1.0.1",
+ "made": {
+  "picture": "e4a685014837eb62",
+  "cover": "9e2daa6891e8151f"
+ }
+}

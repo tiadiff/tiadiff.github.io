@@ -1,0 +1,158 @@
+{
+ "tool": {
+  "name": "Fast System Equalizer",
+  "repo": "Fast-SystemEqualizer",
+  "platform": "Windows 10 or 11 · x64",
+  "filters": "windows",
+  "icon": "sliders",
+  "summary": "A ten-band Windows interface for Equalizer APO.",
+  "terms": "audio audio equalizer bass bass boost boost csharp dotnet gui headphones music sound system tray tray app windows 11 wpf c#",
+  "path": "/fast-system-equalizer/",
+  "action": "Compare presets",
+  "language": "en"
+ },
+ "guide": {
+  "title": "Fast System Equalizer: ten-band Windows interface for Equalizer APO",
+  "description": "Fast System Equalizer is a ten-band Windows interface for Equalizer APO. Free download, requirements and first steps.",
+  "subtitle": "A ten-band Windows interface for Equalizer APO",
+  "intro": "Adjust the sliders or switch presets from the system tray and hear the changes in real time.",
+  "platform": "Windows 10 or 11 · x64",
+  "category": "MultimediaApplication",
+  "note": "Requires Equalizer APO and the .NET 10 Desktop Runtime. The executable is unsigned.",
+  "choice": "Get Fast System Equalizer",
+  "steps": [
+   [
+    "Install Equalizer APO",
+    "In Device Selector, select the speakers or headphones you use, let the test finish and restart Windows if prompted."
+   ],
+   [
+    "Install the .NET 10 Desktop Runtime for Windows x64",
+    "Install the .NET 10 Desktop Runtime for Windows x64 if you don’t have it."
+   ],
+   [
+    "Download the ZIP above",
+    "Download the ZIP above, extract all files and run SystemEqualizer.exe. The executable is unsigned. The app starts in the system tray, near the clock."
+   ],
+   [
+    "Double-click the tray icon to open the sliders",
+    "Double-click the tray icon to open the sliders, or right-click it to switch presets without opening the window."
+   ]
+  ],
+  "tip": [
+   "Updating from v1.0.1?",
+   "Exit the old app from the tray before starting v1.1.0. The new version reads your saved curve without overwriting it. If it doesn’t match a new preset, the window shows Manuale (custom)."
+  ],
+  "table": {
+   "title": "Presets and controls",
+   "head": [
+    "Button",
+    "Effect"
+   ],
+   "rows": [
+    [
+     "Neutro · Flat",
+     "Resets all ten bands and the app's preamp to 0 dB."
+    ],
+    [
+     "Bassi · Bass",
+     "Emphasizes 64–125 Hz and softens the highs."
+    ],
+    [
+     "Voce · Speech",
+     "Brings dialogue forward by emphasizing 1–4 kHz and reducing low-frequency rumble."
+    ],
+    [
+     "Alti · Treble",
+     "Emphasizes 4–8 kHz and cuts the low end."
+    ]
+   ]
+  },
+  "facts": {
+   "title": "At a glance",
+   "rows": [
+    [
+     "Version",
+     "1.1.0, published on 1 January 2027"
+    ],
+    [
+     "Runs on",
+     "Windows 10 or 11 · x64"
+    ],
+    [
+     "Download",
+     "ZIP, 309 kB"
+    ],
+    [
+     "Written in",
+     "C#"
+    ],
+    [
+     "Licence",
+     "MIT"
+    ]
+   ],
+   "source": [
+    "Release notes on GitHub",
+    "https://github.com/tiadiff/Fast-SystemEqualizer/releases/tag/v1.1.0"
+   ]
+  },
+  "help": [
+   "Read the whole guide",
+   "#readme"
+  ],
+  "related": [
+   "Guitar-NeurAmpli",
+   "librecodecs-HEVC_HEIC_AV1_MPEG2_DTS"
+  ],
+  "requirements": [
+   [
+    "Equalizer APO",
+    "https://sourceforge.net/projects/equalizerapo/"
+   ],
+   [
+    ".NET 10 Desktop Runtime",
+    "https://dotnet.microsoft.com/download/dotnet/10.0"
+   ]
+  ],
+  "slug": "fast-system-equalizer",
+  "keywords": [
+   "audio",
+   "audio-equalizer",
+   "bass",
+   "bass-boost",
+   "boost",
+   "csharp",
+   "dotnet",
+   "eq",
+   "equalizer",
+   "equalizer-apo",
+   "gui",
+   "headphones"
+  ],
+  "generated": true,
+  "hint": "Release v1.1.0 of 1 January 2027. The file comes straight from the project on GitHub.",
+  "tag": "v1.1.0",
+  "files": [
+   [
+    "Download for Windows",
+    "Fast-SystemEqualizer-v1.1.0-win-x64.zip",
+    309340
+   ]
+  ],
+  "published": "2027-01-01",
+  "licence": "MIT",
+  "image": "apps/fast-system-equalizer-v1-1-0.webp",
+  "dimensions": [
+   1120,
+   760
+  ],
+  "alt": "Fast System Equalizer v1.1.0 with Bassi selected, ten frequency sliders, a −7.5 dB preamp and four quick controls",
+  "caption": "Fast System Equalizer v1.1.0 with Bassi selected, ten frequency sliders, a −7.5 dB preamp and four quick controls.",
+  "cover": "fast-system-equalizer-v1-1-0.png"
+ },
+ "over": "v1.0.1",
+ "made": {
+  "picture": "1ceb39ac25953f50",
+  "cover": "6d7bad38af51f8bc"
+ }
+}
