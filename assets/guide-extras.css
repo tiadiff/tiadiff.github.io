@@ -56,6 +56,12 @@ code { font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .facts h2 + p { margin:0 0 .9rem; }
 .from { font-size:.9rem; margin-top:.9rem; }
 
+/* Features, and answers, as the README of a project gives them. */
+.points { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(2rem,5vw,4.5rem); margin-top:.9rem; }
+.points li { padding:1.05rem 0; border-top:1px solid var(--line); }
+.points p { margin-top:.35rem; }
+.points li > p:first-child { margin-top:0; }
+
 /* What this browser tells: filled in only after the button is pressed. */
 #fingerprint .button { margin-top:.9rem; cursor:pointer; }
 #reading { margin-top:1.2rem; }
@@ -110,7 +116,7 @@ code { font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; }
   .choices a { min-width:0; }
 }
 @media (max-width:46rem) {
-  .tasks { grid-template-columns:minmax(0,1fr); }
+  .tasks, .points { grid-template-columns:minmax(0,1fr); }
   .facts-table { font-size:.94rem; }
   .facts-table :is(th,td) { padding-right:.7rem; }
 }

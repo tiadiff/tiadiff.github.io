@@ -18,21 +18,27 @@ Only when they are needed:
   requirements             links to what has to be installed first
   facts                    a table: title, rows and, if useful, lead, head, text and source
   availability, before, kind   other words for the price and the note, another schema.org type
+
+Only in the guides that sync.py drafts from a README (generated):
+  features, questions      pairs of a title and a text
+  table                    the same fields as facts
+  image, cover             files in assets; published, licence, keywords are for the search engines
 """
 
-from content import apps, apps_browser, apps_desktop, apps_printing
+from content.auto import FILES
+from content.home import AUTO
 
 # Each page has the date of the file with its texts.
-FILES = {
-    "content/apps.py": apps.APPS,
-    "content/apps_desktop.py": apps_desktop.APPS,
-    "content/apps_printing.py": apps_printing.APPS,
-    "content/apps_browser.py": apps_browser.APPS,
-}
-SOURCES = {repo: path for path, group in FILES.items() for repo in group}
+SOURCES = {repo: [path] for path, group in FILES.items() for repo in group}
 APPS = {repo: app for group in FILES.values() for repo, app in group.items()}
 if len(APPS) != sum(map(len, FILES.values())):
     raise ValueError("a project has more than one setup guide")
+for repo, entry in AUTO.items():
+    record = f"content/auto/{repo}.json"
+    if "guide" in entry:
+        APPS[repo], SOURCES[repo] = entry["guide"], [record]
+    elif "release" in entry:
+        APPS[repo], SOURCES[repo] = {**APPS[repo], **entry["release"]}, [*SOURCES[repo], record]
 
 WORDS = {
     "en": {
@@ -40,13 +46,13 @@ WORDS = {
         "free": "Free", "before": "Before you download:", "steps": "First steps", "others": "Other projects",
         "release": "Release", "latest": "Check latest release", "code": "Read the code on GitHub",
         "project": "Project", "star": "Star {name} on GitHub", "source": "Source code", "issue": "Report an issue",
-        "from": "Source:",
+        "from": "Source:", "features": "What it does", "questions": "Questions and answers",
     },
     "it": {
         "locale": "it_IT", "skip": "Vai al contenuto", "menu": "Principale", "all": "Tutti i progetti", "site": "Codice del sito",
         "free": "Gratis", "before": "Prima di scaricare:", "steps": "Primi passi", "others": "Altri progetti",
         "release": "Versione", "latest": "Controlla l’ultima versione", "code": "Leggi il codice su GitHub",
         "project": "Progetto", "star": "Aggiungi una stella a {name} su GitHub", "source": "Codice sorgente", "issue": "Segnala un problema",
-        "from": "Fonte:",
+        "from": "Fonte:", "features": "Che cosa fa", "questions": "Domande e risposte",
     },
 }

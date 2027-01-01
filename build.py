@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 from content import home as catalog
-from content import format_check, guide_extras, handbook, sparkx, sparkx_i7
+from content import auto, format_check, guide_extras, handbook, sparkx, sparkx_i7
 from content.releases import REPO, find_release, megabytes
 from content.guides import APPS, SOURCES, WORDS
 from content.icons import icon
@@ -93,7 +93,7 @@ def absolute(path):
     return urljoin(BASE + "/", path)
 
 
-def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f", extra_styles=(), policy=None, embed=False):
+def head(*, language, og, title, description, path, picture, picture_text, styles, scripts, data, alternates=(), theme="#17488f", extra_styles=(), policy=None, embed=False, large=False):
     """Everything between <head> and </head>. With embed, another site can show only the tool of the page, at #embed."""
     identity = ""
     if embed:
@@ -110,7 +110,7 @@ def head(*, language, og, title, description, path, picture, picture_text, style
         f'<link rel="canonical" href="{address}">',
     ]
     page_type = "website"
-    if path.startswith("librecodec/"):
+    if large or path.startswith("librecodec/"):
         lines.append('<meta name="robots" content="max-image-preview:large">')
         if any(item.get("@type") == "TechArticle" for item in data):
             page_type = "article"
@@ -142,12 +142,12 @@ def head(*, language, og, title, description, path, picture, picture_text, style
     return "\n".join(lines)
 
 
-def write(output, path, page, changed, alternates=()):
-    """Saves a page, and remembers it for the sitemap."""
+def write(output, path, page, changed, alternates=(), images=()):
+    """Saves a page, and remembers it for the sitemap with the pictures that search engines should know."""
     target = output / path / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(page.strip() + "\n", encoding="utf-8", newline="\n")
-    PAGES.append((path, changed, alternates))
+    PAGES.append((path, changed, alternates, images))
 
 
 def question_data(questions):
@@ -672,6 +672,8 @@ def destination(tool):
 
 
 def size_label(size):
+    if size < 1_000:
+        return f"{size} bytes"
     if size < 1_000_000:
         return f"{size / 1_000:.0f} kB"
     return f"{size / 1_000_000:.1f} MB"
@@ -796,7 +798,7 @@ def catalog_record(tool, release):
         files = [("Download for Windows", release["url"], release["size"])]
     elif tool.repo in APPS:
         app = APPS[tool.repo]
-        note = app["note"] if tool.repo in catalog.ITALIAN_NOTES else ""
+        note = app["note"] if tool.repo in catalog.ITALIAN_NOTES and not app.get("generated") else ""
         version = app.get("tag", "")
         files = [(label, f"{source}/releases/download/{version}/{name}", size) for label, name, size in app.get("files", [])]
     return {
@@ -841,6 +843,28 @@ def download_button(url, text, detail, size=None):
             f"<small>{html.escape(detail)}</small></span></a>")
 
 
+def drafted_data(tool, app, image):
+    """What search engines can also know about a guide drafted from a README: every value is visible on its page."""
+    repo = catalog.GITHUB + tool.repo
+    data = {
+        "datePublished": app.get("published"), "screenshot": BASE + image if "/apps/" in image else None,
+        "license": f"https://spdx.org/licenses/{app['licence']}.html" if "licence" in app else None,
+        "releaseNotes": f"{repo}/releases/tag/{app['tag']}" if "tag" in app else None,
+        "keywords": ", ".join(topic.replace("-", " ") for topic in app.get("keywords", [])) or None,
+        "featureList": [f"{head}: {text}" if head else text for head, text in app.get("features", [])] or None,
+        "softwareRequirements": ", ".join(name for name, _ in guide_extras.required(app)) or None,
+    }
+    if len(app.get("files", [])) == 1:
+        data["fileSize"] = size_label(app["files"][0][2])
+    return data
+
+
+def linked_from(tool, app):
+    """New projects that are like this one. Their pages need links from the pages that search engines already know."""
+    return [repo for repo in auto.new_projects(catalog.AUTO)
+            if repo != tool.repo and repo not in app["related"] and tool.repo in APPS.get(repo, {}).get("related", [])][:2]
+
+
 def make_app(output, tool, app, tools):
     """Keep the download links and structured data tied to the same reviewed files."""
     esc = html.escape
@@ -851,7 +875,7 @@ def make_app(output, tool, app, tools):
         for label, filename, size in app["files"]:
             url = f"{repo}/releases/download/{app['tag']}/{filename}"
             urls.append(url)
-            text = label if label.startswith("Download") else "Download · " + label
+            text = label if label.startswith(("Download", "Scarica")) else "Download · " + label
             kind = filename.rsplit(".", 1)[1].upper()
             buttons.append(download_button(url, text, f"{kind} · {size_label(size)}", size))
         about = f"""<a href="{repo}/releases/tag/{esc(app['tag'])}">{words["release"]} {esc(app['tag'])}</a>
@@ -862,6 +886,8 @@ def make_app(output, tool, app, tools):
         buttons.append(download_button(urls[0], app["button"], "ZIP · GitHub"))
         about = f"""<a href="{repo}">{words["code"]} {icon('outside')}</a>"""
     image = f"/assets/apps/{slug}.webp" if "dimensions" in app else f"/assets/og/{slug}.png"
+    image = "/assets/" + app["image"] if "image" in app else image
+    special = guide_extras.own(app)
     program = {
         "@type": app.get("kind", "SoftwareApplication"), "name": tool.name, "url": BASE + "/" + path,
         "description": tool.summary, "applicationCategory": app["category"], "author": AUTHOR,
@@ -869,31 +895,36 @@ def make_app(output, tool, app, tools):
         "image": BASE + image, "sameAs": repo, "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
     }
+    if app.get("generated"):
+        program.update(drafted_data(tool, app, image))
     data = [
         path_data((words["all"], ""), (tool.name, path)),
         {key: value for key, value in program.items() if value is not None},
     ]
+    asked = [item for item in [app["tip"], *app.get("questions", [])] if item[0].endswith("?")]
+    if app.get("questions"):
+        data.append(question_data(asked))
     extras = ["guide-extras.css"] if guide_extras.required(app) or "facts" in app else []
     page = head(
         language=tool.language, og=words["locale"], title=app["title"], description=app["description"], path=path,
-        picture=slug + ".png", picture_text=tool.name + " · " + app["subtitle"],
-        styles=["home.css", "tiadiff.svg"], extra_styles=extras, scripts=guide_extras.SCRIPTS.get(slug, []),
-        data=data, theme="#103044", policy=guide_extras.POLICIES.get(slug))
+        picture=app.get("cover", slug + ".png"), picture_text=tool.name + " · " + app["subtitle"],
+        styles=["home.css", "tiadiff.svg"], extra_styles=extras, scripts=guide_extras.SCRIPTS.get(special, []),
+        data=data, theme="#103044", policy=guide_extras.POLICIES.get(special), large=bool(app.get("generated")))
     steps = "".join(
-        f'<li><h3>{esc(label)}</h3><p>{esc(body)}</p>{"".join(map(guide_extras.commands, typed))}</li>'
+        f'<li><h3>{esc(label)}</h3>{f"<p>{esc(body)}</p>" if body else ""}{"".join(map(guide_extras.commands, typed))}</li>'
         for label, body, *typed in app["steps"])
     question, answer = app["tip"]
     help_label, help_suffix = app["help"]
     others = [
         (tools[other].name, destination(tools[other]), tools[other].summary) if isinstance(other, str) else other
-        for other in app["related"]]
+        for other in [*app["related"], *linked_from(tool, app)]]
     related = "".join(
         f'<li><a href="{esc(url)}">{esc(name)} {icon("arrow")}</a><p>{esc(text)}</p></li>' for name, url, text in others)
     page += masthead(True, tool.language) + f"""
 <main id="main" class="wrap app">
 <div class="overview">
 <div><p class="platform"><span class="tile {tool.icon}">{icon(tool.icon)}</span>{esc(app['platform'])} · {esc(app.get('availability', words["free"]))}</p>
-<h1>{esc(tool.name)}</h1><p class="tagline">{esc(app['subtitle'])}</p><p>{esc(app['intro'])}</p>{guide_extras.shortcut(slug)}</div>
+<h1>{esc(tool.name)}</h1><p class="tagline">{esc(app['subtitle'])}</p><p>{esc(app['intro'])}</p>{guide_extras.shortcut(special)}</div>
 {guide_extras.media(app, image)}
 <section class="download-panel" aria-labelledby="choose">
 <p class="note"><strong>{app.get("before", words["before"])}</strong> {esc(app['note'])}</p>
@@ -905,10 +936,10 @@ def make_app(output, tool, app, tools):
 <a href="{esc(repo + help_suffix)}">{esc(help_label)} {icon('outside')}</a></section>
 <aside><h2>{esc(question)}</h2><p>{esc(answer)}</p>
 <nav aria-label="{words["project"]}"><a href="{repo}">{icon('star')} {fill(words["star"], name=esc(tool.name))}</a>
-<a href="{repo}">{words["source"]}</a><a href="{repo}/issues">{words["issue"]}</a></nav></aside></div>{guide_extras.facts(app, words["from"])}
+<a href="{repo}">{words["source"]}</a><a href="{repo}/issues">{words["issue"]}</a></nav></aside></div>{guide_extras.points(app, "features", words["features"])}{guide_extras.facts(app, words["from"], "table")}{guide_extras.facts(app, words["from"])}{guide_extras.points(app, "questions", words["questions"])}
 <section class="also"><h2>{words["others"]}</h2><ul>{related}</ul></section>
 </main>""" + site_footer(tool.language)
-    write(output, path, page, changed_on(SOURCES[tool.repo], image.lstrip("/")))
+    write(output, path, page, changed_on(*SOURCES[tool.repo], image.lstrip("/")), images=[image] if app.get("generated") else ())
 
 
 def make_files(output):
@@ -917,14 +948,15 @@ def make_files(output):
     shutil.copytree(ROOT / "static", output, dirs_exist_ok=True)
 
     entries = []
-    for path, changed, alternates in PAGES:
+    for path, changed, alternates, images in PAGES:
         links = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{absolute(other)}"/>' for code, other in alternates)
+        links += "".join(f"<image:image><image:loc>{absolute(place)}</image:loc></image:image>" for place in images)
         entries.append(f"<url><loc>{BASE}/{path}</loc><lastmod>{changed}</lastmod>{links}</url>")
     # This repository does not know when another project's page last changed.
     for path in catalog.STANDALONE_PAGES.values():
         entries.append(f"<url><loc>{BASE}{html.escape(path)}</loc></url>")
     (output / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
         + "\n".join(entries) + "\n</urlset>\n", encoding="utf-8", newline="\n")
 
     (output / "404.html").write_text("""<!doctype html>

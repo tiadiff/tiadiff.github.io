@@ -5,6 +5,8 @@ anchor for source-only projects; use local routes for the full product pages.
 """
 from typing import NamedTuple
 
+from content import auto
+
 
 TITLE = "Free apps for Windows, Mac and 3D printing | tiadiff"
 DESCRIPTION = "Browse free tools by tiadiff for Windows, macOS and Creality 3D printers. Find the right build, installation steps and source code for each project."
@@ -144,6 +146,14 @@ TOOLS = [
          "Connect two players in a private room using a Node.js WebSocket relay.",
          "multiplayer game server development", "/websocket-relay/", "Protocol & setup"),
 ]
+# Without a card of their own: the profile, this site, and a project offered inside the card of another one.
+NO_CARD = {"tiadiff", "tiadiff.github.io", "IT_Deliveroo-Rider-PrestazioneOccasionale"}
+
+# New projects and releases found on GitHub by sync.py. See content/auto.py.
+BY_HAND = {tool.repo: tool for tool in TOOLS}
+AUTO = auto.read(BY_HAND)
+TOOLS = auto.cards(TOOLS, AUTO)
+STANDALONE_PAGES |= {repo: entry["tool"]["path"] for repo, entry in auto.new_projects(AUTO).items() if "guide" not in entry}
 
 
 # A voluntary bookmark link on the landing pages, never a step to download.

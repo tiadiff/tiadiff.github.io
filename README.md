@@ -70,6 +70,25 @@ The [browser fingerprint test](assets/fingerprint.js) makes the same ID as [Priv
 
 The [guide previews](content/guide_extras.py) use the GBZ v1.0.0 controls, the Easy Video Trimmer v1.0.1 time fields and the Fast System Equalizer v1.0.1 preset values. Compare them with the source when upgrading. The clip calculator and preset chart run locally; no device input or files are read.
 
+## New projects and releases
+
+[`sync.py`](sync.py) compares the catalog with the public repositories and writes what is missing in [`content/auto`](content/auto), one file for each project. It is started every few hours from [a PC](https://github.com/tiadiff/tiadiff/blob/main/setup-cron-sito.bat), and the pages are published only if the build, the checks and the tests pass.
+
+- **A new repository** gets a card and a page, drafted from its README, its topics and its latest release. If it already publishes a page on this domain, it gets only the card. Forks, archived projects and templates are left out. A README of a few lines waits until there is more to say.
+- **A small release**, as from 1.1.5 to 1.1.6, only changes the version, the files and their size. The texts written by hand stay.
+- **Any other release** can make those texts false, so its page is drafted again from the new README. Review the guide in `content`, update its tag and files, and it takes the place of the draft again.
+
+Every sentence of a draft comes from the README or from the description on GitHub, or is one of the fixed ones in [draft.py](content/draft.py). A number in the description that the README does not confirm is not used, and it is reported. To correct a draft, add for example `"keep": {"guide": {"title": "…"}}` to its file: `sync.py` never changes that part.
+
+```sh
+python sync.py --dry-run   # what would change
+python sync.py             # writes the texts and the pictures: Pillow and Chrome or Edge are needed
+python build.py && python check.py
+python sync.py --audit     # what search engines find on those pages
+```
+
+After publishing, `python sync.py --finish` fills in the homepage, the topics and the description of the new repositories on GitHub, only where they are empty.
+
 ## Fonts
 
 The pages use the fonts that are already on the device. Give text the weight 400, 600, 700 or 800 only. These four weights preserved the layout in the Windows/Edge comparison and reduced the number of font instances on that test PC. `python check.py` reports any other weight.
@@ -104,6 +123,8 @@ Then open <http://localhost:8000>.
 | [`tests/guide-tools.test.js`](tests/guide-tools.test.js) | Tests the clip planner, validation and gain scale: `node --test tests/guide-tools.test.js` |
 | [`tests/fingerprint.test.js`](tests/fingerprint.test.js) | Compares the browser ID with the one of PrivacyPrint Inspector: `node --test tests/fingerprint.test.js` |
 | [`tests/format-check.test.js`](tests/format-check.test.js) | Tests image signatures, track selection and bounded file reads: `node --test tests/format-check.test.js` |
+| [`sync.py`](sync.py) | Finds new projects and releases on GitHub, and drafts their pages |
+| [`tests/test_sync.py`](tests/test_sync.py) | Tests the drafts, the choice of the files and who wins between a draft and a guide written by hand |
 | [`pictures.py`](pictures.py) | Makes link previews. Install Japanese and Korean system fonts to render those scripts; the site does not download fonts. |
 | [`indexnow.py`](indexnow.py) | Tells Bing and the other engines of IndexNow which pages have changed |
 

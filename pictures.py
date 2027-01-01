@@ -245,6 +245,38 @@ def file_guide(key):
 <p class="platform">{platform}</p></div><div class="example">{content}</div>"""
 
 
+PROJECT = """
+body { background: #103044; color: #fff; display: grid; grid-template-columns: minmax(0, 1fr) 600px; }
+body.alone { grid-template-columns: minmax(0, 1fr); }
+.words { padding: 58px 46px 54px 66px; display: flex; flex-direction: column; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 15px; font-size: 31px; font-weight: 700; color: #d6ebf2; }
+.brand img { width: 50px; height: 50px; }
+h1 { font-size: 66px; line-height: 1.06; letter-spacing: -.035em; font-weight: 800; margin-top: auto; text-wrap: balance; overflow-wrap: break-word; }
+h1.long { font-size: 52px; }
+.subtitle { font-size: 31px; line-height: 1.32; color: #d6ebf2; margin: 22px 0 auto; text-wrap: pretty; }
+.platform { font-size: 25px; font-weight: 600; color: #95f5cf; }
+.shot { background: #e7f1f3; display: grid; place-items: center; padding: 40px; min-width: 0; }
+.shot img { max-width: 520px; max-height: 556px; border-radius: 14px; box-shadow: 0 10px 30px #10304440; }
+.alone h1 { font-size: 92px; max-width: 1080px; }
+.alone .subtitle { font-size: 40px; max-width: 1000px; }
+"""
+
+
+def project(tool, guide, picture=None):
+    """The cover of a project found by sync.py. Without a picture in its README, the words take all the space."""
+    name = html.escape(tool["name"])
+    shot = f'<div class="shot"><img src="{Path(picture).resolve().as_uri()}"></div>' if picture else ""
+    script = "" if picture else "<script>document.body.className='alone'</script>"
+    return PROJECT, f"""
+<div class="words"><p class="brand"><img src="{(ROOT / 'assets/tiadiff.svg').as_uri()}">tiadiff</p>
+<h1{' class="long"' if len(tool["name"]) > 24 else ""}>{name}</h1><p class="subtitle">{html.escape(guide["subtitle"])}</p>
+<p class="platform">{html.escape(tool["platform"])}</p></div>{shot}{script}"""
+
+
+def find_browser():
+    return next((path for path in BROWSERS if path and Path(path).exists()), None)
+
+
 def markup(name, style, body):
     code = name.rpartition("-")[2]
     lang = code if code in LANGUAGES else ("it" if name == "rider" else "en")
@@ -274,7 +306,7 @@ def take(name, style, body, browser, folder):
 
 
 def main():
-    browser = next((path for path in BROWSERS if path and Path(path).exists()), None)
+    browser = find_browser()
     if not browser:
         sys.exit("Chrome was not found. Write its path in the variable CHROME.")
     makers = {f"librecodec-{code}": (lambda code=code: librecodec(code)) for code in LANGUAGES} | {"rider": rider, "home": home}

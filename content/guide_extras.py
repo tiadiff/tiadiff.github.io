@@ -47,6 +47,11 @@ SCRIPTS = {
 POLICIES = {"browser-fingerprint": format_check.POLICY}
 
 
+def own(app):
+    """The name of the guide with a preview, or nothing for the guides drafted from a README."""
+    return "" if app.get("generated") else app["slug"]
+
+
 def shortcut(slug):
     labels = {"easy-video-trimmer": "Clip length example", "fast-system-equalizer": "Compare all presets",
               "gbz": "Xbox controller map", "browser-fingerprint": "Try the test"}
@@ -56,7 +61,7 @@ def shortcut(slug):
 
 
 def required(app):
-    return REQUIREMENTS.get(app["slug"]) or app.get("requirements", [])
+    return REQUIREMENTS.get(own(app)) or app.get("requirements", [])
 
 
 def requirements(app):
@@ -80,18 +85,24 @@ def table(name, head, rows):
     return f'<table class="facts-table" aria-labelledby="{name}">{top}<tbody>{lines}</tbody></table>'
 
 
-def facts(app, label):
+def facts(app, label, name="facts"):
     """The part of a guide that is different for each project, as a table."""
-    content = app.get("facts")
+    content = app.get(name)
     if not content:
         return ""
-    lead, text = (f"<p>{escape(content[name])}</p>" if name in content else "" for name in ("lead", "text"))
+    lead, text = (f"<p>{escape(content[part])}</p>" if part in content else "" for part in ("lead", "text"))
     source = ""
     if "source" in content:
-        name, url = content["source"]
-        source = f'<p class="from">{escape(label)} <a href="{escape(url)}">{escape(name)}</a></p>'
-    return (f'<section class="facts"><h2 id="facts">{escape(content["title"])}</h2>{lead}'
-            f'{table("facts", content.get("head", ()), content["rows"])}{text}{source}</section>')
+        title, url = content["source"]
+        source = f'<p class="from">{escape(label)} <a href="{escape(url)}">{escape(title)}</a></p>'
+    return (f'<section class="facts"><h2 id="{name}">{escape(content["title"])}</h2>{lead}'
+            f'{table(name, content.get("head", ()), content["rows"])}{text}{source}</section>')
+
+
+def points(app, name, title):
+    """Features, or questions with their answers, as they are in the README of the project."""
+    items = "".join(f"<li>{f'<h3>{escape(head)}</h3>' if head else ''}<p>{escape(text)}</p></li>" for head, text in app.get(name, []))
+    return f'<section class="facts"><h2 id="{name}">{escape(title)}</h2><ul class="points">{items}</ul></section>' if items else ""
 
 
 def fingerprint():
@@ -144,7 +155,7 @@ def controls():
 
 
 def media(app, image):
-    slug = app["slug"]
+    slug = own(app)
     if slug == "browser-fingerprint":
         return f'<figure id="guide-preview" class="mini-guide">{fingerprint()}<figcaption>{escape(app["caption"])}</figcaption></figure>'
     width, height = app["dimensions"]

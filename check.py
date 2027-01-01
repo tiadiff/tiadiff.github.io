@@ -19,10 +19,10 @@ from pathlib import Path
 from urllib.parse import urldefrag, urljoin
 
 from build import ALL_GUIDES, BASE, LANGUAGES, REPO, ROOT, destination
-from content import format_check, guide_extras, handbook, sparkx, sparkx_i7
+from content import auto, format_check, guide_extras, handbook, sparkx, sparkx_i7
 from content.guides import APPS
 from content.releases import megabytes, validated
-from content.home import FILTERS, GITHUB, ITALIAN, STANDALONE_PAGES, TOOLS
+from content.home import AUTO, FILTERS, GITHUB, ITALIAN, STANDALONE_PAGES, TOOLS
 
 SITE = ROOT / "_site"
 WEIGHTS = {"400", "600", "700", "800", "normal", "bold", "inherit"}
@@ -361,9 +361,38 @@ def check_guides(pages):
             yield f"{name}: invalid number of bands or a gain outside the slider range"
     required = {"/easy-video-trimmer/": ["clip-in", "clip-out", "clip-result"],
                 "/fast-system-equalizer/": ["preset", "gains", "gain-readout"], "/gbz/": ["guide-preview"]}
+    drafted = {f"/{app['slug']}/" for app in APPS.values() if app.get("generated")}
     for path, ids in required.items():
+        if path in drafted:
+            continue  # The preview was made for the release that the guide by hand describes
         if path not in pages or not set(ids).issubset(pages[path].ids):
             yield f"{path} is missing part of its guide"
+
+
+def check_drafts(pages):
+    """Guides drafted from a README: readable texts, answers that are on the page, and links from other pages."""
+    tools = {tool.repo: tool for tool in TOOLS}
+    new = auto.new_projects(AUTO)
+    for repo, app in APPS.items():
+        path = f"/{app['slug']}/"
+        if not app.get("generated") or path not in pages:
+            continue
+        page = pages[path]
+        main = page.source.partition('<main id="main"')[2]
+        words = re.sub(r"\s+", " ", re.sub(r"<pre.*?</pre>|<[^>]+>", " ", main, flags=re.S))
+        for left in re.findall(r"\*\*|\]\(|```|!\[|&lt;/?(?:p|a|b|br|img|div)\b|\bundefined\b|\bNone\b", words):
+            yield f"{path}: {left} left from the README"
+        if len(words.split()) < 120:
+            yield f"{path}: too little text for a page of its own"
+        graph = [item for text in page.data for item in json.loads(text)["@graph"]]
+        answers = [item for block in graph if block["@type"] == "FAQPage" for item in block["mainEntity"]]
+        if any(item["name"] not in page.words or item["acceptedAnswer"]["text"] not in page.words for item in answers):
+            yield f"{path}: a question in the structured data is not on the page"
+        if not app["related"] or any(other not in tools for other in app["related"]):
+            yield f"{path}: missing related projects"
+        links = [other for other in pages.values() if other is not page and path in other.links]
+        if repo in new and len(links) < 2:
+            yield f"{path}: only {len(links)} page leads here"
 
 
 def check_sound_guides(pages):
@@ -678,6 +707,7 @@ def main():
     problems += list(check_catalog(pages))
     problems += list(check_catalog_data(pages))
     problems += list(check_guides(pages))
+    problems += list(check_drafts(pages))
     problems += list(check_printer_hub(pages))
     problems += list(check_fingerprint(pages))
     problems += list(check_format_tools(pages))

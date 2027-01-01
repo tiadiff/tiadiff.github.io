@@ -4,6 +4,9 @@ The figures come from the pages in SOURCES and from the README of the list. The 
 """
 from html import escape
 
+from content import auto
+from content.home import AUTO
+
 REPO = "awesome-sparkx-i7"
 PATH = "sparkx-i7/"
 URL = "https://github.com/tiadiff/" + REPO
@@ -23,6 +26,8 @@ TASKS = [
     ("Draw with a pen", "Creality-SparkX-PenPlotter"),
     ("Check its size, or design a part", "SPARKX-i7-CFS-Nano-CAD-Files"),
 ]
+TASKS += [(entry.get("guide", {}).get("subtitle", entry["tool"]["name"]), repo) for repo, entry in auto.new_projects(AUTO).items()
+          if "printing" in entry["tool"]["filters"].split()]
 
 PRINTER = [
     ("Build volume", "260 × 260 × 255 mm"),
