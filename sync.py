@@ -18,6 +18,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import tempfile
 import time
 import urllib.error
@@ -289,8 +290,13 @@ def take_cover(project, entry, before, stem, picture, mark):
     if not browser:
         guide["cover"] = "home.png"
         return ""
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        pictures.take(stem, *pictures.project(entry["tool"], guide, picture), browser, folder)
+    try:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            pictures.take(stem, *pictures.project(entry["tool"], guide, picture), browser, folder)
+    except (subprocess.SubprocessError, OSError):
+        target.unlink(missing_ok=True)  # The browser is being updated, for example: the next run tries again
+        guide["cover"] = "home.png"
+        return ""
     return made
 
 
