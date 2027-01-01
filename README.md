@@ -74,7 +74,7 @@ The [guide previews](content/guide_extras.py) use the GBZ v1.0.0 controls, the E
 
 [`sync.py`](sync.py) compares the catalog with the public repositories and writes what is missing in [`content/auto`](content/auto), one file for each project. It is started every few hours from [a PC](https://github.com/tiadiff/tiadiff/blob/main/setup-cron-sito.bat), and the pages are published only if the build, the checks and the tests pass.
 
-- **A new repository** gets a card and a page, drafted from its README, its topics and its latest release. If it already publishes a page on this domain, it gets only the card. Forks, archived projects and templates are left out. A README of a few lines waits until there is more to say.
+- **A new repository** gets a card and a page, drafted from its README, its topics and its latest release. If it already publishes a page on this domain, it gets only the card. Forks, archived projects and templates are left out. A README of a few lines waits until there is more to say. Two topics on GitHub change this: `no-site` keeps a repository out, `on-site` lets a fork in.
 - **A small release**, as from 1.1.5 to 1.1.6, only changes the version, the files and their size. The texts written by hand stay.
 - **Any other release** can make those texts false, so its page is drafted again from the new README. Review the guide in `content`, update its tag and files, and it takes the place of the draft again.
 

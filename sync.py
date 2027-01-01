@@ -34,6 +34,7 @@ from content.icons import PATHS
 OWNER = "tiadiff"
 API = "https://api.github.com"
 AGENT = "tiadiff.github.io catalog"
+LEAVE_OUT, LET_IN = "no-site", "on-site"  # Topics of a repository on GitHub: to keep it out, or to let a fork in
 RESERVED = {"assets", "librecodec", "calcolo-tasse-rider", sparkx.PATH.strip("/"), sparkx_i7.PATH.strip("/")}
 PICTURES = ("image", "dimensions", "alt", "caption", "cover")
 
@@ -116,8 +117,9 @@ def own_page(project):
 
 
 def wanted(project, excluded):
-    """Own, public and alive. Forks belong to somebody else, and a template is not a program."""
-    return not (project["private"] or project["fork"] or project["archived"] or project["disabled"] or project.get("is_template")
+    """Own, public and alive. A fork belongs to somebody else, unless its topics say that it is here on purpose."""
+    return not (project["private"] or (project["fork"] and LET_IN not in project["topics"]) or project["archived"] or project["disabled"]
+                or project.get("is_template") or LEAVE_OUT in project["topics"]
                 or project["name"] in NO_CARD or project["name"].lower() in excluded)
 
 
@@ -187,7 +189,8 @@ def plan(projects, excluded=()):
             continue
         try:
             path, source = readme_of(repo)
-            project = {**project, "topics": draft.suggest(project, source, known)}
+            project = {**project, "topics": [topic for topic in project["topics"] if topic not in (LEAVE_OUT, LET_IN)]}
+            project["topics"] = draft.suggest(project, source, known)
             page = own_page(project)
             entry = draft.draft(project, source, latest(repo), known, page=page)
             if "guide" in entry:

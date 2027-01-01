@@ -211,9 +211,12 @@ class Synchronise(unittest.TestCase):
 
     def test_only_own_living_projects(self):
         extra = [project("sample"), *(project(f"no-{field}", **{field: True}) for field in ("fork", "archived", "private", "disabled", "is_template")),
-                 project("unwanted"), project("tiadiff")]
+                 project("unwanted"), project("tiadiff"), project("hidden", topics=["windows", "no-site"])]
         entries, waiting, _ = self.run_plan(extra, {}, excluded={"unwanted"})
         self.assertEqual(list(entries), ["sample"])
+        entries, _, _ = self.run_plan([project("own-fork", fork=True, topics=["windows", "screen", "on-site"])], {})
+        self.assertNotIn("on-site", entries["own-fork"]["guide"]["keywords"])
+        entries, waiting, _ = self.run_plan(extra, {}, excluded={"unwanted"})
         self.assertEqual(entries["sample"]["guide"]["slug"], "sample-tool")
         self.assertEqual(waiting, {})
 
