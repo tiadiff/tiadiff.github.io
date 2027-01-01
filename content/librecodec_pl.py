@@ -458,7 +458,7 @@ AV1 = {
 
 CHECK = {
     "title": "Sprawdź format zdjęcia lub filmu: HEIC, HEVC czy H.264?",
-    "description": "Rozpoznaj HEIC, JPEG lub AVIF i sprawdź, czy film MP4 albo MOV zawiera HEVC czy H.264. Przeglądarka sprawdza plik lokalnie, bez wysyłania.",
+    "description": "Czy plik MP4 lub MOV zawiera wideo w formacie AV1, HEVC czy H.264? Rozpoznaj też JPEG XL, JPEG, HEIC i AVIF w przeglądarce, bez wysyłania pliku.",
     "nav": "Rozpoznawanie formatu",
     "h1": "HEIC czy JPEG? HEVC czy H.264?",
     "link": "Sprawdź format zdjęcia lub filmu",
@@ -480,6 +480,8 @@ CHECK = {
     "unreadable": "Nie można odczytać pliku",
     "single": "Wybierz jeden plik",
     "advice": {
+        "av1": "Pierwsza ścieżka wideo używa kodeka AV1. Jego oznaczenie to av01 z cyfrą zero. Podobne oznaczenie avc1 wskazuje na H.264.",
+        "jxl": "To obraz w formacie JPEG XL. Zmiana rozszerzenia z .jxl na .jpg nie przekształci go w plik JPEG.",
         "heic": "Zdjęcie ma kontener HEIF i kompresję HEVC. Jeśli Zdjęcia go nie otwierają, sprawdź obsługę obu formatów.",
         "avif": "AVIF używa AV1, nie HEVC. Przed instalacją kodeka otwórz zdjęcie w aktualnej przeglądarce.",
         "heif": "Nagłówek wskazuje kontener HEIF, ale nie określa sposobu kompresji obrazu.",

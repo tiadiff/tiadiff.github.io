@@ -13,6 +13,19 @@ FOLDER = '<path d="M3 18V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v3M3 19l3-8h16l-3 
 LOCK = '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'
 
 
+# The second row compares a video container with the codec declared by its first track.
+EXAMPLES = (
+    ("HEIC", "HEIC", ""), ("JPEG", "JPEG", ""), ("JXL", "JPEG XL", ""),
+    ("MOV", "MOV", "HEVC"), ("MP4", "MP4", "H.264"), ("AV1", "MP4", "AV1"),
+)
+
+
+def example_button(name, label, codec):
+    detail = f" <span>{codec}</span>" if codec else ""
+    pressed = "true" if name == "HEIC" else "false"
+    return f'<button type="button" data-example="{name}" aria-pressed="{pressed}">{label}{detail}</button>'
+
+
 def icon(shape):
     return ('<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" aria-hidden="true" '
             f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{shape}</svg>')
@@ -23,9 +36,7 @@ def body(codec, photo, film):
     common = codec.common
     labels = {key: t[key] for key in ("demo", "actual", "advice", "unknown", "unreadable", "single", "busy")}
     translations = escape(json.dumps(labels, ensure_ascii=False))
-    examples = "".join(
-        f'<button type="button" data-example="{name}" aria-pressed="{str(index == 0).lower()}">{name}</button>'
-        for index, name in enumerate(["HEIC", "JPEG", "MOV", "MP4"]))
+    examples = "".join(example_button(*example) for example in EXAMPLES)
     steps = "".join(
         f'<a data-next="{key}" href="/{codec.path(key)}"{"" if key == "heic" else " hidden"}>{codec.page(key)["nav"]} '
         '<span aria-hidden="true">→</span></a>' for key in ["heic", "jxl", "hevc", "av1", "sound"])

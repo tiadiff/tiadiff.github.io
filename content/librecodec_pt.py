@@ -357,7 +357,7 @@ AV1 = {
 # The file format checker runs locally in the browser.
 CHECK = {
     "title": "Identifique o formato de fotos e vídeos: HEIC, HEVC ou H.264",
-    "description": "Veja se a foto é HEIC, JPEG ou AVIF e se o vídeo MP4 ou MOV usa HEVC ou H.264. O navegador faz a verificação sem enviar o arquivo.",
+    "description": "Seu vídeo MP4 ou MOV usa AV1, HEVC ou H.264? Diferencie também JPEG XL de JPEG, HEIC e AVIF. Confira no navegador sem enviar o arquivo.",
     "nav": "Identificar o formato",
     "h1": "HEIC ou JPEG? HEVC ou H.264?",
     "link": "Verifique o formato de uma foto ou de um vídeo",
@@ -379,6 +379,8 @@ CHECK = {
     "unreadable": "Falha na leitura",
     "single": "Escolha só um arquivo",
     "advice": {
+        "av1": "A primeira faixa de vídeo usa AV1. O código é av01, com um zero. Não confunda com avc1, que indica H.264.",
+        "jxl": "A imagem está no formato JPEG XL. Mudar a extensão de .jxl para .jpg não converte a imagem em JPEG.",
         "heic": "Esta imagem HEIF usa HEVC. Se o aplicativo Fotos do Windows não abrir a imagem, verifique o suporte aos dois formatos.",
         "avif": "AVIF usa AV1, não HEVC. Tente abrir a foto em um navegador atualizado antes de instalar um codec.",
         "heif": "O código identifica um contêiner HEIF, mas não indica como a imagem foi compactada.",

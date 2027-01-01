@@ -458,7 +458,7 @@ AV1 = {
 
 CHECK = {
     "title": "Bestandsformaat controleren: HEIC, HEVC of H.264?",
-    "description": "Herken een HEIC-, JPEG- of AVIF-foto en controleer of een MP4 of MOV HEVC of H.264 bevat. Je browser doet dit zonder je bestand te uploaden.",
+    "description": "Gebruikt je MP4- of MOV-video AV1, HEVC of H.264? Herken ook JPEG XL, JPEG, HEIC en AVIF. Controleer het bestand in je browser, zonder het te uploaden.",
     "nav": "Bestandsformaat controleren",
     "h1": "HEIC of JPEG? HEVC of H.264?",
     "link": "Controleer het formaat van een foto of video",
@@ -480,6 +480,8 @@ CHECK = {
     "unreadable": "Kan dit bestand niet lezen",
     "single": "Kies één bestand",
     "advice": {
+        "av1": "Het eerste videospoor gebruikt AV1. De code is av01, met een nul. De vergelijkbare code avc1 staat voor H.264.",
+        "jxl": "Dit is een JPEG XL-afbeelding. Door de extensie van .jxl in .jpg te veranderen, zet je de afbeelding niet om naar JPEG.",
         "heic": "Deze foto gebruikt de HEIF-container en HEVC-compressie. Controleer of Foto’s beide ondersteunt als de foto niet opent.",
         "avif": "AVIF gebruikt AV1, niet HEVC. Probeer de foto eerst in een bijgewerkte browser te openen.",
         "heif": "Het is een HEIF-container, maar de compressie van het beeld kon niet worden vastgesteld.",

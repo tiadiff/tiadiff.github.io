@@ -71,8 +71,9 @@
 .next-step a { display: inline-block; margin: .75rem 1.4rem 0 0; font-weight: 700; }
 #examples { border-top: 1px solid var(--line); padding: 1.1rem var(--gutter) 1.3rem; }
 #examples p { font-size: .92rem; margin-bottom: .5rem; font-weight: 600; }
-.sample-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.sample-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
 .sample-list button { font-weight: 700; min-height: 2.7rem; border: 1px solid var(--line); border-radius: .65rem; padding: .4rem .1rem; font-size: .95rem; }
+.sample-list button span { display: block; font-size: .9em; line-height: 1.28; font-weight: 600; }
 .sample-list button:hover { border-color: var(--link); }
 .sample-list [aria-pressed=true] { background: var(--ink); color: var(--page); border-color: var(--ink); }
 .file-types { background: var(--wash); padding-block: 1.65rem; }

@@ -568,6 +568,14 @@ def check_format_tools(pages):
             yield f"{tool.address}: missing restrictions on connections or form submission"
         if tool.scripts != ["/assets/format-check.js", "/assets/embed.js"] or re.search(r"<form\b|data-download", tool.source):
             yield f"{tool.address}: keep the file checker separate from forms and downloads"
+        buttons = re.findall(r'data-example="([A-Z0-9]+)" aria-pressed="(true|false)"', tool.source)
+        if buttons != [(key, "true" if key == "HEIC" else "false") for key in ("HEIC", "JPEG", "JXL", "MOV", "MP4", "AV1")]:
+            yield f"{tool.address}: incomplete example selector or wrong initial selection"
+        advice = import_module(f"content.librecodec_{code}").CHECK["advice"]
+        if not all(key in advice.get("av1", "") for key in ("av01", "avc1", "AV1", "H.264")):
+            yield f"{tool.address}: distinguish video codec tags av01 and avc1"
+        if not all(key in advice.get("jxl", "") for key in ("JPEG XL", ".jxl", ".jpg")):
+            yield f"{tool.address}: missing JPEG XL explanation"
         apps = [item for text in tool.data for item in json.loads(text)["@graph"] if item["@type"] == "WebApplication"]
         if len(apps) != 1 or apps[0].get("url") != tool.canonical or apps[0].get("inLanguage") != tool.language:
             yield f"{tool.address}: application description does not match page"

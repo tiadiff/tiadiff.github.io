@@ -1,7 +1,7 @@
 // Run with node --test tests/format-check.test.js. All samples here are generated in memory.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {inspect, guides, MAX_BYTES, MAX_BOXES} = require('../assets/format-check.js');
+const {inspect, guides, topic, demo, MAX_BYTES, MAX_BOXES} = require('../assets/format-check.js');
 
 function number32(n) {
   const bytes = Buffer.alloc(4);
@@ -150,3 +150,26 @@ test('lead from a result to the guides of that format', async () => {
   }
 });
 
+
+test('all six examples agree with the labels obtained from file headers', async () => {
+  const bytes = {
+    HEIC: file(format('heic', 'mif1'), metadata),
+    JPEG: file(Buffer.from('ffd8ffe0','hex'), Buffer.alloc(48)),
+    JXL: file(Buffer.from('ff0a','hex'), Buffer.alloc(48)),
+    MOV: file(format('qt  '), box('moov', track('vide', 'hvc1'))),
+    MP4: file(mp4, box('moov', track('vide', 'avc1'))),
+    AV1: file(mp4, box('moov', track('vide', 'av01')))
+  };
+  assert.deepEqual(Object.keys(demo), Object.keys(bytes));
+  for (const [sample, data] of Object.entries(bytes)) {
+    assert.deepEqual(await inspect(data), demo[sample], sample);
+  }
+});
+
+test('distinguish av01 from avc1 and video AV1 from an AVIF still', async () => {
+  assert.equal(topic(demo.AV1), 'av1');
+  assert.equal(topic(demo.MP4), 'video');
+  assert.equal(topic(demo.JXL), 'jxl');
+  assert.equal(topic(demo.JPEG), 'image');
+  assert.equal(topic(await inspect(file(format('avif', 'mif1'), metadata))), 'avif');
+});

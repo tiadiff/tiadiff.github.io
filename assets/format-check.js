@@ -161,15 +161,32 @@
     }
   }
 
-  // The guides that fit a result. A film in AV1 can have a picture and a silent track at the same time.
-  function guides({kind, format, codec}) {
-    if (format === 'JPEG XL') return ['jxl'];
-    if (kind === 'video') return codec === 'AV1' ? ['av1', 'sound'] : ['sound'];
-    return {heic: ['heic'], heif: ['heic'], hevc: ['hevc']}[kind] || [];
+  const demo = {
+    HEIC: {kind: 'heic', format: 'HEIC', codec: HEVC, tag: 'heic'},
+    JPEG: {kind: 'image', format: 'JPEG'},
+    JXL: {kind: 'image', format: 'JPEG XL'},
+    MOV: {kind: 'hevc', format: 'MOV', codec: HEVC, tag: 'hvc1'},
+    MP4: {kind: 'video', format: 'MP4', codec: VIDEO.get('avc1'), tag: 'avc1'},
+    AV1: {kind: 'video', format: 'MP4', codec: VIDEO.get('av01'), tag: 'av01'}
+  };
+
+  // Only a video track should show AV1 playback advice. AVIF photos have their own explanation.
+  function topic({kind, format, codec}) {
+    if (format === 'JPEG XL') return 'jxl';
+    if (kind === 'video' && codec === 'AV1') return 'av1';
+    return kind;
+  }
+
+  function guides(info) {
+    const key = topic(info);
+    if (key === 'av1') return ['av1', 'sound'];
+    if (key === 'video') return ['sound'];
+    if (key === 'heif') return ['heic'];
+    return ['heic', 'hevc', 'jxl'].includes(key) ? [key] : [];
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {inspect, guides, MAX_BYTES, MAX_BOXES};
+    module.exports = {inspect, guides, topic, demo, MAX_BYTES, MAX_BOXES};
     return;
   }
 
@@ -177,12 +194,6 @@
   if (!main || typeof Blob === 'undefined' || typeof Blob.prototype.arrayBuffer !== 'function') return;
   const words = JSON.parse(main.dataset.labels);
   const element = id => document.getElementById(id);
-  const demo = {
-    HEIC: {kind: 'heic', format: 'HEIC', codec: HEVC, tag: 'heic'},
-    JPEG: {kind: 'image', format: 'JPEG'},
-    MOV: {kind: 'hevc', format: 'MOV', codec: HEVC, tag: 'hvc1'},
-    MP4: {kind: 'video', format: 'MP4', codec: 'H.264 (AVC)', tag: 'avc1'}
-  };
   const field = element('local-file');
   const area = element('drop-area');
   const clear = element('reset-check');
@@ -204,7 +215,7 @@
     element('tag').textContent = tag ? `${marker} · ${tag}` : '';
     element('codec-row').hidden = !codec;
     element('tag-row').hidden = !tag;
-    element('reading').textContent = words.advice[kind] || '';
+    element('reading').textContent = words.advice[topic(info)] || words.advice[kind] || '';
     const next = guides(info);
     for (const step of steps) step.hidden = !next.includes(step.dataset.next);
     for (const sample of samples) {
@@ -214,6 +225,7 @@
   }
 
   function example(name) {
+    if (!demo[name]) return;
     selection++;
     field.value = '';
     present(demo[name], name);
